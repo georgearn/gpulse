@@ -13,6 +13,9 @@ import app.pulse.core.watch.protocol.PbMessage
 internal object WatchAlerts {
     private const val TAG = "PulseWatch"
     private const val LIMITED_UI_SERVICE = 86
+    private const val DEVICE_STATUS_SERVICE = 8
+    private const val BATTERY_CHANGED = 1
+    private const val BATTERY_STATUS = 1
     private const val ALERT_NOTIFICATION = 1
     private const val DISTANCE_CALIBRATION = 12
     private const val DISTANCE_CALIBRATION_CANCEL = 13
@@ -28,7 +31,15 @@ internal object WatchAlerts {
 
     /** True when [message] was an alert (and has been handled); alerts need no answer. */
     fun handle(message: ByteArray): Boolean {
-        val service = PbMessage.parse(message).message(LIMITED_UI_SERVICE) ?: return false
+        val envelope = PbMessage.parse(message)
+        // The watch reports its battery level changing (device status service, field 8): low, very low, full, back to normal.
+        envelope.message(DEVICE_STATUS_SERVICE)?.message(BATTERY_CHANGED)?.let { change ->
+            val status = change.int(BATTERY_STATUS) ?: return true
+            Log.d(TAG, "Watch battery status: $status")
+            NotificationActionBridge.deviceBattery?.invoke(status)
+            return true
+        }
+        val service = envelope.message(LIMITED_UI_SERVICE) ?: return false
         // After a treadmill workout the watch asks for the distance the treadmill showed, to adjust its stride.
         service.message(DISTANCE_CALIBRATION)?.let { request ->
             val prompt = DistanceCalibrationPrompt(

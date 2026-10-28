@@ -7,6 +7,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -19,13 +20,25 @@ import app.pulse.core.model.HomeMetric
 import app.pulse.navigation.HomeDestination
 import app.pulse.navigation.MetricsDestination
 import app.pulse.navigation.PulseNavGraph
+import app.pulse.navigation.SettingsDestination
 import app.pulse.navigation.TopLevelDestination
 import app.pulse.navigation.TrainingDestination
+import app.pulse.navigation.WorkoutDetailDestination
 import app.pulse.navigation.toTrendMetric
 
 @Composable
-internal fun PulseApp() {
+internal fun PulseApp(launchTarget: String? = null, onLaunched: () -> Unit = {}) {
     val navController = rememberNavController()
+    // A tapped notification lands on its target with the home screen underneath, as the original's notifications do
+    // (they build the dashboard and then the target on the back stack): "workout:<id>" or "watch".
+    LaunchedEffect(launchTarget) {
+        when {
+            launchTarget == null -> Unit
+            launchTarget.startsWith(WORKOUT_TARGET) -> navController.navigate(WorkoutDetailDestination(launchTarget.removePrefix(WORKOUT_TARGET)))
+            launchTarget == WATCH_TARGET -> navController.navigate(SettingsDestination)
+        }
+        if (launchTarget != null) onLaunched()
+    }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val showBottomBar = TopLevelDestination.entries.any { top ->
@@ -71,3 +84,5 @@ internal fun openMetric(navigate: (Any) -> Unit, metric: HomeMetric) {
 }
 
 private const val PERFORMANCE_TAB = 1
+private const val WORKOUT_TARGET = "workout:"
+private const val WATCH_TARGET = "watch"

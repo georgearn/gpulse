@@ -66,7 +66,10 @@ internal class FitDailyMetricsRepository @Inject constructor(
             intensityMinutesWeek = maxOf(base.intensityMinutesWeek, fresh.intensityWeek ?: 0),
             intensityGoal = fresh.intensityGoal?.takeIf { it > 0 } ?: base.intensityGoal,
         )
+        // With no closed file for today the level on waking is the highest reading the watch has pushed since midnight.
+        val pushedPeak = connection.liveBatterySamples.maxOfOrNull { it.second }
         summary.copy(
+            bodyBatteryAtWake = maxOf(summary.bodyBatteryAtWake, pushedPeak ?: 0),
             weightKg = weights.lastOrNull()?.kg,
             weightChangeKg = if (weights.size >= 2) weights.last().kg - weights[weights.size - 2].kg else null,
             hydrationMl = log.waterOn(LocalDate.now()),
@@ -396,6 +399,9 @@ internal class FitTrendsRepository @Inject constructor(
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now()
         val readings = snapshot.days[today]?.batterySamples.orEmpty().toMutableList()
+        // The readings the watch pushed through the day fill what no closed file has covered yet.
+        val lastInFile = readings.maxOfOrNull { it.first } ?: 0L
+        readings += connection.liveBatterySamples.filter { it.first > lastInFile }
         val liveLevel = live.bodyBattery
         if (liveLevel != null && live.updatedAtMillis > 0) {
             val seconds = live.updatedAtMillis / MILLIS_PER_SECOND

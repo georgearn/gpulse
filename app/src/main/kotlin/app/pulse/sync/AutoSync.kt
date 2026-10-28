@@ -33,6 +33,7 @@ internal interface SyncEntryPoint {
     fun watchRepository(): WatchRepository
     fun preferences(): UserPreferencesRepository
     fun notifications(): WatchNotificationRepository
+    fun workouts(): app.pulse.core.data.repository.WorkoutRepository
 }
 
 /** Bluetooth permission is a runtime grant on Android 12+; without it a sync attempt would only fail loudly. */

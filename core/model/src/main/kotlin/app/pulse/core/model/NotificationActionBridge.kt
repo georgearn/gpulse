@@ -37,6 +37,13 @@ object NotificationActionBridge {
     @Volatile
     var distanceCalibration: ((DistanceCalibrationPrompt) -> Unit)? = null
 
+    /**
+     * The watch's battery changed state: 1 normal, 2 low, 3 very low, 4 charging, 5 fully charged, 7 low with pulse ox
+     * switched off. The original app turns these into one notification that each new state replaces.
+     */
+    @Volatile
+    var deviceBattery: ((status: Int) -> Unit)? = null
+
     /** The watch withdrew its calibration request (the workout was dealt with on the watch). */
     @Volatile
     var distanceCalibrationCancelled: (() -> Unit)? = null

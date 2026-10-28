@@ -61,6 +61,8 @@ internal class LiveLinkService : Service() {
             NotificationActionBridge.stopFindingPhone = { findPhone.stop() }
             link = scope.launch { entry.notifications().keepConnected() }
             scope.launch { announceConnectionChanges(entry) }
+            scope.launch { announceNewActivities(entry) }
+            NotificationActionBridge.deviceBattery = { status -> scope.launch { postDeviceBattery(entry, status) } }
         }
         return START_STICKY
     }
@@ -164,6 +166,97 @@ internal class LiveLinkService : Service() {
         manager.notify(CalibrationActivity.NOTIFICATION_ID, notification)
     }
 
+    /**
+     * Tells the user when the watch hands over a workout it has just recorded. The original gets this as a push from
+     * Garmin's servers once the activity is uploaded and opens the activity when tapped; with no server, the same
+     * moment is when the activity file reaches the phone. The first run only learns what is already there.
+     */
+    private suspend fun announceNewActivities(entry: SyncEntryPoint) {
+        val seenStore = getSharedPreferences(NEW_ACTIVITIES_PREFS, MODE_PRIVATE)
+        entry.workouts().observeWorkouts().collect { workouts ->
+            val recorded = workouts.mapNotNull { workout ->
+                val start = workout.id.takeIf { it.startsWith(WATCH_WORKOUT_PREFIX) }?.removePrefix(WATCH_WORKOUT_PREFIX)?.toLongOrNull()
+                if (workout.isManual || start == null) null else start to workout
+            }
+            val newest = recorded.maxOfOrNull { it.first } ?: return@collect
+            val seen = seenStore.getLong(SEEN_KEY, NOTHING_SEEN)
+            if (seen != NOTHING_SEEN) {
+                recorded.filter { it.first > seen }.sortedBy { it.first }.forEach { (_, workout) -> postNewActivity(workout) }
+            }
+            if (newest > seen) seenStore.edit().putLong(SEEN_KEY, newest).apply()
+        }
+    }
+
+    /**
+     * The watch's battery alerts, as the original app's device status handler does them: low, very low, low with the
+     * pulse ox switched off, and fully charged each replace one notification (the same id), and "normal" removes it.
+     * Tapping a low-battery alert opens the watch's screen; the charged one just opens the app.
+     */
+    private suspend fun postDeviceBattery(entry: SyncEntryPoint, status: Int) {
+        val manager = getSystemService(NotificationManager::class.java)
+        if (status == BATTERY_NORMAL) {
+            manager.cancel(BATTERY_NOTIFICATION_ID)
+            return
+        }
+        val (title, text) = when (status) {
+            BATTERY_LOW -> R.string.battery_low_title to R.string.battery_low_text
+            BATTERY_CRITICAL -> R.string.battery_very_low_title to R.string.battery_very_low_text
+            BATTERY_FULLY_CHARGED -> R.string.battery_charged_title to R.string.battery_charged_text
+            BATTERY_LOW_PULSE_OX -> R.string.battery_low_title to R.string.battery_low_pulse_ox_text
+            else -> return
+        }
+        val name = entry.watchRepository().observeStatus().first()?.name?.ifBlank { null } ?: getString(R.string.battery_watch_fallback)
+        manager.createNotificationChannel(
+            NotificationChannel(BATTERY_CHANNEL_ID, getString(R.string.battery_channel), NotificationManager.IMPORTANCE_DEFAULT),
+        )
+        val launch = Intent(packageManager.getLaunchIntentForPackage(packageName))
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        if (status != BATTERY_FULLY_CHARGED) launch.putExtra(app.pulse.EXTRA_OPEN_WATCH, true)
+        val open = android.app.PendingIntent.getActivity(
+            this,
+            BATTERY_NOTIFICATION_ID,
+            launch,
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notification = NotificationCompat.Builder(this, BATTERY_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_gpulse)
+            .setContentTitle(getString(title))
+            .setContentText(getString(text, name))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(getString(text, name)))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        manager.notify(BATTERY_NOTIFICATION_ID, notification)
+    }
+
+    private fun postNewActivity(workout: app.pulse.core.model.Workout) {
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(
+            NotificationChannel(NEW_ACTIVITY_CHANNEL_ID, getString(R.string.new_activity_channel), NotificationManager.IMPORTANCE_DEFAULT),
+        )
+        val minutes = workout.durationSeconds / SECONDS_PER_MINUTE
+        val detail = listOfNotNull(
+            workout.distanceMeters?.takeIf { it > 0 }?.let { String.format(java.util.Locale.US, "%.2f km", it / METERS_PER_KM) },
+            getString(R.string.new_activity_minutes, minutes),
+        ).joinToString(" · ")
+        val open = android.app.PendingIntent.getActivity(
+            this,
+            workout.id.hashCode(),
+            Intent(packageManager.getLaunchIntentForPackage(packageName))
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                .putExtra(app.pulse.EXTRA_OPEN_WORKOUT, workout.id),
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notification = NotificationCompat.Builder(this, NEW_ACTIVITY_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_gpulse)
+            .setContentTitle(workout.title.ifBlank { getString(R.string.new_activity_title) })
+            .setContentText(detail)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        manager.notify(workout.id.hashCode(), notification)
+    }
+
     /** Opens the app; what tapping the connection alerts and the ongoing notification does. */
     private fun openAppIntent(): android.app.PendingIntent = android.app.PendingIntent.getActivity(
         this,
@@ -228,6 +321,7 @@ internal class LiveLinkService : Service() {
         phoneMedia.stop()
         NotificationActionBridge.distanceCalibration = null
         NotificationActionBridge.distanceCalibrationCancelled = null
+        NotificationActionBridge.deviceBattery = null
         NotificationActionBridge.smsSender = null
         NotificationActionBridge.calendarReader = null
         runCatching { unregisterReceiver(bluetoothWatcher) }
@@ -259,6 +353,20 @@ internal class LiveLinkService : Service() {
         const val TAG = "PulseWatch"
         const val ACTION_KEY_MISSING = "android.bluetooth.device.action.KEY_MISSING"
         const val MILLIS_PER_SECOND = 1_000L
+        const val SECONDS_PER_MINUTE = 60
+        const val METERS_PER_KM = 1_000.0
+        const val NEW_ACTIVITIES_PREFS = "new_activities"
+        const val SEEN_KEY = "seen_start"
+        const val NOTHING_SEEN = -1L
+        const val WATCH_WORKOUT_PREFIX = "a-"
+        const val NEW_ACTIVITY_CHANNEL_ID = "new_activities"
+        const val BATTERY_CHANNEL_ID = "watch_battery"
+        const val BATTERY_NOTIFICATION_ID = 43
+        const val BATTERY_NORMAL = 1
+        const val BATTERY_LOW = 2
+        const val BATTERY_CRITICAL = 3
+        const val BATTERY_FULLY_CHARGED = 5
+        const val BATTERY_LOW_PULSE_OX = 7
         const val MAX_CALENDAR_ROWS = 500
         const val CHANNEL_ID = "live_link"
         const val NOTIFICATION_ID = 7
