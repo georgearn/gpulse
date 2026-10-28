@@ -164,6 +164,14 @@ internal class LiveLinkService : Service() {
         manager.notify(CalibrationActivity.NOTIFICATION_ID, notification)
     }
 
+    /** Opens the app; what tapping the connection alerts and the ongoing notification does. */
+    private fun openAppIntent(): android.app.PendingIntent = android.app.PendingIntent.getActivity(
+        this,
+        0,
+        packageManager.getLaunchIntentForPackage(packageName),
+        android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE,
+    )
+
     private fun postConnectionAlert(@androidx.annotation.StringRes text: Int) {
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
@@ -172,6 +180,7 @@ internal class LiveLinkService : Service() {
         val notification = NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_gpulse)
             .setContentTitle(getString(text))
+            .setContentIntent(openAppIntent())
             .setAutoCancel(true)
             .build()
         manager.notify(ALERT_NOTIFICATION_ID, notification)
@@ -235,6 +244,7 @@ internal class LiveLinkService : Service() {
             .setSmallIcon(R.drawable.ic_stat_gpulse)
             .setContentTitle(getString(R.string.live_title))
             .setContentText(getString(R.string.live_text))
+            .setContentIntent(openAppIntent())
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .build()
