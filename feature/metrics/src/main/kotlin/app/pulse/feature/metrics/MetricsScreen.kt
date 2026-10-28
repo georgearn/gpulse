@@ -35,6 +35,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.pulse.core.designsystem.component.PulseCard
 import app.pulse.core.designsystem.component.StatusPill
+import app.pulse.core.designsystem.format.formatDecimal
 import app.pulse.core.designsystem.format.formatNumber
 import app.pulse.core.model.MetricTrend
 import app.pulse.core.model.TrendMetric
@@ -83,7 +84,33 @@ fun MetricsRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
             state.batteryDay?.takeIf { it.samples.isNotEmpty() }?.let { day -> item { BodyBatteryDayCard(day) } }
         }
         state.today?.takeIf { hasTodayCard(state.selected, it) }?.let { today -> item { TodayCard(state.selected, today) } }
-        state.trend?.takeIf { it.metric.weekly }?.let { trend -> item { TrendCard(trend) } }
+        state.trend?.takeIf { it.metric.weekly }?.let { trend ->
+            item {
+                if (hasRangeWeek(trend)) {
+                    RangeWeekCard(
+                        trend = trend,
+                        title = stringResource(trend.metric.labelRes()),
+                        unit = stringResource(trend.metric.unitRes()),
+                        color = when (trend.metric) {
+                            TrendMetric.HeartRate -> MaterialTheme.colorScheme.error
+                            TrendMetric.Respiration -> MaterialTheme.colorScheme.tertiary
+                            TrendMetric.Stress -> MaterialTheme.colorScheme.secondary
+                            else -> MaterialTheme.colorScheme.primary
+                        },
+                        aboutText = stringResource(
+                            when (trend.metric) {
+                                TrendMetric.HeartRate -> R.string.range_about_heart_rate
+                                TrendMetric.Respiration -> R.string.range_about_respiration
+                                TrendMetric.Stress -> R.string.range_about_stress
+                                else -> R.string.range_about_pulse_ox
+                            },
+                        ),
+                    )
+                } else {
+                    TrendCard(trend)
+                }
+            }
+        }
     }
 }
 
@@ -100,14 +127,14 @@ private fun TrendCard(trend: MetricTrend) {
                 Column {
                     Text(stringResource(R.string.trends_week_average), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(formatNumber(trend.average.toInt()), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
+                        Text(barLabel(trend.metric, trend.average), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
                         Text(stringResource(trend.metric.unitRes()), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 6.dp))
                     }
                 }
                 StatusPill(stringResource(R.string.trends_from_watch))
             }
             Row(
-                modifier = Modifier.fillMaxWidth().height(BarAreaHeight + 24.dp),
+                modifier = Modifier.fillMaxWidth().height(BarAreaHeight + 44.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Bottom,
             ) {
@@ -119,6 +146,12 @@ private fun TrendCard(trend: MetricTrend) {
                         else -> MaterialTheme.colorScheme.primaryContainer
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        // The reading on top of each bar, so the week can be read without a legend.
+                        Text(
+                            if (value > 0f) barLabel(trend.metric, value) else "",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         Box(Modifier.width(24.dp).height(BarAreaHeight * (value / maxValue)).background(color, MaterialTheme.shapes.extraSmall))
                         Text(days[index].dayOfWeek.getDisplayName(TextStyle.NARROW, locale), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -139,9 +172,23 @@ private fun TrendCard(trend: MetricTrend) {
                     Modifier.weight(1f),
                 )
             }
+            if (trend.metric in CUMULATIVE_METRICS) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SummaryTile(barLabel(trend.metric, trend.values.sum()), stringResource(R.string.trends_total), Modifier.weight(1f))
+                    SummaryTile(barLabel(trend.metric, trend.average), stringResource(R.string.trends_daily_average), Modifier.weight(1f))
+                }
+            }
         }
     }
 }
+
+private val CUMULATIVE_METRICS = setOf(
+    TrendMetric.Steps, TrendMetric.Floors, TrendMetric.Distance, TrendMetric.Calories, TrendMetric.Intensity, TrendMetric.Hydration,
+)
+
+/** A weekly figure as the card shows it: kilometres and kilograms keep a decimal, the rest are whole numbers. */
+private fun barLabel(metric: TrendMetric, value: Float): String =
+    if (metric == TrendMetric.Distance || metric == TrendMetric.Weight) formatDecimal(value.toDouble(), 1) else formatNumber(value.toInt())
 
 @Composable
 private fun SummaryTile(value: String, label: String, modifier: Modifier = Modifier) {

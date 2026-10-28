@@ -47,7 +47,8 @@ internal fun hasTodayCard(metric: TrendMetric, today: TodayDetail): Boolean = wh
     TrendMetric.Calories, TrendMetric.Intensity, TrendMetric.Hydration -> true
     TrendMetric.Vo2Max -> true
     TrendMetric.Weight -> today.weights.isNotEmpty()
-    TrendMetric.Stress, TrendMetric.BodyBattery, TrendMetric.Floors, TrendMetric.Distance -> false
+    TrendMetric.Floors, TrendMetric.Distance -> true
+    TrendMetric.Stress, TrendMetric.BodyBattery -> false
 }
 
 /** The original's detail screens, one card per metric: the day's curve, steps by hour, the calorie split and so on. */
@@ -60,6 +61,7 @@ internal fun TodayCard(metric: TrendMetric, today: TodayDetail) {
             samples = today.heartRate,
             color = MaterialTheme.colorScheme.error,
             extra = today.restingHeartRate?.let { stringResource(R.string.today_resting) to it.toString() },
+            restingLine = today.restingHeartRate?.takeIf { it > 0 },
         )
         TrendMetric.Respiration -> CurveCard(
             title = stringResource(R.string.today_respiration),
@@ -79,7 +81,52 @@ internal fun TodayCard(metric: TrendMetric, today: TodayDetail) {
         TrendMetric.Vo2Max -> Vo2Card(today)
         TrendMetric.Weight -> WeightCard(today)
         TrendMetric.Hydration -> HydrationCard(today)
+        TrendMetric.Floors -> FloorsCard(today)
+        TrendMetric.Distance -> DistanceCard(today)
         else -> Unit
+    }
+}
+
+/** Floors climbed today against the goal, with the floors gone down, as the original's floors screen shows them. */
+@Composable
+private fun FloorsCard(today: TodayDetail) {
+    PulseCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            CardTitle(stringResource(R.string.today_floors))
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(today.floorsClimbed.toString(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.today_floors_goal, today.floorsGoal), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 6.dp))
+            }
+            val progress = (today.floorsClimbed / today.floorsGoal.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+            Box(Modifier.fillMaxWidth().height(14.dp).background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.extraSmall)) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(progress).background(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.extraSmall))
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Figure(stringResource(R.string.today_floors_up), today.floorsClimbed.toString(), Modifier.weight(1f))
+                Figure(stringResource(R.string.today_floors_down), today.floorsDescended.toString(), Modifier.weight(1f))
+                Figure(stringResource(R.string.today_floors_left), maxOf(0, today.floorsGoal - today.floorsClimbed).toString(), Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+/** Distance today with the steps behind it and the stride they imply. */
+@Composable
+private fun DistanceCard(today: TodayDetail) {
+    PulseCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            CardTitle(stringResource(R.string.today_distance_title))
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(formatDecimal(today.distanceKm, 2), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.trend_unit_km), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 6.dp))
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Figure(stringResource(R.string.today_steps_label), formatNumber(today.steps), Modifier.weight(1f))
+                val stride = if (today.steps > 0) today.distanceKm * 1000 / today.steps else null
+                Figure(stringResource(R.string.today_stride), stride?.let { stringResource(R.string.today_meters, formatDecimal(it, 2)) } ?: "–", Modifier.weight(1f))
+                Figure(stringResource(R.string.today_calories_active), formatNumber(today.activeCalories), Modifier.weight(1f))
+            }
+        }
     }
 }
 
@@ -98,8 +145,16 @@ private fun Figure(label: String, value: String, modifier: Modifier = Modifier) 
 
 /** A day's readings as a line across the 24 hours, with the average, lowest and highest. */
 @Composable
-private fun CurveCard(title: String, unit: String, samples: List<DaySample>, color: Color, extra: Pair<String, String>? = null) {
+private fun CurveCard(
+    title: String,
+    unit: String,
+    samples: List<DaySample>,
+    color: Color,
+    extra: Pair<String, String>? = null,
+    restingLine: Int? = null,
+) {
     val grid = MaterialTheme.colorScheme.outlineVariant
+    val restingColor = MaterialTheme.colorScheme.onSurfaceVariant
     PulseCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             CardTitle(title)
@@ -110,7 +165,9 @@ private fun CurveCard(title: String, unit: String, samples: List<DaySample>, col
             }
             val low = values.min()
             val high = values.max()
-            val span = (high - low).coerceAtLeast(1)
+            // The chart's range also takes in the resting rate, so its line is always inside the picture.
+            val axisLow = minOf(low, restingLine ?: low)
+            val span = (high - axisLow).coerceAtLeast(1)
             Canvas(Modifier.fillMaxWidth().height(120.dp)) {
                 for (quarter in 1..3) {
                     val y = size.height * quarter / 4f
@@ -118,13 +175,28 @@ private fun CurveCard(title: String, unit: String, samples: List<DaySample>, col
                 }
                 if (samples.size < 2) return@Canvas
                 val pad = 6.dp.toPx()
+                fun yOf(value: Int) = pad + (size.height - 2 * pad) * (1f - (value - axisLow) / span.toFloat())
+                if (restingLine != null) {
+                    val y = yOf(restingLine)
+                    drawLine(
+                        restingColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.5.dp.toPx(),
+                        pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 8f)),
+                    )
+                }
                 val path = Path()
                 samples.forEachIndexed { index, sample ->
                     val x = size.width * sample.minuteOfDay / MINUTES_PER_DAY
-                    val y = pad + (size.height - 2 * pad) * (1f - (sample.value - low) / span.toFloat())
+                    val y = yOf(sample.value)
                     if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
                 }
                 drawPath(path, color, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                val peak = samples.maxBy { it.value }
+                drawCircle(color, 5.dp.toPx(), Offset(size.width * peak.minuteOfDay / MINUTES_PER_DAY, yOf(peak.value)))
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                listOf("0", "6", "12", "18", "24").forEach {
+                    Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Figure(stringResource(R.string.today_average), values.average().toInt().toString(), Modifier.weight(1f))
@@ -132,6 +204,12 @@ private fun CurveCard(title: String, unit: String, samples: List<DaySample>, col
                 Figure(stringResource(R.string.today_highest), high.toString(), Modifier.weight(1f))
                 extra?.let { (label, value) -> Figure(label, value, Modifier.weight(1f)) }
             }
+            val peakMinute = samples.maxBy { it.value }.minuteOfDay
+            Text(
+                stringResource(R.string.today_axis_peak, String.format(java.util.Locale.US, "%d:%02d", peakMinute / 60, peakMinute % 60)),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

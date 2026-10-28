@@ -30,4 +30,7 @@ data class TodayDetail(
     val hydrationMl: Int = 0,
     val hydrationGoalMl: Int = 2_500,
     val distanceKm: Double = 0.0,
+    val floorsClimbed: Int = 0,
+    val floorsDescended: Int = 0,
+    val floorsGoal: Int = 10,
 )

@@ -18,6 +18,9 @@ enum class TrendMetric(val higherIsBetter: Boolean, val goal: Float?, val weekly
     Vo2Max(true, null, weekly = false),
 }
 
+/** The lowest, highest and mean reading of one day, for the metrics the watch samples through the day. */
+data class DayRange(val low: Int, val high: Int, val average: Int)
+
 data class MetricTrend(
     val metric: TrendMetric,
     val values: List<Float>,
@@ -26,4 +29,8 @@ data class MetricTrend(
     val worstIndex: Int,
     val goalReachedDays: Int,
     val changeVersusLastWeekPercent: Int,
+    /** For each of the seven days (oldest first) the spread of its readings, null for a day without any; empty for metrics that have none. */
+    val ranges: List<DayRange?> = emptyList(),
+    /** The same spread for the seven days before, to compare the week with the last one. */
+    val previousRanges: List<DayRange?> = emptyList(),
 )

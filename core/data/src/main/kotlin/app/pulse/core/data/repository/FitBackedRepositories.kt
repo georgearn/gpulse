@@ -284,7 +284,23 @@ internal class FitTrendsRepository @Inject constructor(
         val worst = (if (metric.higherIsBetter) present.minByOrNull { values[it] } else present.maxByOrNull { values[it] }) ?: 0
         val average = thisWeek.filterNotNull().average().takeIf { !it.isNaN() }?.toFloat() ?: 0f
         val previous = lastWeek.average().takeIf { !it.isNaN() && it > 0 }
+        // The metrics the watch samples through the day also get each day's lowest, highest and mean reading.
+        fun range(date: LocalDate): app.pulse.core.model.DayRange? {
+            val day = snapshot.days[date]
+            val readings = when (metric) {
+                TrendMetric.HeartRate -> day?.heartRateSamples
+                TrendMetric.Respiration -> day?.respirationSamples
+                TrendMetric.PulseOx -> day?.pulseOxSamples
+                TrendMetric.Stress -> day?.stressSamples
+                else -> null
+            }?.map { it.second }?.filter { it > 0 && (metric != TrendMetric.HeartRate || it <= MAX_PLAUSIBLE_HEART_RATE) }.orEmpty()
+            if (readings.isEmpty()) return null
+            return app.pulse.core.model.DayRange(readings.min(), readings.max(), readings.average().roundToInt())
+        }
+        val sampled = metric in SAMPLED_METRICS
         MetricTrend(
+            ranges = if (sampled) (WEEK - 1 downTo 0).map { range(today.minusDays(it.toLong())) } else emptyList(),
+            previousRanges = if (sampled) (2 * WEEK - 1 downTo WEEK).map { range(today.minusDays(it.toLong())) } else emptyList(),
             metric = metric,
             values = values,
             average = average,
@@ -370,6 +386,9 @@ internal class FitTrendsRepository @Inject constructor(
             weights = log.weights.map { WeightPoint(LocalDate.parse(it.atIso.substringBefore('T')), it.kg) },
             hydrationMl = log.waterOn(today),
             distanceKm = (stats?.distanceMeters ?: 0.0) / METERS_PER_KM,
+            floorsClimbed = live?.floorsClimbed ?: 0,
+            floorsDescended = live?.floorsDescended ?: 0,
+            floorsGoal = live?.floorsGoal?.takeIf { it > 0 } ?: DEFAULT_TODAY_FLOORS_GOAL,
         )
     }
 
@@ -396,6 +415,9 @@ internal class FitTrendsRepository @Inject constructor(
         const val PERCENT = 100
         const val MILLIS_PER_SECOND = 1_000L
         const val METERS_PER_KM = 1_000.0
+        const val MAX_PLAUSIBLE_HEART_RATE = 250
+        const val DEFAULT_TODAY_FLOORS_GOAL = 10
+        val SAMPLED_METRICS = setOf(TrendMetric.HeartRate, TrendMetric.Respiration, TrendMetric.PulseOx, TrendMetric.Stress)
         const val HOURS_PER_DAY = 24
         const val SECONDS_PER_DAY = 86_400
         const val DEFAULT_STEPS = 10_000

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="range_resting_average">Average resting heart rate</string>
+    <string name="range_legend">Each bar runs from the day\'s lowest to its highest reading; the line marks the day\'s average.</string>
+    <string name="range_legend_heart_rate">Each bar runs from the day\'s lowest to its highest heart rate; the line marks the day\'s average and the dot the resting rate.</string>
+    <string name="range_highest">Highest, %1$s</string>
+    <string name="range_lowest">Lowest, %1$s</string>
+    <string name="range_about_heart_rate">Resting heart rate is worked out from your lowest steady readings while awake and calm. As you get fitter it tends to fall; 60 to 100 bpm is typical and very fit people can rest near 40. Your highest heart rate usually comes on days you exercise and varies far more than the resting rate. Wear the watch through the day and night for a more accurate resting rate.</string>
+    <string name="range_about_respiration">Breaths per minute, measured by the watch through the day. A calm adult usually breathes 12 to 20 times a minute.</string>
+    <string name="range_about_pulse_ox">Blood oxygen as the watch measures it. Healthy readings are usually 95 to 100 percent; wrist readings can dip when the watch moves or sits loosely.</string>
+    <string name="range_about_stress">Stress is judged from heart rate variability. Lower is calmer; the bars show how far your stress swung each day.</string>
+    <string name="today_axis_peak">Highest at %1$s</string>
+    <string name="today_floors">Floors today</string>
+    <string name="today_floors_goal">of %1$d floors</string>
+    <string name="today_floors_up">Climbed</string>
+    <string name="today_floors_down">Descended</string>
+    <string name="today_floors_left">To the goal</string>
+    <string name="today_distance_title">Distance today</string>
+    <string name="today_steps_label">Steps</string>
+    <string name="today_stride">Average stride</string>
+    <string name="today_meters">%1$s m</string>
+    <string name="today_calories_active">Active kcal</string>
+    <string name="trends_total">Week total</string>
+    <string name="trends_daily_average">Daily average</string>
+</resources>
