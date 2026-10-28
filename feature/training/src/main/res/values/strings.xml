@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="training_title">Training</string>
+    <string name="training_error">Could not load your workouts.</string>
+    <string name="performance_unavailable">Not enough data yet. Sync your watch or import your Garmin history in Settings to see training status, race predictions and more.</string>
+    <string name="training_this_week">This week</string>
+    <string name="training_active_time">Active time</string>
+    <string name="training_load">Load</string>
+    <string name="training_workouts">Workouts</string>
+    <string name="load_low_aerobic">Low aerobic</string>
+    <string name="load_high_aerobic">High aerobic</string>
+    <string name="load_anaerobic">Anaerobic</string>
+    <string name="status_low">Low</string>
+    <string name="status_on_target">On target</string>
+    <string name="status_high">High</string>
+    <string name="balance_label">Balance:</string>
+    <string name="balance_ok">your load is balanced across all three zones.</string>
+    <string name="balance_low_anaerobic">aerobic load is on target. Add one short high-intensity session to lift anaerobic load.</string>
+    <string name="balance_low_aerobic">add an easy longer session to build your aerobic base.</string>
+    <string name="balance_high">load is above target. Add an easy day before the next hard session.</string>
+    <string name="filter_all">All</string>
+    <string name="filter_running">Running</string>
+    <string name="filter_strength">Strength</string>
+    <string name="filter_cycling">Cycling</string>
+    <string name="workout_meta_duration_distance">%1$s · %2$s · %3$s</string>
+    <string name="workout_meta_duration">%1$s · %2$s</string>
+</resources>

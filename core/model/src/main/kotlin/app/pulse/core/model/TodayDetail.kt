@@ -1,0 +1,33 @@
+package app.pulse.core.model
+
+/** One reading in a day: the minute of the day and its value. */
+data class DaySample(val minuteOfDay: Int, val value: Int)
+
+/** One weight entry, kept by date. */
+data class WeightPoint(val date: java.time.LocalDate, val kg: Double)
+
+/**
+ * What the original's detail screens show for today besides the weekly bars: the day's curves for heart rate,
+ * respiration and pulse ox, steps by hour, the calorie split, intensity minutes, VO2 max, weight and water.
+ */
+data class TodayDetail(
+    val heartRate: List<DaySample> = emptyList(),
+    val restingHeartRate: Int? = null,
+    val respiration: List<DaySample> = emptyList(),
+    val pulseOx: List<DaySample> = emptyList(),
+    /** Steps in each hour of the day, 24 values, or empty when the watch gave no breakdown. */
+    val hourlySteps: List<Int> = emptyList(),
+    val steps: Int = 0,
+    val stepsGoal: Int = 10_000,
+    val activeCalories: Int = 0,
+    val restingCalories: Int = 0,
+    val moderateMinutes: Int = 0,
+    val vigorousMinutes: Int = 0,
+    val intensityWeek: Int = 0,
+    val intensityGoal: Int = 150,
+    val vo2Max: Int? = null,
+    val weights: List<WeightPoint> = emptyList(),
+    val hydrationMl: Int = 0,
+    val hydrationGoalMl: Int = 2_500,
+    val distanceKm: Double = 0.0,
+)

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_title">Today</string>
+    <string name="home_loading_error">Could not load your data.</string>
+    <string name="home_watch_status">%1$s · %2$d%%</string>
+    <string name="home_edit">Customize home</string>
+    <string name="home_add_watch">Add watch</string>
+
+    <string name="readiness_label">Readiness</string>
+    <string name="readiness_of_100">of 100</string>
+    <string name="readiness_high_title">Ready for a hard session</string>
+    <string name="readiness_high_body">HRV is above your baseline and recent load is balanced.</string>
+    <string name="readiness_moderate_title">Train, but keep it controlled</string>
+    <string name="readiness_moderate_body">Recovery is partial. An easy or moderate session fits.</string>
+    <string name="readiness_low_title">Take it easy today</string>
+    <string name="readiness_low_body">Your body needs rest. Choose an easy day.</string>
+
+    <string name="movement_label">Daily movement</string>
+    <string name="movement_steps">Steps</string>
+    <string name="movement_distance">Distance</string>
+    <string name="movement_floors">Floors</string>
+    <string name="movement_of">of %1$s</string>
+    <string name="movement_km_of">km of %1$s</string>
+    <string name="movement_steps_left">%1$s steps to your goal.</string>
+
+    <string name="tile_steps">Steps</string>
+    <string name="tile_steps_goal">of %1$s</string>
+    <string name="tile_steps_left">%1$s to go</string>
+    <string name="tile_resting_hr">Resting HR</string>
+    <string name="tile_resting_hr_sub">Average %1$d bpm</string>
+    <string name="tile_body_battery">Body battery</string>
+    <string name="tile_now">now</string>
+    <string name="tile_body_battery_sub">Was %1$d on waking</string>
+    <string name="tile_stress_low">Low stress</string>
+    <string name="tile_heart_rate">Heart rate</string>
+    <string name="tile_heart_rate_unit">bpm</string>
+    <string name="tile_heart_rate_live">Live from the watch</string>
+    <string name="tile_respiration">Respiration</string>
+    <string name="tile_respiration_unit">breaths/min</string>
+    <string name="tile_pulse_ox">Pulse ox</string>
+    <string name="tile_pulse_ox_unit">SpO₂</string>
+    <string name="tile_weight">Weight</string>
+    <string name="tile_weight_unit">kg</string>
+    <string name="tile_weight_change">%1$s kg since last weigh-in</string>
+    <string name="tile_weight_tap">Tap to log your weight</string>
+    <string name="tile_hydration">Hydration</string>
+    <string name="tile_hydration_unit">ml</string>
+    <string name="tile_hydration_goal">of %1$s ml · tap to add</string>
+    <string name="tile_vo2">VO₂ max</string>
+    <string name="tile_vo2_unit">ml/kg/min</string>
+    <string name="tile_intensity">Intensity minutes</string>
+    <string name="tile_intensity_unit">min this week</string>
+    <string name="tile_intensity_goal">of %1$d weekly goal</string>
+    <string name="log_weight_title">Log weight</string>
+    <string name="log_weight_label">Weight (kg)</string>
+    <string name="log_water_title">Add water</string>
+    <string name="log_water_label">Amount (ml)</string>
+    <string name="log_save">Save</string>
+    <string name="log_cancel">Cancel</string>
+    <string name="tile_fitness_age">Fitness age</string>
+    <string name="tile_years">years</string>
+    <string name="tile_fitness_age_younger">%1$d younger than you</string>
+    <string name="tile_fitness_age_older">%1$d older than you</string>
+    <string name="tile_fitness_age_equal">Same as your age</string>
+
+    <string name="load_title">Training load, this week</string>
+    <string name="load_details">Details</string>
+    <string name="load_summary">Load is in your optimal range.</string>
+
+    <string name="last_workout_label">Last workout</string>
+</resources>

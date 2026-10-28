@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_title">Watch settings</string>
+    <string name="menu_connecting">Connecting to your watch…</string>
+    <string name="menu_error">Could not reach the watch</string>
+    <string name="menu_retry">Try again</string>
+    <string name="menu_find_hint">Make the watch ring and light up</string>
+    <string name="menu_find_ringing">The watch is ringing</string>
+    <string name="menu_find_start">Find</string>
+    <string name="menu_find_stop">Stop</string>
+    <string name="menu_ecg_check">Tap to ask the watch whether ECG is on</string>
+    <string name="menu_ecg_checking">Asking the watch…</string>
+    <string name="menu_ecg_enabled">The ECG app is enabled on the watch</string>
+    <string name="menu_ecg_disabled">The ECG app is disabled on the watch. Tap to try switching it on</string>
+    <string name="menu_ecg_refused">The watch refused to switch ECG on. Tap to try again</string>
+    <string name="menu_ecg_no_answer">The watch did not answer</string>
+    <string name="menu_add">Add</string>
+    <string name="menu_move_up">Move up</string>
+    <string name="menu_move_down">Move down</string>
+    <string name="menu_remove">Remove</string>
+    <string name="menu_refused">The watch did not accept that change.</string>
+    <string name="menu_ok">OK</string>
+    <string name="menu_cancel">Cancel</string>
+    <string name="menu_time_label">Time (HH:MM)</string>
+    <string name="menu_minutes_label">Minutes</string>
+</resources>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="device_close">Close</string>
+    <string name="device_back">Back</string>
+    <string name="pair_find_title">Put your watch in pairing mode</string>
+    <string name="pair_find_body">On the watch, open Settings, then Phone, then Pair phone. Keep it next to this phone.</string>
+    <string name="pair_nearby">Nearby watches</string>
+    <string name="pair_searching">Searching</string>
+    <string name="pair_pair">Pair</string>
+    <string name="pair_signal_strong">Very close, signal strong</string>
+    <string name="pair_signal_weak">Signal weak</string>
+    <string name="pair_not_available">Already paired to another phone</string>
+    <string name="pair_footer">Bluetooth must be on. Pairing happens directly between this phone and the watch. Nothing is sent to Garmin.</string>
+    <string name="pair_code_title">Do the codes match?</string>
+    <string name="pair_code_body">Check that the watch shows the same code as below. This confirms you are pairing your own watch.</string>
+    <string name="pair_code_for">Code for %1$s</string>
+    <string name="pair_codes_match">Codes match</string>
+    <string name="pair_codes_differ">They do not match</string>
+    <string name="pair_done_title">%1$s connected</string>
+    <string name="pair_done_body">Recent activity from the watch will be read on the first sync.</string>
+    <string name="pair_done_button">Done</string>
+    <string name="files_title">Courses and workouts</string>
+    <string name="files_add_title">Add a course or workout file</string>
+    <string name="files_add_body">Choose a FIT or GPX file from your phone. It is queued and copied to the watch on the next sync. No account needed.</string>
+    <string name="files_choose">Choose file</string>
+    <string name="files_queued">Queued for the watch</string>
+    <string name="files_empty">Nothing queued yet.</string>
+    <string name="files_remove">Remove</string>
+    <string name="files_suggested">Suggested for your week</string>
+    <string name="files_suggested_hint">Built from your training balance. Anaerobic load is low, so these lean on short hard efforts.</string>
+    <string name="files_send">Send</string>
+    <string name="files_kind_course">Course</string>
+    <string name="files_kind_workout">Workout</string>
+    <string name="files_meta">%1$s · %2$s · %3$s KB</string>
+    <string name="files_import_failed">Could not add that file.</string>
+    <string name="suggestion_strides_title">Strides after easy run</string>
+    <string name="suggestion_strides_body">30 min easy + 6 x 20 s fast</string>
+    <string name="suggestion_short_intervals_title">Short intervals 8 x 1 min</string>
+    <string name="suggestion_short_intervals_body">45 min, hard efforts with 2 min rest</string>
+    <string name="suggestion_tempo_title">Tempo 2 x 10 min</string>
+    <string name="suggestion_tempo_body">50 min, at your lactate threshold</string>
+</resources>
