@@ -1,0 +1,14 @@
+// Applies release signing to every Android application module from CI env vars.
+allprojects {
+    plugins.withId('com.android.application') {
+        afterEvaluate {
+            def android = extensions.getByName('android')
+            def release = android.signingConfigs.create('pulseCiRelease')
+            release.storeFile = file(System.getenv('ANDROID_KEYSTORE_FILE'))
+            release.storePassword = System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            release.keyAlias = System.getenv('ANDROID_KEY_ALIAS')
+            release.keyPassword = System.getenv('ANDROID_KEY_PASSWORD')
+            android.buildTypes.getByName('release').signingConfig = release
+        }
+    }
+}
