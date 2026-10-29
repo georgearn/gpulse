@@ -66,7 +66,7 @@ internal class PulseNotificationListener : NotificationListenerService() {
      */
     private suspend fun findChatPhoto(packageName: String, postedAt: Long): Bitmap? {
         val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.READ_MEDIA_IMAGES else Manifest.permission.READ_EXTERNAL_STORAGE
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) return null
+        if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) return null
         val since = postedAt / MILLIS_PER_SECOND - PHOTO_SLACK_SECONDS
         repeat(PHOTO_POLLS) {
             newestImage(packageName, since)?.let { return it }
@@ -75,7 +75,6 @@ internal class PulseNotificationListener : NotificationListenerService() {
         return null
     }
 
-    @androidx.annotation.RequiresApi(Build.VERSION_CODES.Q)
     private fun newestImage(packageName: String, since: Long): Bitmap? = runCatching {
         val collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
         contentResolver.query(

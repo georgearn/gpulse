@@ -3,7 +3,6 @@ package app.pulse.sync
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -36,10 +35,9 @@ internal interface SyncEntryPoint {
     fun workouts(): app.pulse.core.data.repository.WorkoutRepository
 }
 
-/** Bluetooth permission is a runtime grant on Android 12+; without it a sync attempt would only fail loudly. */
+/** Bluetooth permission is a runtime grant; without it a sync attempt would only fail loudly. */
 internal fun Context.canSyncWatch(): Boolean =
-    Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
-        ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+    ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
 
 internal class AutoSyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {

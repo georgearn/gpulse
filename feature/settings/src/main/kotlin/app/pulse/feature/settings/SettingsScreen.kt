@@ -1,6 +1,5 @@
 package app.pulse.feature.settings
 
-import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
@@ -97,15 +96,13 @@ private fun LazyListScope.appTab(state: SettingsUiState, actions: SettingsAction
         SettingsGroup(stringResource(R.string.settings_group_appearance)) {
             ThemeModePicker(prefs.themeMode, actions::onThemeSelected)
             PalettePicker(prefs.materialPalette, actions::onMaterialPaletteChanged)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                SettingsSwitchRow(
-                    icon = Icons.Outlined.Palette,
-                    title = stringResource(R.string.settings_wallpaper_colors),
-                    supporting = stringResource(R.string.settings_wallpaper_colors_hint),
-                    checked = prefs.useDynamicColor,
-                    onCheckedChange = actions::onDynamicColorChanged,
-                )
-            }
+            SettingsSwitchRow(
+                icon = Icons.Outlined.Palette,
+                title = stringResource(R.string.settings_wallpaper_colors),
+                supporting = stringResource(R.string.settings_wallpaper_colors_hint),
+                checked = prefs.useDynamicColor,
+                onCheckedChange = actions::onDynamicColorChanged,
+            )
             SettingsRow(
                 icon = Icons.Outlined.Language,
                 title = stringResource(R.string.settings_language),
