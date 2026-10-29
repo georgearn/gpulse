@@ -14,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.ProgressRing
 import app.pulse.core.designsystem.component.PulseCard
@@ -73,7 +72,7 @@ private fun MetricTile(spec: MetricTileSpec, onClick: (() -> Unit)?, modifier: M
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Column {
-                    Text(spec.value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
+                    Text(spec.value, style = MaterialTheme.typography.headlineSmall)
                     Text(spec.unit, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 spec.progress?.let { ProgressRing(progress = it, size = 52.dp, strokeWidth = 6.dp, color = spec.color) }

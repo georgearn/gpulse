@@ -21,7 +21,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.LineChart
 import app.pulse.core.designsystem.component.PulseCard
@@ -58,13 +57,13 @@ internal fun HeartRateHistoryCards(history: HeartRateHistory) {
 
 @Composable
 private fun HistoryTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+    Text(text, style = MaterialTheme.typography.titleSmall)
 }
 
 @Composable
 private fun HistoryFigure(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
-        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+        Text(value, style = MaterialTheme.typography.titleMedium)
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -81,7 +80,7 @@ private fun RestingHistoryCard(resting: List<app.pulse.core.model.RestingPoint>)
             }
             val latest = resting.last()
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(latest.bpm.toString(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
+                Text(latest.bpm.toString(), style = MaterialTheme.typography.displaySmall)
                 Text(stringResource(R.string.history_latest, latest.date.format(shortDate)), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 6.dp))
             }
             if (resting.size >= 2) LineChart(resting.map { it.bpm.toFloat() }, color = MaterialTheme.colorScheme.error, height = 120.dp)
@@ -162,7 +161,6 @@ private fun WorkoutHeartRateCard(workouts: List<app.pulse.core.model.WorkoutHear
                     Text(
                         stringResource(R.string.history_average_peak_pair, workout.averageBpm, workout.maxBpm),
                         style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.ExtraBold,
                     )
                 }
             }

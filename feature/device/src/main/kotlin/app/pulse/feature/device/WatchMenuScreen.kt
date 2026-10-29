@@ -15,33 +15,33 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Accessibility
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Alarm
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Bluetooth
-import androidx.compose.material.icons.filled.Brightness6
-import androidx.compose.material.icons.filled.CreditCard
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Sensors
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.Sms
-import androidx.compose.material.icons.filled.Upload
-import androidx.compose.material.icons.filled.VolumeUp
-import androidx.compose.material.icons.filled.Watch
-import androidx.compose.material.icons.filled.Widgets
-import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Accessibility
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.Bluetooth
+import androidx.compose.material.icons.outlined.Brightness6
+import androidx.compose.material.icons.outlined.CreditCard
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FitnessCenter
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Sensors
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Sms
+import androidx.compose.material.icons.outlined.Upload
+import androidx.compose.material.icons.outlined.VolumeUp
+import androidx.compose.material.icons.outlined.Watch
+import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -63,7 +63,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -138,12 +137,11 @@ fun WatchMenuRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { if (!viewModel.back()) onBack() }) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.device_close))
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.device_close))
             }
             Text(
                 state.page?.title?.takeIf { it.isNotBlank() } ?: stringResource(R.string.menu_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.ExtraBold,            )
+                style = MaterialTheme.typography.titleLarge,            )
         }
         Box(modifier = Modifier.fillMaxSize()) {
             val page = state.page
@@ -196,7 +194,7 @@ private fun Problem(message: String, onRetry: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(stringResource(R.string.menu_error), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.menu_error), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
         Text(message, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(16.dp))
@@ -249,7 +247,7 @@ private fun RowContent(
 ) {
     when (row) {
         is MenuRow.EcgSetup -> SettingsRow(
-            icon = Icons.Filled.Favorite,
+            icon = Icons.Outlined.Favorite,
             title = row.title,
             supporting = stringResource(
                 when (ecg) {
@@ -270,7 +268,7 @@ private fun RowContent(
             onClick = if (row.enabled) ({ onPrompt(Prompt.Type(row)) }) else null,
         )
         is MenuRow.FindDevice -> SettingsRow(
-            icon = Icons.Filled.Watch,
+            icon = Icons.Outlined.Watch,
             title = row.title,
             supporting = stringResource(if (finding) R.string.menu_find_ringing else R.string.menu_find_hint),
             onClick = { onFind(!finding) },
@@ -315,9 +313,9 @@ private fun RowContent(
             } else {
                 null
             },
-            trailing = { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.menu_add)) },
+            trailing = { Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.menu_add)) },
         )
-        is MenuRow.Info -> SettingsRow(icon = Icons.Filled.Tune, title = row.title, value = row.value.ifEmpty { null })
+        is MenuRow.Info -> SettingsRow(icon = Icons.Outlined.Tune, title = row.title, value = row.value.ifEmpty { null })
         is MenuRow.Slider -> SliderRow(row, onSend)
         is MenuRow.Reorder -> row.items.forEachIndexed { index, item ->
             SettingsRow(
@@ -327,14 +325,14 @@ private fun RowContent(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (row.action == ReorderAction.Add) {
                             IconButton(onClick = { onSend(item.itemId, MenuChange.Reorder(delete = false)) }, enabled = item.actionEnabled) {
-                                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.menu_add))
+                                Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.menu_add))
                             }
                         } else {
                             IconButton(onClick = { onSend(item.itemId, MenuChange.Reorder(position = index - 1)) }, enabled = index > 0) {
-                                Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.menu_move_up))
+                                Icon(Icons.Outlined.KeyboardArrowUp, contentDescription = stringResource(R.string.menu_move_up))
                             }
                             IconButton(onClick = { onSend(item.itemId, MenuChange.Reorder(position = index + 1)) }, enabled = index < row.items.lastIndex) {
-                                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.menu_move_down))
+                                Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = stringResource(R.string.menu_move_down))
                             }
                             if (row.action == ReorderAction.Delete) {
                                 IconButton(
@@ -345,7 +343,7 @@ private fun RowContent(
                                     },
                                     enabled = item.actionEnabled,
                                 ) {
-                                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.menu_remove))
+                                    Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.menu_remove))
                                 }
                             }
                         }
@@ -370,7 +368,7 @@ private fun RowContent(
             } else {
                 null
             },
-            trailing = { if (row.target is LinkTarget.Menu) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+            trailing = { if (row.target is LinkTarget.Menu) Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null) },
         )
         else -> Unit
     }
@@ -541,25 +539,25 @@ private const val HOURS_PER_DAY = 24
 
 /** Maps the watch's icon ids (GDIRealtimeSettings.Icon) onto Material icons; anything unknown gets a neutral one. */
 private fun menuIcon(code: Int) = when (code) {
-    1, 79, 80 -> Icons.Filled.Apps
-    2 -> Icons.Filled.Widgets
-    4 -> Icons.Filled.Watch
-    5, 46 -> Icons.Filled.Sensors
-    6, 17 -> Icons.Filled.Map
-    7 -> Icons.Filled.MusicNote
-    9, 10, 11 -> Icons.Filled.Bluetooth
-    12, 30, 44, 59 -> Icons.Filled.Favorite
-    14 -> Icons.Filled.Person
-    15, 49 -> Icons.Filled.Shield
-    19 -> Icons.Filled.Settings
-    20 -> Icons.Filled.CreditCard
-    21 -> Icons.Filled.Sms
-    27 -> Icons.Filled.Notifications
-    37, 43, 60 -> Icons.Filled.VolumeUp
-    38 -> Icons.Filled.Alarm
-    42, 61 -> Icons.Filled.Brightness6
-    63 -> Icons.Filled.Accessibility
-    74 -> Icons.Filled.FitnessCenter
-    86 -> Icons.Filled.Upload
-    else -> Icons.Filled.Tune
+    1, 79, 80 -> Icons.Outlined.Apps
+    2 -> Icons.Outlined.Widgets
+    4 -> Icons.Outlined.Watch
+    5, 46 -> Icons.Outlined.Sensors
+    6, 17 -> Icons.Outlined.Map
+    7 -> Icons.Outlined.MusicNote
+    9, 10, 11 -> Icons.Outlined.Bluetooth
+    12, 30, 44, 59 -> Icons.Outlined.Favorite
+    14 -> Icons.Outlined.Person
+    15, 49 -> Icons.Outlined.Shield
+    19 -> Icons.Outlined.Settings
+    20 -> Icons.Outlined.CreditCard
+    21 -> Icons.Outlined.Sms
+    27 -> Icons.Outlined.Notifications
+    37, 43, 60 -> Icons.Outlined.VolumeUp
+    38 -> Icons.Outlined.Alarm
+    42, 61 -> Icons.Outlined.Brightness6
+    63 -> Icons.Outlined.Accessibility
+    74 -> Icons.Outlined.FitnessCenter
+    86 -> Icons.Outlined.Upload
+    else -> Icons.Outlined.Tune
 }

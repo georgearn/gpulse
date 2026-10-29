@@ -8,10 +8,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.UploadFile
-import androidx.compose.material.icons.filled.Watch
+import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.UploadFile
+import androidx.compose.material.icons.outlined.Watch
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.PulseCard
 import app.pulse.core.designsystem.component.SettingsRow
@@ -41,17 +40,17 @@ internal fun LazyListScope.watchTab(
     item {
         PulseCard(modifier = Modifier.fillMaxWidth()) {
             if (state.watch != null) {
-                SettingsRow(Icons.Filled.Tune, stringResource(R.string.settings_watch_menu), supporting = stringResource(R.string.settings_watch_menu_hint), onClick = onOpenWatchMenu)
+                SettingsRow(Icons.Outlined.Tune, stringResource(R.string.settings_watch_menu), supporting = stringResource(R.string.settings_watch_menu_hint), onClick = onOpenWatchMenu)
             }
             SettingsSwitchRow(
-                icon = Icons.Filled.Sync,
+                icon = Icons.Outlined.Sync,
                 title = stringResource(R.string.settings_auto_sync),
                 supporting = stringResource(R.string.settings_auto_sync_hint),
                 checked = state.preferences.autoSync,
                 onCheckedChange = actions::onAutoSyncChanged,
             )
-            SettingsRow(Icons.Filled.Watch, stringResource(R.string.settings_watch_add), onClick = onPairWatch)
-            SettingsRow(Icons.Filled.UploadFile, stringResource(R.string.settings_watch_files), onClick = onOpenWatchFiles)
+            SettingsRow(Icons.Outlined.Watch, stringResource(R.string.settings_watch_add), onClick = onPairWatch)
+            SettingsRow(Icons.Outlined.UploadFile, stringResource(R.string.settings_watch_files), onClick = onOpenWatchFiles)
         }
     }
 }
@@ -68,10 +67,10 @@ private fun WatchCard(watch: WatchStatus?, sync: WatchSyncStatus, onSync: () -> 
             WatchAvatar(size = AVATAR_SIZE)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (watch == null) {
-                    Text(stringResource(R.string.watch_none_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(R.string.watch_none_title), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.watch_none_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
-                    Text(watch.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                    Text(watch.name, style = MaterialTheme.typography.titleMedium)
                     val lastSync = watch.lastSyncEpochMillis?.let {
                         stringResource(R.string.watch_last_sync, DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS))
                     } ?: stringResource(R.string.watch_never_synced)

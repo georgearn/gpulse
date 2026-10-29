@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.PulseCard
 import app.pulse.core.designsystem.format.formatHoursMinutes
@@ -69,7 +68,7 @@ private fun balanceMessage(week: WeekSummary): Int = when {
 @Composable
 private fun Stat(value: String, label: String) {
     Column {
-        Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
+        Text(value, style = MaterialTheme.typography.headlineSmall)
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -84,7 +83,7 @@ private fun LoadBar(name: String, bucket: LoadBucket) {
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(name, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            Text(name, style = MaterialTheme.typography.labelLarge)
             Text(statusText, style = MaterialTheme.typography.labelLarge, color = statusColor)
         }
         Box(

@@ -18,7 +18,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.PulseCard
@@ -70,7 +69,7 @@ internal fun RangeWeekCard(trend: MetricTrend, title: String, unit: String, colo
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(headline.toString(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
+                        Text(headline.toString(), style = MaterialTheme.typography.displaySmall)
                         Text(unit, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 6.dp))
                     }
                 }
@@ -138,7 +137,7 @@ internal fun RangeWeekCard(trend: MetricTrend, title: String, unit: String, colo
 @Composable
 private fun RangeTile(value: String, label: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.shapes.medium).padding(12.dp)) {
-        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+        Text(value, style = MaterialTheme.typography.titleMedium)
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

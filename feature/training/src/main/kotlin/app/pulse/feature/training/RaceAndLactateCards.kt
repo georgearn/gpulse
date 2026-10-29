@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.LineChart
 import app.pulse.core.designsystem.component.PulseCard
@@ -30,7 +29,7 @@ internal fun LactateCard(threshold: LactateThreshold) {
     PulseCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.lactate_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.lactate_title), style = MaterialTheme.typography.titleMedium)
                 EstimatedPill(fromWatch = true)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -64,15 +63,15 @@ internal fun RacePredictionsCard(predictions: List<RacePrediction>) {
     PulseCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.race_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.race_title), style = MaterialTheme.typography.titleMedium)
                 EstimatedPill()
             }
             predictions.forEach { prediction ->
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Row(modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(prediction.distance.labelRes()), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text(stringResource(prediction.distance.labelRes()), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                     Column(horizontalAlignment = Alignment.End) {
-                        Text(formatClock(prediction.seconds), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                        Text(formatClock(prediction.seconds), style = MaterialTheme.typography.titleMedium)
                         Text(changeText(prediction.changeSeconds), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.metricColors.success)
                     }
                 }
@@ -106,11 +105,11 @@ internal fun Vo2Card(vo2: Vo2Max) {
     PulseCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.vo2_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.vo2_title), style = MaterialTheme.typography.titleMedium)
                 EstimatedPill(fromWatch = true)
             }
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(vo2.value.toString(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
+                Text(vo2.value.toString(), style = MaterialTheme.typography.displaySmall)
                 Text(stringResource(R.string.vo2_unit), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             LineChart(values = vo2.history, color = MaterialTheme.metricColors.sleep, height = 70.dp)

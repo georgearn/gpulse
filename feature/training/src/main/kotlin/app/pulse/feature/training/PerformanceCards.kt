@@ -19,7 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.PulseCard
 import app.pulse.core.designsystem.component.StatusPill
@@ -55,7 +54,7 @@ internal fun TrainingStatusCard(snapshot: PerformanceSnapshot) {
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(14.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
-                Text(stringResource(titleRes), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(titleRes), style = MaterialTheme.typography.headlineSmall)
             }
             Text(stringResource(bodyRes), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -72,7 +71,7 @@ internal fun StatTile(value: String, label: String, modifier: Modifier = Modifie
             .background(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.shapes.medium)
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
-        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+        Text(value, style = MaterialTheme.typography.titleMedium)
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -96,10 +95,10 @@ internal fun FitnessAgeCard(snapshot: PerformanceSnapshot) {
                 EstimatedPill()
             }
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(snapshot.fitnessAge.toString(), style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.ExtraBold)
+                Text(snapshot.fitnessAge.toString(), style = MaterialTheme.typography.displayMedium)
                 if (snapshot.actualAge > 0) {
                     Column(modifier = Modifier.padding(bottom = 6.dp)) {
-                        Text(deltaText, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                        Text(deltaText, style = MaterialTheme.typography.titleMedium)
                         Text(stringResource(R.string.fitness_age_than_actual, snapshot.actualAge), style = MaterialTheme.typography.bodySmall)
                     }
                 }
@@ -116,7 +115,7 @@ internal fun FitnessAgeCard(snapshot: PerformanceSnapshot) {
                     Box(Modifier.weight(1f).height(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.15f))) {
                         Box(Modifier.fillMaxHeight().fillMaxWidth(factor.score).background(MaterialTheme.colorScheme.primary))
                     }
-                    Text(value, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, modifier = Modifier.width(64.dp))
+                    Text(value, style = MaterialTheme.typography.labelLarge, modifier = Modifier.width(64.dp))
                 }
             }
         }

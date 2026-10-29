@@ -23,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -130,7 +129,7 @@ private fun WorkoutRow(workout: Workout, onClick: (() -> Unit)?) {
                 Icon(workout.type.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(workout.displayTitle(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+                Text(workout.displayTitle(), style = MaterialTheme.typography.titleSmall)
                 val duration = formatClock(workout.durationSeconds)
                 val meta = workout.distanceMeters?.let { meters ->
                     stringResource(R.string.workout_meta_duration_distance, workout.type.displayName(), duration, formatDistanceKm(meters))
@@ -145,7 +144,6 @@ private fun WorkoutRow(workout: Workout, onClick: (() -> Unit)?) {
                 Text(
                     workout.aerobicEffect.toString(),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(workout.effect.displayName(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

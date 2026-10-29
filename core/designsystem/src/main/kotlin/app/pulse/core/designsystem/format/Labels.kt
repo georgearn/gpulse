@@ -1,18 +1,18 @@
 package app.pulse.core.designsystem.format
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.DirectionsBike
-import androidx.compose.material.icons.automirrored.filled.DirectionsRun
-import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.Hiking
-import androidx.compose.material.icons.filled.Loop
-import androidx.compose.material.icons.filled.MonitorHeart
-import androidx.compose.material.icons.filled.Pool
-import androidx.compose.material.icons.filled.Rowing
-import androidx.compose.material.icons.filled.SelfImprovement
-import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.automirrored.outlined.DirectionsBike
+import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
+import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.FitnessCenter
+import androidx.compose.material.icons.outlined.Hiking
+import androidx.compose.material.icons.outlined.Loop
+import androidx.compose.material.icons.outlined.MonitorHeart
+import androidx.compose.material.icons.outlined.Pool
+import androidx.compose.material.icons.outlined.Rowing
+import androidx.compose.material.icons.outlined.SelfImprovement
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -51,18 +51,18 @@ fun WorkoutType.displayName(): String = stringResource(
 
 val WorkoutType.icon: ImageVector
     get() = when (this) {
-        WorkoutType.Run -> Icons.AutoMirrored.Filled.DirectionsRun
-        WorkoutType.Ride -> Icons.AutoMirrored.Filled.DirectionsBike
-        WorkoutType.Strength -> Icons.Filled.FitnessCenter
-        WorkoutType.Walk -> Icons.AutoMirrored.Filled.DirectionsWalk
-        WorkoutType.Cardio -> Icons.Filled.MonitorHeart
-        WorkoutType.Hike -> Icons.Filled.Hiking
-        WorkoutType.Swim -> Icons.Filled.Pool
-        WorkoutType.Yoga -> Icons.Filled.SelfImprovement
-        WorkoutType.Hiit -> Icons.Filled.Bolt
-        WorkoutType.Rowing -> Icons.Filled.Rowing
-        WorkoutType.Elliptical -> Icons.Filled.Loop
-        WorkoutType.Other -> Icons.Filled.Timer
+        WorkoutType.Run -> Icons.AutoMirrored.Outlined.DirectionsRun
+        WorkoutType.Ride -> Icons.AutoMirrored.Outlined.DirectionsBike
+        WorkoutType.Strength -> Icons.Outlined.FitnessCenter
+        WorkoutType.Walk -> Icons.AutoMirrored.Outlined.DirectionsWalk
+        WorkoutType.Cardio -> Icons.Outlined.MonitorHeart
+        WorkoutType.Hike -> Icons.Outlined.Hiking
+        WorkoutType.Swim -> Icons.Outlined.Pool
+        WorkoutType.Yoga -> Icons.Outlined.SelfImprovement
+        WorkoutType.Hiit -> Icons.Outlined.Bolt
+        WorkoutType.Rowing -> Icons.Outlined.Rowing
+        WorkoutType.Elliptical -> Icons.Outlined.Loop
+        WorkoutType.Other -> Icons.Outlined.Timer
     }
 
 @Composable

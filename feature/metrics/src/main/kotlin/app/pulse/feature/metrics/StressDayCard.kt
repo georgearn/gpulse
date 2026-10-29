@@ -22,7 +22,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.PulseCard
 import app.pulse.core.model.StressBand
@@ -39,12 +38,11 @@ internal fun StressDayCard(day: StressDay) {
             Text(
                 stringResource(R.string.stress_today),
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.semantics { heading() },
             )
             day.average?.let { average ->
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(average.toString(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
+                    Text(average.toString(), style = MaterialTheme.typography.displaySmall)
                     Text(
                         stringResource(R.string.stress_average_level, stringResource(StressDay.band(average).label())),
                         style = MaterialTheme.typography.bodyMedium,
@@ -89,7 +87,7 @@ private fun BandRow(band: StressBand, minutes: Int, total: Int) {
         Box(Modifier.size(12.dp).background(band.color(), MaterialTheme.shapes.extraSmall))
         Text(stringResource(band.label()), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         val percent = if (total > 0) minutes * 100 / total else 0
-        Text("${minutes / 60}h ${minutes % 60}m · $percent%", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+        Text("${minutes / 60}h ${minutes % 60}m · $percent%", style = MaterialTheme.typography.labelLarge)
     }
 }
 

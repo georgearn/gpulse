@@ -10,9 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
-import androidx.compose.material.icons.filled.Stairs
-import androidx.compose.material.icons.filled.Straighten
+import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
+import androidx.compose.material.icons.outlined.Stairs
+import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,7 +23,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.ConcentricRings
@@ -44,7 +43,7 @@ internal fun MovementHero(summary: DailySummary, modifier: Modifier = Modifier) 
             goal = stringResource(R.string.movement_of, formatNumber(summary.stepsGoal)),
             progress = summary.steps / summary.stepsGoal.toFloat(),
             color = MaterialTheme.colorScheme.primary,
-            icon = Icons.AutoMirrored.Filled.DirectionsWalk,
+            icon = Icons.AutoMirrored.Outlined.DirectionsWalk,
         ),
         MovementRing(
             label = stringResource(R.string.movement_distance),
@@ -52,7 +51,7 @@ internal fun MovementHero(summary: DailySummary, modifier: Modifier = Modifier) 
             goal = stringResource(R.string.movement_km_of, formatDecimal(summary.distanceGoalKm, 0)),
             progress = (summary.distanceKm / summary.distanceGoalKm).toFloat(),
             color = MaterialTheme.colorScheme.tertiary,
-            icon = Icons.Filled.Straighten,
+            icon = Icons.Outlined.Straighten,
         ),
         MovementRing(
             label = stringResource(R.string.movement_floors),
@@ -60,7 +59,7 @@ internal fun MovementHero(summary: DailySummary, modifier: Modifier = Modifier) 
             goal = stringResource(R.string.movement_of, summary.floorsGoal.toString()),
             progress = summary.floors / summary.floorsGoal.toFloat(),
             color = MaterialTheme.colorScheme.secondary,
-            icon = Icons.Filled.Stairs,
+            icon = Icons.Outlined.Stairs,
         ),
     )
     PulseCard(
@@ -118,7 +117,7 @@ private fun MovementStat(ring: MovementRing) {
             Icon(ring.icon, contentDescription = null, tint = MaterialTheme.colorScheme.surface, modifier = Modifier.size(15.dp))
         }
         Column {
-            Text(ring.value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+            Text(ring.value, style = MaterialTheme.typography.titleMedium)
             Text("${ring.label} · ${ring.goal}", style = MaterialTheme.typography.labelSmall)
         }
     }

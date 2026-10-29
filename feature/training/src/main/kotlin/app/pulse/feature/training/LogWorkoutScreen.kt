@@ -12,7 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -32,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -79,8 +78,8 @@ internal fun LogWorkoutContent(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.log_cancel)) }
-            Text(stringResource(R.string.log_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+            IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.log_cancel)) }
+            Text(stringResource(R.string.log_title), style = MaterialTheme.typography.titleLarge)
         }
         Text(stringResource(R.string.log_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -143,7 +142,7 @@ private fun EffortPicker(effort: Int, onChange: (Int) -> Unit) {
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(stringResource(R.string.log_effort), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.log_effort), style = MaterialTheme.typography.titleSmall)
             Text("$effort · " + stringResource(labelRes), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
         }
         Slider(value = effort.toFloat(), onValueChange = { onChange(it.toInt()) }, valueRange = 1f..10f, steps = 8)
@@ -159,7 +158,7 @@ private fun ImpactCard(load: Int) {
     ) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.log_impact).uppercase(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            Text(stringResource(R.string.log_impact_value, load), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.log_impact_value, load), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(R.string.log_impact_hint), style = MaterialTheme.typography.bodyMedium)
         }
     }

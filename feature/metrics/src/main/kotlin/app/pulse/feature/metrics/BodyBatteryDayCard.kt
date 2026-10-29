@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.PulseCard
 import app.pulse.core.model.BatteryLevel
@@ -37,12 +36,11 @@ internal fun BodyBatteryDayCard(day: BodyBatteryDay) {
             Text(
                 stringResource(R.string.battery_today),
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.semantics { heading() },
             )
             day.current?.let { current ->
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(current.toString(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
+                    Text(current.toString(), style = MaterialTheme.typography.displaySmall)
                     Text(
                         stringResource(BodyBatteryDay.levelOf(current).label()),
                         style = MaterialTheme.typography.bodyMedium,
@@ -92,7 +90,7 @@ private fun BatteryCurve(day: BodyBatteryDay) {
 @Composable
 private fun Figure(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
-        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+        Text(value, style = MaterialTheme.typography.titleMedium)
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

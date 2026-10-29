@@ -26,7 +26,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.LineChart
 import app.pulse.core.designsystem.component.PulseCard
@@ -124,7 +123,6 @@ private fun HeartRateZonesCard(today: TodayDetail) {
                             Text(
                                 if (minutes >= MINUTES_PER_HOUR) "${minutes / MINUTES_PER_HOUR} h ${minutes % MINUTES_PER_HOUR} min" else "$minutes min",
                                 style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.ExtraBold,
                             )
                         }
                         Box(Modifier.fillMaxWidth().height(10.dp).background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.extraSmall)) {
@@ -154,7 +152,7 @@ private fun FloorsCard(today: TodayDetail) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             CardTitle(stringResource(R.string.today_floors))
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(today.floorsClimbed.toString(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
+                Text(today.floorsClimbed.toString(), style = MaterialTheme.typography.displaySmall)
                 Text(stringResource(R.string.today_floors_goal, today.floorsGoal), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 6.dp))
             }
             val progress = (today.floorsClimbed / today.floorsGoal.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
@@ -177,7 +175,7 @@ private fun DistanceCard(today: TodayDetail) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             CardTitle(stringResource(R.string.today_distance_title))
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(formatDecimal(today.distanceKm, 2), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
+                Text(formatDecimal(today.distanceKm, 2), style = MaterialTheme.typography.displaySmall)
                 Text(stringResource(R.string.trend_unit_km), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 6.dp))
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -192,13 +190,13 @@ private fun DistanceCard(today: TodayDetail) {
 
 @Composable
 private fun CardTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, modifier = Modifier.semantics { heading() })
+    Text(text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
 }
 
 @Composable
 private fun Figure(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
-        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+        Text(value, style = MaterialTheme.typography.titleMedium)
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -220,7 +218,7 @@ private fun CurveCard(
             CardTitle(title)
             val values = samples.map { it.value }
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(samples.last().value.toString(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
+                Text(samples.last().value.toString(), style = MaterialTheme.typography.displaySmall)
                 Text(unit, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 6.dp))
             }
             val low = values.min()
@@ -317,7 +315,7 @@ private fun CaloriesCard(today: TodayDetail) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             CardTitle(stringResource(R.string.today_calories))
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(formatNumber(total), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
+                Text(formatNumber(total), style = MaterialTheme.typography.displaySmall)
                 Text(stringResource(R.string.trend_unit_kcal), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 6.dp))
             }
             SplitBar(today.activeCalories, today.restingCalories)
@@ -346,7 +344,7 @@ private fun IntensityCard(today: TodayDetail) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             CardTitle(stringResource(R.string.today_intensity))
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(today.intensityWeek.toString(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
+                Text(today.intensityWeek.toString(), style = MaterialTheme.typography.displaySmall)
                 Text(stringResource(R.string.today_intensity_goal, today.intensityGoal), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 6.dp))
             }
             val progress = (today.intensityWeek / today.intensityGoal.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
@@ -367,7 +365,7 @@ private fun Vo2Card(today: TodayDetail) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             CardTitle(stringResource(R.string.today_vo2))
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(today.vo2Max?.toString() ?: "–", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
+                Text(today.vo2Max?.toString() ?: "–", style = MaterialTheme.typography.displaySmall)
                 Text(stringResource(R.string.trend_unit_vo2), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 6.dp))
             }
             Text(
@@ -387,7 +385,7 @@ private fun WeightCard(today: TodayDetail) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             CardTitle(stringResource(R.string.today_weight))
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(formatDecimal(weights.last().kg, 1), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
+                Text(formatDecimal(weights.last().kg, 1), style = MaterialTheme.typography.displaySmall)
                 Text(stringResource(R.string.trend_unit_kg), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 6.dp))
             }
             if (weights.size >= 2) LineChart(weights.map { it.kg.toFloat() }, height = 100.dp)
@@ -406,7 +404,7 @@ private fun HydrationCard(today: TodayDetail) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             CardTitle(stringResource(R.string.today_hydration))
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(formatNumber(today.hydrationMl), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
+                Text(formatNumber(today.hydrationMl), style = MaterialTheme.typography.displaySmall)
                 Text(stringResource(R.string.today_hydration_goal, formatNumber(today.hydrationGoalMl)), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 6.dp))
             }
             val progress = (today.hydrationMl / today.hydrationGoalMl.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)

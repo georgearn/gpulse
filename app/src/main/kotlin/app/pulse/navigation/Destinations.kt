@@ -2,10 +2,10 @@ package app.pulse.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.FitnessCenter
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.pulse.R
 import kotlinx.serialization.Serializable
@@ -53,8 +53,8 @@ internal enum class TopLevelDestination(
     @StringRes val labelRes: Int,
     val icon: ImageVector,
 ) {
-    Home(HomeDestination, HomeDestination::class, R.string.nav_home, Icons.Filled.Home),
-    Calendar(CalendarDestination, CalendarDestination::class, R.string.nav_calendar, Icons.Filled.CalendarMonth),
-    Training(TrainingDestination(), TrainingDestination::class, R.string.nav_training, Icons.Filled.FitnessCenter),
-    Settings(SettingsDestination, SettingsDestination::class, R.string.nav_settings, Icons.Filled.Settings),
+    Home(HomeDestination, HomeDestination::class, R.string.nav_home, Icons.Outlined.Home),
+    Calendar(CalendarDestination, CalendarDestination::class, R.string.nav_calendar, Icons.Outlined.CalendarMonth),
+    Training(TrainingDestination(), TrainingDestination::class, R.string.nav_training, Icons.Outlined.FitnessCenter),
+    Settings(SettingsDestination, SettingsDestination::class, R.string.nav_settings, Icons.Outlined.Settings),
 }

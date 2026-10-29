@@ -7,11 +7,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Straighten
+import androidx.compose.material.icons.outlined.Cloud
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,7 +19,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -64,7 +63,6 @@ internal fun SettingsContent(
             Text(
                 stringResource(R.string.settings_title),
                 style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.ExtraBold,
             )
         }
         item {
@@ -88,7 +86,7 @@ private fun LazyListScope.appTab(state: SettingsUiState, actions: SettingsAction
     item {
         SettingsGroup(stringResource(R.string.settings_group_weather)) {
             SettingsRow(
-                icon = Icons.Filled.Cloud,
+                icon = Icons.Outlined.Cloud,
                 title = stringResource(R.string.settings_weather_location),
                 value = prefs.weatherCity.ifBlank { stringResource(R.string.settings_weather_watch_position) },
                 onClick = { actions.onOpenDialog(SettingsDialog.WeatherCity) },
@@ -98,14 +96,14 @@ private fun LazyListScope.appTab(state: SettingsUiState, actions: SettingsAction
     item {
         SettingsGroup(stringResource(R.string.settings_group_appearance)) {
             SettingsRow(
-                icon = Icons.Filled.DarkMode,
+                icon = Icons.Outlined.DarkMode,
                 title = stringResource(R.string.settings_theme),
                 value = stringResource(themeLabel(prefs.themeMode)),
                 onClick = { actions.onOpenDialog(SettingsDialog.Theme) },
             )
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 SettingsSwitchRow(
-                    icon = Icons.Filled.Palette,
+                    icon = Icons.Outlined.Palette,
                     title = stringResource(R.string.settings_wallpaper_colors),
                     supporting = stringResource(R.string.settings_wallpaper_colors_hint),
                     checked = prefs.useDynamicColor,
@@ -113,14 +111,14 @@ private fun LazyListScope.appTab(state: SettingsUiState, actions: SettingsAction
                 )
             }
             SettingsRow(
-                icon = Icons.Filled.Language,
+                icon = Icons.Outlined.Language,
                 title = stringResource(R.string.settings_language),
                 value = languageOptions.firstOrNull { it.tag == prefs.languageTag }?.nativeName
                     ?: stringResource(R.string.settings_language_system),
                 onClick = { actions.onOpenDialog(SettingsDialog.Language) },
             )
             SettingsRow(
-                icon = Icons.Filled.Straighten,
+                icon = Icons.Outlined.Straighten,
                 title = stringResource(R.string.settings_units),
                 value = stringResource(unitsLabel(prefs.unitSystem)),
                 onClick = { actions.onOpenDialog(SettingsDialog.Units) },

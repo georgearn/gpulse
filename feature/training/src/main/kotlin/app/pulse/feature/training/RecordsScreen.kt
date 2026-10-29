@@ -20,7 +20,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -85,7 +84,6 @@ private fun NewestRecordCard(record: PersonalRecord) {
             Text(
                 stringResource(record.kind.labelRes()) + ": " + record.formattedValue(),
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.ExtraBold,
             )
         }
     }
@@ -95,13 +93,13 @@ private fun NewestRecordCard(record: PersonalRecord) {
 private fun RecordRow(record: PersonalRecord) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(stringResource(record.kind.labelRes()), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+            Text(stringResource(record.kind.labelRes()), style = MaterialTheme.typography.bodyLarge)
             Text(record.formattedDate(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (record.isNew) {
             StatusPill(stringResource(R.string.records_badge_new), modifier = Modifier.padding(end = 10.dp))
         }
-        Text(record.formattedValue(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+        Text(record.formattedValue(), style = MaterialTheme.typography.titleMedium)
     }
 }
 

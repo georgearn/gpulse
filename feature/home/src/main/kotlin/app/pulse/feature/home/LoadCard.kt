@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.PulseCard
 import app.pulse.core.designsystem.format.displayName
@@ -44,7 +43,6 @@ internal fun LoadCard(week: WeekSummary, modifier: Modifier = Modifier) {
             Text(
                 stringResource(R.string.load_title),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
             )
             Row(
                 modifier = Modifier.fillMaxWidth().height(BarMaxHeight + 22.dp),
@@ -103,10 +101,10 @@ internal fun LastWorkoutCard(workout: Workout, onClick: (() -> Unit)?, modifier:
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 val distance = workout.distanceMeters?.let { ", " + formatDistanceKm(it) }.orEmpty()
-                Text(workout.displayTitle() + distance, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                Text(workout.displayTitle() + distance, style = MaterialTheme.typography.titleMedium)
                 Text(workout.effect.displayName(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.outline)
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.outline)
         }
     }
 }

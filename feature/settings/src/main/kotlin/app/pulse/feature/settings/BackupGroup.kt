@@ -4,9 +4,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,19 +30,19 @@ internal fun BackupGroup(status: BackupStatus?, actions: SettingsActions) {
     val fileName = stringResource(R.string.settings_backup_file_name)
     SettingsGroup(stringResource(R.string.settings_group_backup)) {
         SettingsRow(
-            icon = Icons.Filled.History,
+            icon = Icons.Outlined.History,
             title = stringResource(R.string.settings_csv_import),
             supporting = stringResource(R.string.settings_csv_import_hint),
             onClick = { csvImporter.launch(arrayOf("text/csv", "text/comma-separated-values", "application/csv", "text/plain", "application/octet-stream", "application/zip")) },
         )
         SettingsRow(
-            icon = Icons.Filled.FileUpload,
+            icon = Icons.Outlined.FileUpload,
             title = stringResource(R.string.settings_backup_export),
             supporting = stringResource(R.string.settings_backup_export_hint),
             onClick = { exporter.launch(fileName) },
         )
         SettingsRow(
-            icon = Icons.Filled.FileDownload,
+            icon = Icons.Outlined.FileDownload,
             title = stringResource(R.string.settings_backup_import),
             supporting = stringResource(R.string.settings_backup_import_hint),
             onClick = { importer.launch(arrayOf("application/zip", "application/octet-stream")) },

@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -25,7 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -49,9 +48,9 @@ fun WatchFilesRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.device_back))
+                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.device_back))
                 }
-                Text(stringResource(R.string.files_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.files_title), style = MaterialTheme.typography.titleLarge)
             }
         }
         item {
@@ -61,7 +60,7 @@ fun WatchFilesRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ) {
                 Column(modifier = Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(R.string.files_add_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(R.string.files_add_title), style = MaterialTheme.typography.titleLarge)
                     Text(stringResource(R.string.files_add_body), style = MaterialTheme.typography.bodyMedium)
                     Button(onClick = { picker.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.files_choose)) }
                     if (state.importFailed) {
@@ -88,7 +87,7 @@ fun WatchFilesRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Row(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(stringResource(suggestionTitleRes(suggestion.id)), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text(stringResource(suggestionTitleRes(suggestion.id)), style = MaterialTheme.typography.titleSmall)
                             Text(stringResource(suggestionBodyRes(suggestion.id)), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         FilledTonalButton(onClick = { viewModel.onSendSuggestion(suggestion.id) }) { Text(stringResource(R.string.files_send)) }
@@ -104,7 +103,7 @@ private fun QueuedFileRow(file: WatchFile, onRemove: () -> Unit) {
     val kind = stringResource(if (file.kind == WatchFileKind.Course) R.string.files_kind_course else R.string.files_kind_workout)
     Row(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(file.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(file.name, style = MaterialTheme.typography.titleSmall)
             Text(
                 stringResource(R.string.files_meta, kind, file.format, ((file.sizeBytes + KB - 1) / KB).toString()),
                 style = MaterialTheme.typography.labelMedium,

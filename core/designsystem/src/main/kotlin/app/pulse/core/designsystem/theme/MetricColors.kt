@@ -19,21 +19,21 @@ data class MetricColors(
 )
 
 internal val LightMetricColors = MetricColors(
-    steps = Color(0xFF1B8E6B),
-    heartRate = Color(0xFFC9402A),
+    steps = Color(0xFF1A8CB8),
+    heartRate = Color(0xFFD7332A),
     sleep = Color(0xFF5B5BD6),
     battery = Color(0xFFB8730F),
-    fitness = Color(0xFF00695C),
+    fitness = Color(0xFF000000),
     success = Color(0xFF1B8E6B),
     warning = Color(0xFFB8730F),
 )
 
 internal val DarkMetricColors = MetricColors(
-    steps = Color(0xFF5FD8B0),
-    heartRate = Color(0xFFFFB4A8),
+    steps = Color(0xFF6DCFF6),
+    heartRate = Color(0xFFFF8A80),
     sleep = Color(0xFFC0C1FF),
     battery = Color(0xFFF2BD6A),
-    fitness = Color(0xFF82D5C6),
+    fitness = Color(0xFFFFFFFF),
     success = Color(0xFF5FD8B0),
     warning = Color(0xFFF2BD6A),
 )

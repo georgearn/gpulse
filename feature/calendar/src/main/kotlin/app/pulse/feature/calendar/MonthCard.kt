@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.PulseCard
@@ -44,14 +43,13 @@ internal fun MonthCard(state: CalendarUiState, actions: CalendarActions) {
                 Text(
                     state.month.month.getDisplayName(TextStyle.FULL_STANDALONE, locale) + " " + state.month.year,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = actions::onPreviousMonth) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.calendar_previous_month))
+                    Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, stringResource(R.string.calendar_previous_month))
                 }
                 IconButton(onClick = actions::onNextMonth, enabled = state.canGoNext) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.calendar_next_month))
+                    Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, stringResource(R.string.calendar_next_month))
                 }
             }
             Row(modifier = Modifier.fillMaxWidth()) {
@@ -99,7 +97,7 @@ private fun DayCell(date: LocalDate?, state: CalendarUiState, actions: CalendarA
                 .clickable(enabled = record != null) { actions.onDaySelected(date) },
             contentAlignment = Alignment.Center,
         ) {
-            Text(date.dayOfMonth.toString(), color = content, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            Text(date.dayOfMonth.toString(), color = content, style = MaterialTheme.typography.labelLarge)
         }
         if (record?.workoutIds?.isNotEmpty() == true) {
             Box(Modifier.align(Alignment.BottomCenter).size(5.dp).background(scheme.error, CircleShape))

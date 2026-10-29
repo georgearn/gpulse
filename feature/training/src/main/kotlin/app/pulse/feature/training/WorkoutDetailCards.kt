@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.LineChart
 import app.pulse.core.designsystem.component.PulseCard
@@ -38,7 +37,7 @@ internal fun StatsGrid(detail: WorkoutDetail) {
                 row.forEach { (value, label) ->
                     PulseCard(modifier = Modifier.weight(1f)) {
                         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp)) {
-                            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                            Text(value, style = MaterialTheme.typography.titleMedium)
                             Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -52,11 +51,11 @@ internal fun StatsGrid(detail: WorkoutDetail) {
 internal fun MoreDetailsCard(stats: List<DetailStat>) {
     PulseCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.detail_more_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.detail_more_title), style = MaterialTheme.typography.titleSmall)
             stats.forEach { stat ->
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(stringResource(stat.kind.labelRes()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(stat.text(), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                    Text(stat.text(), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
@@ -102,9 +101,9 @@ internal fun ChartsCard(detail: WorkoutDetail) {
     val colors = MaterialTheme.metricColors
     PulseCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.detail_pace_chart), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.detail_pace_chart), style = MaterialTheme.typography.titleSmall)
             LineChart(detail.paceSeries.map { it.toFloat() }, color = colors.steps, invert = true, height = 90.dp)
-            Text(stringResource(R.string.detail_hr_chart), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.detail_hr_chart), style = MaterialTheme.typography.titleSmall)
             LineChart(detail.heartRateSeries.map { it.toFloat() }, color = colors.heartRate, height = 90.dp)
         }
     }
@@ -116,7 +115,7 @@ internal fun ElevationCard(detail: WorkoutDetail) {
     PulseCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(stringResource(R.string.detail_elevation), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.detail_elevation), style = MaterialTheme.typography.titleSmall)
                 Text(
                     stringResource(R.string.detail_elevation_range, detail.altitudeSeries.min(), detail.altitudeSeries.max()),
                     style = MaterialTheme.typography.labelMedium,
@@ -133,7 +132,7 @@ internal fun ZonesCard(detail: WorkoutDetail) {
     val total = detail.zones.sumOf { it.seconds }.coerceAtLeast(1)
     PulseCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.detail_zones), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.detail_zones), style = MaterialTheme.typography.titleSmall)
             detail.zones.forEach { zone ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(stringResource(R.string.detail_zone, zone.zone), style = MaterialTheme.typography.labelMedium, modifier = Modifier.width(56.dp))
@@ -145,7 +144,7 @@ internal fun ZonesCard(detail: WorkoutDetail) {
                                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.35f + 0.13f * zone.zone)),
                         )
                     }
-                    Text(formatClock(zone.seconds), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    Text(formatClock(zone.seconds), style = MaterialTheme.typography.labelMedium)
                 }
             }
         }
@@ -156,12 +155,12 @@ internal fun ZonesCard(detail: WorkoutDetail) {
 internal fun LapsCard(detail: WorkoutDetail) {
     PulseCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.detail_laps), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.detail_laps), style = MaterialTheme.typography.titleSmall)
             detail.laps.forEach { lap ->
                 Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                     Text(lap.index.toString(), modifier = Modifier.width(40.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(stringResource(R.string.detail_lap_pace, formatPace(lap.paceSecondsPerKm)), modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
-                    Text(stringResource(R.string.detail_lap_hr, lap.averageHeartRate), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.detail_lap_pace, formatPace(lap.paceSecondsPerKm)), modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.detail_lap_hr, lap.averageHeartRate))
                 }
             }
         }

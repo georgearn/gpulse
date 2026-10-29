@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.PulseCard
 import app.pulse.core.designsystem.format.displayName
@@ -68,10 +67,10 @@ internal fun DayDetailCard(state: CalendarUiState, onOpenWorkout: (String) -> Un
                         ) {
                             Icon(workout.type.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(workout.displayTitle(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text(workout.displayTitle(), style = MaterialTheme.typography.titleSmall)
                                 Text(workout.effect.displayName(), style = MaterialTheme.typography.labelMedium)
                             }
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(20.dp))
                         }
                     }
                 }
@@ -91,7 +90,7 @@ private fun DayHeadline(record: DayRecord, mode: CalendarMode) {
             stringResource(if (record.stress < CALM_STRESS) R.string.calendar_stress_calm else R.string.calendar_stress_moderate)
     }
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-        Text(headline, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+        Text(headline, style = MaterialTheme.typography.titleLarge)
         Text(sub, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

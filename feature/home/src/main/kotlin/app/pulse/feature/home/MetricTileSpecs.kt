@@ -1,22 +1,22 @@
 package app.pulse.feature.home
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
+import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
 import app.pulse.core.model.StressBand
 import app.pulse.core.model.StressDay
-import androidx.compose.material.icons.filled.Air
-import androidx.compose.material.icons.filled.BatteryChargingFull
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.MonitorWeight
-import androidx.compose.material.icons.filled.Opacity
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.WaterDrop
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Insights
-import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.filled.SelfImprovement
-import androidx.compose.material.icons.filled.Stairs
-import androidx.compose.material.icons.filled.Straighten
+import androidx.compose.material.icons.outlined.Air
+import androidx.compose.material.icons.outlined.BatteryChargingFull
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.MonitorWeight
+import androidx.compose.material.icons.outlined.Opacity
+import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.WaterDrop
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.LocalFireDepartment
+import androidx.compose.material.icons.outlined.SelfImprovement
+import androidx.compose.material.icons.outlined.Stairs
+import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -68,35 +68,35 @@ internal fun tileSpec(metric: HomeMetric, s: DailySummary): MetricTileSpec {
     val title = metric.title()
     return when (metric) {
         HomeMetric.Steps -> MetricTileSpec(
-            title, Icons.AutoMirrored.Filled.DirectionsWalk, colors.steps, formatNumber(s.steps),
+            title, Icons.AutoMirrored.Outlined.DirectionsWalk, colors.steps, formatNumber(s.steps),
             stringResource(R.string.tile_steps_goal, formatNumber(s.stepsGoal)),
             stringResource(R.string.tile_steps_left, formatNumber(s.stepsLeft)),
             s.steps / s.stepsGoal.toFloat(),
         )
         HomeMetric.Distance -> MetricTileSpec(
-            title, Icons.Filled.Straighten, colors.steps, formatDecimal(s.distanceKm),
+            title, Icons.Outlined.Straighten, colors.steps, formatDecimal(s.distanceKm),
             stringResource(R.string.tile_distance_goal, formatDecimal(s.distanceGoalKm, 0)),
             "", (s.distanceKm / s.distanceGoalKm).toFloat(),
         )
         HomeMetric.Floors -> MetricTileSpec(
-            title, Icons.Filled.Stairs, colors.sleep, s.floors.toString(),
+            title, Icons.Outlined.Stairs, colors.sleep, s.floors.toString(),
             stringResource(R.string.tile_floors_goal, s.floorsGoal),
             stringResource(R.string.tile_floors_left, s.floorsLeft),
             s.floors / s.floorsGoal.toFloat(),
         )
         HomeMetric.Calories -> MetricTileSpec(
-            title, Icons.Filled.LocalFireDepartment, colors.battery, formatNumber(s.calories),
+            title, Icons.Outlined.LocalFireDepartment, colors.battery, formatNumber(s.calories),
             stringResource(R.string.tile_calories_unit), stringResource(R.string.tile_calories_sub),
             s.calories / CALORIE_GOAL,
         )
         HomeMetric.RestingHeartRate -> MetricTileSpec(
-            title, Icons.Filled.Favorite, colors.heartRate, s.restingHeartRate.toString(),
+            title, Icons.Outlined.Favorite, colors.heartRate, s.restingHeartRate.toString(),
             stringResource(DesignR.string.unit_bpm),
             stringResource(R.string.tile_resting_hr_sub, s.restingHeartRateAverage),
             s.restingHeartRate / 100f,
         )
         HomeMetric.Stress -> MetricTileSpec(
-            title, Icons.Filled.SelfImprovement, colors.sleep, s.stress.toString(),
+            title, Icons.Outlined.SelfImprovement, colors.sleep, s.stress.toString(),
             stringResource(R.string.tile_stress_unit),
             stringResource(
                 // Garmin's bands: rest 0-25, low 26-50, medium 51-75, high 76-100.
@@ -110,41 +110,41 @@ internal fun tileSpec(metric: HomeMetric, s: DailySummary): MetricTileSpec {
             s.stress / 100f,
         )
         HomeMetric.BodyBattery -> MetricTileSpec(
-            title, Icons.Filled.BatteryChargingFull, colors.battery, s.bodyBattery.toString(),
+            title, Icons.Outlined.BatteryChargingFull, colors.battery, s.bodyBattery.toString(),
             stringResource(R.string.tile_now), stringResource(R.string.tile_body_battery_sub, s.bodyBatteryAtWake),
             s.bodyBattery / 100f,
         )
         HomeMetric.HeartRate -> MetricTileSpec(
-            title, Icons.Filled.Favorite, colors.heartRate, s.heartRate?.toString() ?: DASH,
+            title, Icons.Outlined.Favorite, colors.heartRate, s.heartRate?.toString() ?: DASH,
             stringResource(R.string.tile_heart_rate_unit), stringResource(R.string.tile_heart_rate_live), (s.heartRate ?: 0) / HEART_RATE_SCALE,
         )
         HomeMetric.FitnessAge -> fitnessAgeSpec(title, s, colors.fitness)
         HomeMetric.Respiration -> MetricTileSpec(
-            title, Icons.Filled.Air, colors.steps, s.respiration?.toString() ?: DASH,
+            title, Icons.Outlined.Air, colors.steps, s.respiration?.toString() ?: DASH,
             stringResource(R.string.tile_respiration_unit), "", (s.respiration ?: 0) / RESPIRATION_SCALE,
         )
         HomeMetric.PulseOx -> MetricTileSpec(
-            title, Icons.Filled.Opacity, colors.heartRate, s.pulseOx?.let { "$it%" } ?: DASH,
+            title, Icons.Outlined.Opacity, colors.heartRate, s.pulseOx?.let { "$it%" } ?: DASH,
             stringResource(R.string.tile_pulse_ox_unit), "", (s.pulseOx ?: 0) / PERCENT,
         )
         HomeMetric.Weight -> MetricTileSpec(
-            title, Icons.Filled.MonitorWeight, colors.fitness, s.weightKg?.let { formatDecimal(it, 1) } ?: DASH,
+            title, Icons.Outlined.MonitorWeight, colors.fitness, s.weightKg?.let { formatDecimal(it, 1) } ?: DASH,
             stringResource(R.string.tile_weight_unit),
             s.weightChangeKg?.let { stringResource(R.string.tile_weight_change, signed(it)) } ?: stringResource(R.string.tile_weight_tap),
             0f,
         )
         HomeMetric.Hydration -> MetricTileSpec(
-            title, Icons.Filled.WaterDrop, colors.steps, formatNumber(s.hydrationMl),
+            title, Icons.Outlined.WaterDrop, colors.steps, formatNumber(s.hydrationMl),
             stringResource(R.string.tile_hydration_unit),
             stringResource(R.string.tile_hydration_goal, formatNumber(s.hydrationGoalMl)),
             s.hydrationMl / s.hydrationGoalMl.toFloat(),
         )
         HomeMetric.Vo2Max -> MetricTileSpec(
-            title, Icons.Filled.Speed, colors.fitness, s.vo2Max?.toString() ?: DASH,
+            title, Icons.Outlined.Speed, colors.fitness, s.vo2Max?.toString() ?: DASH,
             stringResource(R.string.tile_vo2_unit), "", (s.vo2Max ?: 0) / VO2_SCALE,
         )
         HomeMetric.IntensityMinutes -> MetricTileSpec(
-            title, Icons.Filled.Bolt, colors.battery, s.intensityMinutesWeek.toString(),
+            title, Icons.Outlined.Bolt, colors.battery, s.intensityMinutesWeek.toString(),
             stringResource(R.string.tile_intensity_unit),
             stringResource(R.string.tile_intensity_goal, s.intensityGoal),
             s.intensityMinutesWeek / s.intensityGoal.toFloat(),
@@ -163,7 +163,7 @@ private fun fitnessAgeSpec(title: String, s: DailySummary, color: Color): Metric
         else -> stringResource(R.string.tile_fitness_age_equal)
     }
     return MetricTileSpec(
-        title, Icons.Filled.Insights, color, if (s.fitnessAge > 0) s.fitnessAge.toString() else "–",
+        title, Icons.Outlined.Insights, color, if (s.fitnessAge > 0) s.fitnessAge.toString() else "–",
         stringResource(R.string.tile_years), if (s.fitnessAge > 0 && s.actualAge > 0) subtitle else "",
         null,
     )

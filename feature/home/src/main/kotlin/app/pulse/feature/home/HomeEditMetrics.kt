@@ -7,10 +7,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.RemoveCircleOutline
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ArrowDownward
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.PulseCard
 import app.pulse.core.designsystem.component.SectionLabel
@@ -87,15 +86,15 @@ private fun VisibleMetricRow(metric: HomeMetric, canMoveUp: Boolean, canMoveDown
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = { actions.onMetricMoved(metric, -1) }, enabled = canMoveUp) {
-            Icon(Icons.Filled.ArrowUpward, contentDescription = stringResource(R.string.edit_move_up))
+            Icon(Icons.Outlined.ArrowUpward, contentDescription = stringResource(R.string.edit_move_up))
         }
         IconButton(onClick = { actions.onMetricMoved(metric, 1) }, enabled = canMoveDown) {
-            Icon(Icons.Filled.ArrowDownward, contentDescription = stringResource(R.string.edit_move_down))
+            Icon(Icons.Outlined.ArrowDownward, contentDescription = stringResource(R.string.edit_move_down))
         }
-        Text(metric.title(), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text(metric.title(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         SourcePill(metric.source)
         IconButton(onClick = { actions.onMetricRemoved(metric) }) {
-            Icon(Icons.Filled.RemoveCircleOutline, contentDescription = stringResource(R.string.edit_remove))
+            Icon(Icons.Outlined.RemoveCircleOutline, contentDescription = stringResource(R.string.edit_remove))
         }
     }
 }
@@ -107,10 +106,10 @@ private fun AvailableMetricRow(metric: HomeMetric, actions: HomeEditActions) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(metric.title(), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text(metric.title(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         SourcePill(metric.source)
         IconButton(onClick = { actions.onMetricAdded(metric) }) {
-            Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.edit_add))
+            Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.edit_add))
         }
     }
 }

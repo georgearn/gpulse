@@ -19,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.PulseCard
 import app.pulse.core.designsystem.component.RouteMap
@@ -47,7 +46,7 @@ internal fun EffectCard(detail: WorkoutDetail, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
-            Text(stringResource(titleRes), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(titleRes), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(bodyRes), style = MaterialTheme.typography.bodyMedium)
             EffectBar(stringResource(R.string.detail_aerobic), detail.workout.aerobicEffect, MaterialTheme.colorScheme.primary)
             EffectBar(stringResource(R.string.detail_anaerobic), detail.workout.anaerobicEffect, MaterialTheme.colorScheme.tertiary)
@@ -73,7 +72,7 @@ private fun EffectBar(name: String, value: Double, color: Color) {
         ) {
             Box(Modifier.fillMaxHeight().fillMaxWidth((value.toFloat() / MAX_EFFECT).coerceIn(0f, 1f)).background(color))
         }
-        Text(value.toString(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+        Text(value.toString(), style = MaterialTheme.typography.titleSmall)
     }
 }
 
@@ -84,7 +83,7 @@ private fun EffectChip(value: String, label: String, modifier: Modifier = Modifi
             .background(MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.10f), MaterialTheme.shapes.medium)
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
-        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+        Text(value, style = MaterialTheme.typography.titleMedium)
         Text(label, style = MaterialTheme.typography.labelSmall)
     }
 }
@@ -97,7 +96,6 @@ internal fun RouteCard(detail: WorkoutDetail) {
             Text(
                 stringResource(R.string.detail_route),
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
             )
         }
