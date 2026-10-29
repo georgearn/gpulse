@@ -109,37 +109,16 @@ class WatchConnection @Inject constructor(
     /** The latest figures the watch pushed over the live link (empty until it sends some). */
     val liveFigures: StateFlow<LiveFigures> = mutableFigures.asStateFlow()
 
-    // The watch's monitoring files can stay closed for days, and the live channel only says where the body battery is
-    // now; the readings seen today are kept so the day has a start (the level on waking) and a curve.
-    private val batteryStore = context.getSharedPreferences("live_battery", Context.MODE_PRIVATE)
-    private val batteryReadings: MutableList<Pair<Long, Int>> = loadBatteryReadings()
+    // The watch's monitoring files can stay closed for days, and the live channel only says where a figure is now; what was
+    // seen today is kept so the day has a curve (and, for body battery, a level on waking).
+    private val batterySeries = LiveSeries(context, "live_battery", BATTERY_MIN_GAP_SECONDS, onlyWhenChanged = true, unchangedGapSeconds = BATTERY_KEEP_GAP_SECONDS)
+    private val heartRateSeries = LiveSeries(context, "live_heart_rate", HEART_RATE_GAP_SECONDS)
+    private val stressSeries = LiveSeries(context, "live_stress", STRESS_GAP_SECONDS)
 
-    /** Body battery readings (seconds since 1970, level) the watch pushed today, oldest first. */
-    val liveBatterySamples: List<Pair<Long, Int>> get() = synchronized(batteryReadings) { batteryReadings.toList() }
-
-    private fun loadBatteryReadings(): MutableList<Pair<Long, Int>> {
-        if (batteryStore.getString("day", null) != java.time.LocalDate.now().toString()) return ArrayList()
-        return batteryStore.getString("samples", "").orEmpty().split(';').mapNotNull { entry ->
-            val parts = entry.split(':')
-            val seconds = parts.getOrNull(0)?.toLongOrNull()
-            val level = parts.getOrNull(1)?.toIntOrNull()
-            if (seconds != null && level != null) seconds to level else null
-        }.toMutableList()
-    }
-
-    private fun recordBattery(level: Int, atMillis: Long) {
-        val seconds = atMillis / MILLIS_PER_SECOND
-        val today = java.time.LocalDate.now().toString()
-        synchronized(batteryReadings) {
-            if (batteryStore.getString("day", null) != today) batteryReadings.clear()
-            val last = batteryReadings.lastOrNull()
-            if (last != null && last.second == level && seconds - last.first < BATTERY_KEEP_GAP_SECONDS) return
-            batteryReadings += seconds to level
-            batteryStore.edit().putString("day", today)
-                .putString("samples", batteryReadings.joinToString(";") { "${it.first}:${it.second}" })
-                .apply()
-        }
-    }
+    /** Readings (seconds since 1970, value) the watch pushed today, oldest first. */
+    val liveBatterySamples: List<Pair<Long, Int>> get() = batterySeries.samples
+    val liveHeartRateSamples: List<Pair<Long, Int>> get() = heartRateSeries.samples
+    val liveStressSamples: List<Pair<Long, Int>> get() = stressSeries.samples
 
     /** True while the always-on link to the watch is up. */
     val liveConnected: StateFlow<Boolean> = mutableLive.asStateFlow()
@@ -193,7 +172,9 @@ class WatchConnection @Inject constructor(
                     // A day's figures never carry over: yesterday's saved steps must not fill gaps in today's.
                     val previous = mutableFigures.value.takeIf { sameDay(it.updatedAtMillis, figures.updatedAtMillis) } ?: LiveFigures()
                     val merged = figures.over(previous)
-                    figures.bodyBattery?.let { recordBattery(it, figures.updatedAtMillis) }
+                    figures.bodyBattery?.let { batterySeries.record(it, figures.updatedAtMillis) }
+                    figures.heartRate?.let { heartRateSeries.record(it, figures.updatedAtMillis) }
+                    figures.stress?.let { stressSeries.record(it, figures.updatedAtMillis) }
                     mutableFigures.value = merged
                     saveFigures(merged)
                 }
@@ -396,7 +377,10 @@ class WatchConnection @Inject constructor(
         const val DEFAULT_MUSIC_FLAGS = 127
         const val FIGURES_SAVE_GAP_MS = 10_000L
         const val MILLIS_PER_SECOND = 1_000L
+        const val BATTERY_MIN_GAP_SECONDS = 0L
         const val BATTERY_KEEP_GAP_SECONDS = 15 * 60L
+        const val HEART_RATE_GAP_SECONDS = 45L
+        const val STRESS_GAP_SECONDS = 150L
         const val WEATHER_REFRESH_MS = 30 * 60 * 1000L
         const val DEAD_LINK_WAIT_MS = 10_000L
         val GARMIN_NAME = Regex("garmin|venu|forerunner|fenix|vivo|instinct|epix|enduro|edge|lily|approach|descent|tactix", RegexOption.IGNORE_CASE)

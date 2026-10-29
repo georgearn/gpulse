@@ -41,7 +41,7 @@ private const val MINUTES_PER_HOUR = 60
 
 /** True when [metric] has a card for today besides its weekly bars, with something to show in it. */
 internal fun hasTodayCard(metric: TrendMetric, today: TodayDetail): Boolean = when (metric) {
-    TrendMetric.HeartRate -> today.heartRate.isNotEmpty()
+    TrendMetric.HeartRate -> today.heartRate.isNotEmpty() || today.heartRateHistory.isNotEmpty()
     TrendMetric.Respiration -> today.respiration.isNotEmpty()
     TrendMetric.PulseOx -> today.pulseOx.isNotEmpty()
     TrendMetric.Steps -> today.hourlySteps.any { it > 0 }
@@ -57,15 +57,18 @@ internal fun hasTodayCard(metric: TrendMetric, today: TodayDetail): Boolean = wh
 internal fun TodayCard(metric: TrendMetric, today: TodayDetail) {
     when (metric) {
         TrendMetric.HeartRate -> Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            CurveCard(
-                title = stringResource(R.string.today_heart_rate),
-                unit = stringResource(R.string.trend_unit_bpm),
-                samples = today.heartRate,
-                color = MaterialTheme.colorScheme.error,
-                extra = today.restingHeartRate?.let { stringResource(R.string.today_resting) to it.toString() },
-                restingLine = today.restingHeartRate?.takeIf { it > 0 },
-            )
+            if (today.heartRate.isNotEmpty()) {
+                CurveCard(
+                    title = stringResource(R.string.today_heart_rate),
+                    unit = stringResource(R.string.trend_unit_bpm),
+                    samples = today.heartRate,
+                    color = MaterialTheme.colorScheme.error,
+                    extra = today.restingHeartRate?.let { stringResource(R.string.today_resting) to it.toString() },
+                    restingLine = today.restingHeartRate?.takeIf { it > 0 },
+                )
+            }
             HeartRateZonesCard(today)
+            HeartRateHistoryCards(today.heartRateHistory)
         }
         TrendMetric.Respiration -> CurveCard(
             title = stringResource(R.string.today_respiration),

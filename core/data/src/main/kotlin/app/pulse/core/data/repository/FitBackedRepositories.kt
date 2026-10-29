@@ -13,6 +13,7 @@ import app.pulse.core.model.BatterySample
 import app.pulse.core.model.DaySample
 import app.pulse.core.model.TodayDetail
 import app.pulse.core.model.WeightPoint
+import app.pulse.core.model.WorkoutHeartRate
 import app.pulse.core.model.BodyBatteryDay
 import app.pulse.core.model.StressBand
 import app.pulse.core.model.StressDay
@@ -229,6 +230,7 @@ internal class FitTrendsRepository @Inject constructor(
     private val connection: WatchConnection,
     private val bodyLog: BodyLogStore,
     private val importedFitness: ImportedFitnessStore,
+    private val importedWorkouts: ImportedWorkoutStore,
 ) : TrendsRepository {
 
     override fun observeTrend(metric: TrendMetric): Flow<MetricTrend> =
@@ -290,10 +292,10 @@ internal class FitTrendsRepository @Inject constructor(
         fun range(date: LocalDate): app.pulse.core.model.DayRange? {
             val day = snapshot.days[date]
             val readings = when (metric) {
-                TrendMetric.HeartRate -> day?.heartRateSamples
+                TrendMetric.HeartRate -> if (date == today) withLive(day?.heartRateSamples, connection.liveHeartRateSamples) else day?.heartRateSamples
                 TrendMetric.Respiration -> day?.respirationSamples
                 TrendMetric.PulseOx -> day?.pulseOxSamples
-                TrendMetric.Stress -> day?.stressSamples
+                TrendMetric.Stress -> if (date == today) withLive(day?.stressSamples, connection.liveStressSamples) else day?.stressSamples
                 else -> null
             }?.map { it.second }?.filter { it > 0 && (metric != TrendMetric.HeartRate || it <= MAX_PLAUSIBLE_HEART_RATE) }.orEmpty()
             if (readings.isEmpty()) return null
@@ -322,7 +324,7 @@ internal class FitTrendsRepository @Inject constructor(
     override fun observeStressToday(): Flow<StressDay> = combine(library.snapshot, connection.liveFigures) { snapshot, live ->
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now()
-        val readings = snapshot.days[today]?.stressSamples.orEmpty().toMutableList()
+        val readings = withLive(snapshot.days[today]?.stressSamples, connection.liveStressSamples).toMutableList()
         // The newest reading the watch pushed may not be in a file yet.
         val liveLevel = live.stress
         if (liveLevel != null && live.updatedAtMillis > 0) {
@@ -347,7 +349,17 @@ internal class FitTrendsRepository @Inject constructor(
 
     override fun observeToday(): Flow<TodayDetail> = combine(
         library.snapshot, connection.liveFigures, bodyLog.log, importedFitness.profile, importedSteps.series,
-    ) { snapshot, liveFigures, log, fitness, stepSeries ->
+        importedResting.points, importedWorkouts.records,
+    ) { values ->
+        val snapshot = values[0] as LibrarySnapshot
+        val liveFigures = values[1] as LiveFigures
+        val log = values[2] as BodyLog
+        val fitness = values[3] as FitnessProfile
+        val stepSeries = values[4] as StepsSeries
+        @Suppress("UNCHECKED_CAST")
+        val restingPoints = values[5] as List<RestingHeartRatePoint>
+        @Suppress("UNCHECKED_CAST")
+        val importedRecords = values[6] as List<ImportedWorkoutRecord>
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now()
         val stats = snapshot.days[today]
@@ -355,7 +367,8 @@ internal class FitTrendsRepository @Inject constructor(
             it.updatedAtMillis > 0 && Instant.ofEpochMilli(it.updatedAtMillis).atZone(zone).toLocalDate() == today
         }
         fun minute(seconds: Long) = Instant.ofEpochSecond(seconds).atZone(zone).toLocalTime().toSecondOfDay() / SECONDS_PER_MINUTE
-        val heart = stats?.heartRateSamples.orEmpty().map { DaySample(minute(it.first), it.second) }.toMutableList()
+        val heartReadings = withLive(stats?.heartRateSamples, connection.liveHeartRateSamples)
+        val heart = heartReadings.map { DaySample(minute(it.first), it.second) }.toMutableList()
         val liveHeartRate = live?.heartRate
         if (live != null && liveHeartRate != null) heart += DaySample(minute(live.updatedAtMillis / MILLIS_PER_SECOND), liveHeartRate)
         // The files may be behind the watch's running count; the steps they miss go into the current hour.
@@ -373,8 +386,32 @@ internal class FitTrendsRepository @Inject constructor(
         val weekWorkouts = snapshot.activities.filter {
             !Instant.ofEpochSecond(it.startEpochSeconds).atZone(zone).toLocalDate().isBefore(weekStart)
         }
+        // The past: resting rate by day (the export's, overridden by what the watch measured) and the rate in every workout
+        // from the watch's files and the export (an exported workout the watch also recorded counts once).
+        val restingByDate = restingPoints.associate { LocalDate.parse(it.date) to it.bpm }.toMutableMap()
+        snapshot.days.forEach { (date, day) -> day.restingHeartRate?.let { restingByDate[date] = it } }
+        val watchRuns = snapshot.activities.mapNotNull { activity ->
+            val average = activity.averageHeartRate ?: return@mapNotNull null
+            val peak = activity.maxHeartRate ?: return@mapNotNull null
+            WorkoutHeartRate(
+                java.time.LocalDateTime.ofInstant(Instant.ofEpochSecond(activity.startEpochSeconds), zone),
+                activity.name ?: "Workout", average, peak, activity.timerSeconds / SECONDS_PER_MINUTE,
+            )
+        }
+        val exportedRuns = importedRecords.mapNotNull { record ->
+            val average = record.averageHeartRate ?: return@mapNotNull null
+            val peak = record.maxHeartRate ?: return@mapNotNull null
+            val started = java.time.LocalDateTime.parse(record.startedAtIso)
+            if (watchRuns.any { kotlin.math.abs(java.time.Duration.between(it.startedAt, started).seconds) < SAME_WORKOUT_SECONDS }) return@mapNotNull null
+            WorkoutHeartRate(started, GarminCsvParser.englishTitle(record.title), average, peak, record.durationSeconds / SECONDS_PER_MINUTE)
+        }
+        val heartHistory = app.pulse.core.model.HeartRateHistory(
+            resting = restingByDate.toSortedMap().map { app.pulse.core.model.RestingPoint(it.key, it.value) },
+            workouts = (watchRuns + exportedRuns).sortedBy { it.startedAt },
+        )
         val liveTotalCalories = live?.totalCalories
         TodayDetail(
+            heartRateHistory = heartHistory,
             heartRate = heart,
             restingHeartRate = stats?.restingHeartRate,
             respiration = stats?.respirationSamples.orEmpty().map { DaySample(minute(it.first), it.second) },
@@ -397,7 +434,7 @@ internal class FitTrendsRepository @Inject constructor(
             weights = log.weights.map { WeightPoint(LocalDate.parse(it.atIso.substringBefore('T')), it.kg) },
             hydrationMl = log.waterOn(today),
             distanceKm = maxOf(stats?.distanceMeters ?: 0.0, steps * strideMeters(snapshot.days, today)) / METERS_PER_KM,
-            heartRateZoneMinutes = heartRateZoneMinutes(stats?.heartRateSamples.orEmpty(), maxHeartRate),
+            heartRateZoneMinutes = heartRateZoneMinutes(heartReadings, maxHeartRate),
             maxHeartRate = maxHeartRate,
             weekWorkoutAverageHeartRate = weekWorkouts.mapNotNull { a -> a.averageHeartRate?.let { it to a.timerSeconds.coerceAtLeast(1) } }
                 .takeIf { it.isNotEmpty() }?.let { pairs -> (pairs.sumOf { it.first.toLong() * it.second } / pairs.sumOf { it.second.toLong() }).toInt() },
@@ -436,6 +473,7 @@ internal class FitTrendsRepository @Inject constructor(
         const val METERS_PER_KM = 1_000.0
         const val MAX_PLAUSIBLE_HEART_RATE = 250
         const val DEFAULT_TODAY_FLOORS_GOAL = 10
+        const val SAME_WORKOUT_SECONDS = 600L
         val SAMPLED_METRICS = setOf(TrendMetric.HeartRate, TrendMetric.Respiration, TrendMetric.PulseOx, TrendMetric.Stress)
         const val HOURS_PER_DAY = 24
         const val SECONDS_PER_DAY = 86_400
@@ -588,4 +626,11 @@ internal fun heartRateZoneMinutes(readings: List<Pair<Long, Int>>, maxHeartRate:
         seconds[ZONE_FLOORS.count { share >= it }] += span.toDouble()
     }
     return seconds.map { (it / SECONDS_IN_MINUTE).roundToInt() }
+}
+
+/** The day's readings from the watch's files, followed by those the live link kept after the files' last one. */
+internal fun withLive(fromFiles: List<Pair<Long, Int>>?, live: List<Pair<Long, Int>>): List<Pair<Long, Int>> {
+    val files = fromFiles.orEmpty()
+    val last = files.maxOfOrNull { it.first } ?: 0L
+    return files + live.filter { it.first > last }
 }

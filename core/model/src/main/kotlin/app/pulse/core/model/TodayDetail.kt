@@ -6,6 +6,26 @@ data class DaySample(val minuteOfDay: Int, val value: Int)
 /** One weight entry, kept by date. */
 data class WeightPoint(val date: java.time.LocalDate, val kg: Double)
 
+/** A resting heart rate the watch measured (or the Garmin export holds) for one day. */
+data class RestingPoint(val date: java.time.LocalDate, val bpm: Int)
+
+/** Heart rate in one workout: its average and its peak, and how long it lasted. */
+data class WorkoutHeartRate(
+    val startedAt: java.time.LocalDateTime,
+    val title: String,
+    val averageBpm: Int,
+    val maxBpm: Int,
+    val minutes: Int,
+)
+
+/** Heart rate over the past: resting rate by day and the rates of the workouts, oldest first. */
+data class HeartRateHistory(
+    val resting: List<RestingPoint> = emptyList(),
+    val workouts: List<WorkoutHeartRate> = emptyList(),
+) {
+    fun isNotEmpty(): Boolean = resting.isNotEmpty() || workouts.isNotEmpty()
+}
+
 /**
  * What the original's detail screens show for today besides the weekly bars: the day's curves for heart rate,
  * respiration and pulse ox, steps by hour, the calorie split, intensity minutes, VO2 max, weight and water.
@@ -37,6 +57,7 @@ data class TodayDetail(
     /** Average and highest heart rate over this week's workouts. */
     val weekWorkoutAverageHeartRate: Int? = null,
     val weekWorkoutMaxHeartRate: Int? = null,
+    val heartRateHistory: HeartRateHistory = HeartRateHistory(),
     val floorsClimbed: Int = 0,
     val floorsDescended: Int = 0,
     val floorsGoal: Int = 10,
