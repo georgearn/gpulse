@@ -9,7 +9,17 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -104,15 +114,29 @@ private fun ChoiceDialog(
         text = {
             Column(Modifier.selectableGroup()) {
                 choices.forEach { choice ->
+                    val selected = choice.key == selectedKey
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .selectable(selected = choice.key == selectedKey, role = Role.RadioButton, onClick = { onSelect(choice.key) })
-                            .padding(vertical = 4.dp),
+                            .selectable(selected = selected, role = Role.RadioButton, onClick = { onSelect(choice.key) })
+                            .heightIn(min = 48.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RadioButton(selected = choice.key == selectedKey, onClick = null)
-                        Text(choice.label, modifier = Modifier.padding(start = 16.dp))
+                        Box(
+                            Modifier
+                                .width(3.dp)
+                                .height(24.dp)
+                                .background(if (selected) MaterialTheme.colorScheme.secondary else Color.Transparent),
+                        )
+                        Text(
+                            choice.label,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f).padding(start = 16.dp),
+                        )
+                        if (selected) {
+                            Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(20.dp))
+                        }
                     }
                 }
             }
