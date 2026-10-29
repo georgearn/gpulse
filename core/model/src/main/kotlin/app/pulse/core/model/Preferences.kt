@@ -9,6 +9,8 @@ enum class UnitSystem { Metric, Imperial }
 data class UserPreferences(
     val themeMode: ThemeMode = ThemeMode.System,
     val useDynamicColor: Boolean = false,
+    /** Classic Material teal palette instead of the black, white and Candy Blue default. */
+    val materialPalette: Boolean = false,
     val languageTag: String = "",
     val unitSystem: UnitSystem = UnitSystem.Metric,
     val heroMode: HeroMode = HeroMode.Movement,

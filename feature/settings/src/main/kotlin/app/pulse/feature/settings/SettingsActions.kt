@@ -11,6 +11,7 @@ internal interface SettingsActions {
     fun onDismissDialog()
     fun onThemeSelected(mode: ThemeMode)
     fun onDynamicColorChanged(enabled: Boolean)
+    fun onMaterialPaletteChanged(enabled: Boolean)
     fun onLanguageSelected(tag: String)
     fun onUnitsSelected(system: UnitSystem)
     fun onBackupExport(uri: String)

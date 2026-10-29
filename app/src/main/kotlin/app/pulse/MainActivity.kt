@@ -95,7 +95,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             CompositionLocalProvider(LocalAppLocale provides locale) {
-                PulseTheme(darkTheme = darkTheme, dynamicColor = preferences.useDynamicColor) {
+                PulseTheme(darkTheme = darkTheme, dynamicColor = preferences.useDynamicColor, materialPalette = preferences.materialPalette) {
                     PulseApp(launchTarget = workoutToOpen, onLaunched = { workoutToOpen = null })
                 }
             }

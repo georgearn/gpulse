@@ -28,6 +28,7 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         UserPreferences(
             themeMode = prefs[THEME_MODE].toEnumOrDefault(ThemeMode.System),
             useDynamicColor = prefs[DYNAMIC_COLOR] ?: false,
+            materialPalette = prefs[MATERIAL_PALETTE] ?: false,
             languageTag = prefs[LANGUAGE_TAG].orEmpty(),
             unitSystem = prefs[UNIT_SYSTEM].toEnumOrDefault(UnitSystem.Metric),
             heroMode = prefs[HERO_MODE].toEnumOrDefault(HeroMode.Movement),
@@ -78,6 +79,10 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         context.dataStore.edit { it[DYNAMIC_COLOR] = enabled }
     }
 
+    override suspend fun setMaterialPalette(enabled: Boolean) {
+        context.dataStore.edit { it[MATERIAL_PALETTE] = enabled }
+    }
+
     override suspend fun setLanguageTag(tag: String) {
         context.dataStore.edit { it[LANGUAGE_TAG] = tag }
     }
@@ -100,6 +105,7 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
     private companion object {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
+        val MATERIAL_PALETTE = booleanPreferencesKey("material_palette")
         val LANGUAGE_TAG = stringPreferencesKey("language_tag")
         val UNIT_SYSTEM = stringPreferencesKey("unit_system")
         val HERO_MODE = stringPreferencesKey("hero_mode")

@@ -101,6 +101,13 @@ private fun LazyListScope.appTab(state: SettingsUiState, actions: SettingsAction
                 value = stringResource(themeLabel(prefs.themeMode)),
                 onClick = { actions.onOpenDialog(SettingsDialog.Theme) },
             )
+            SettingsSwitchRow(
+                icon = Icons.Outlined.Palette,
+                title = stringResource(R.string.settings_material_palette),
+                supporting = stringResource(R.string.settings_material_palette_hint),
+                checked = prefs.materialPalette,
+                onCheckedChange = actions::onMaterialPaletteChanged,
+            )
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 SettingsSwitchRow(
                     icon = Icons.Outlined.Palette,

@@ -51,6 +51,7 @@ internal class SettingsViewModel @Inject constructor(
     override fun onThemeSelected(mode: ThemeMode) = update { preferencesRepository.setThemeMode(mode) }
 
     override fun onDynamicColorChanged(enabled: Boolean) = update { preferencesRepository.setDynamicColor(enabled) }
+    override fun onMaterialPaletteChanged(enabled: Boolean) = update { preferencesRepository.setMaterialPalette(enabled) }
 
     override fun onLanguageSelected(tag: String) = update { preferencesRepository.setLanguageTag(tag) }
 
