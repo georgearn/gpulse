@@ -37,6 +37,7 @@ import app.pulse.core.model.TodayDetail
 import app.pulse.core.model.TrendMetric
 
 private const val MINUTES_PER_DAY = 24 * 60
+private const val MINUTES_PER_HOUR = 60
 
 /** True when [metric] has a card for today besides its weekly bars, with something to show in it. */
 internal fun hasTodayCard(metric: TrendMetric, today: TodayDetail): Boolean = when (metric) {
@@ -55,14 +56,17 @@ internal fun hasTodayCard(metric: TrendMetric, today: TodayDetail): Boolean = wh
 @Composable
 internal fun TodayCard(metric: TrendMetric, today: TodayDetail) {
     when (metric) {
-        TrendMetric.HeartRate -> CurveCard(
-            title = stringResource(R.string.today_heart_rate),
-            unit = stringResource(R.string.trend_unit_bpm),
-            samples = today.heartRate,
-            color = MaterialTheme.colorScheme.error,
-            extra = today.restingHeartRate?.let { stringResource(R.string.today_resting) to it.toString() },
-            restingLine = today.restingHeartRate?.takeIf { it > 0 },
-        )
+        TrendMetric.HeartRate -> Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            CurveCard(
+                title = stringResource(R.string.today_heart_rate),
+                unit = stringResource(R.string.trend_unit_bpm),
+                samples = today.heartRate,
+                color = MaterialTheme.colorScheme.error,
+                extra = today.restingHeartRate?.let { stringResource(R.string.today_resting) to it.toString() },
+                restingLine = today.restingHeartRate?.takeIf { it > 0 },
+            )
+            HeartRateZonesCard(today)
+        }
         TrendMetric.Respiration -> CurveCard(
             title = stringResource(R.string.today_respiration),
             unit = stringResource(R.string.trend_unit_breaths),
@@ -84,6 +88,59 @@ internal fun TodayCard(metric: TrendMetric, today: TodayDetail) {
         TrendMetric.Floors -> FloorsCard(today)
         TrendMetric.Distance -> DistanceCard(today)
         else -> Unit
+    }
+}
+
+/**
+ * Where the day's heart rate readings fall among the five zones (shares of the highest heart rate seen, the original's
+ * default split), with that highest rate and how this week's workouts have gone.
+ */
+@Composable
+private fun HeartRateZonesCard(today: TodayDetail) {
+    val zones = today.heartRateZoneMinutes
+    val colors = listOf(
+        MaterialTheme.colorScheme.outline,
+        MaterialTheme.colorScheme.secondary,
+        MaterialTheme.colorScheme.tertiary,
+        MaterialTheme.colorScheme.primary,
+        MaterialTheme.colorScheme.error,
+        MaterialTheme.colorScheme.error,
+    )
+    val labels = listOf(
+        R.string.zone_below, R.string.zone_1, R.string.zone_2, R.string.zone_3, R.string.zone_4, R.string.zone_5,
+    )
+    PulseCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            CardTitle(stringResource(R.string.zones_title))
+            if (zones.isNotEmpty()) {
+                val longest = zones.max().coerceAtLeast(1)
+                zones.forEachIndexed { index, minutes ->
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(stringResource(labels[index]), style = MaterialTheme.typography.labelMedium)
+                            Text(
+                                if (minutes >= MINUTES_PER_HOUR) "${minutes / MINUTES_PER_HOUR} h ${minutes % MINUTES_PER_HOUR} min" else "$minutes min",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                            )
+                        }
+                        Box(Modifier.fillMaxWidth().height(10.dp).background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.extraSmall)) {
+                            Box(Modifier.fillMaxHeight().fillMaxWidth(minutes / longest.toFloat()).background(colors[index], MaterialTheme.shapes.extraSmall))
+                        }
+                    }
+                }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Figure(stringResource(R.string.zones_max), today.maxHeartRate?.toString() ?: "–", Modifier.weight(1f))
+                Figure(stringResource(R.string.zones_workout_average), today.weekWorkoutAverageHeartRate?.toString() ?: "–", Modifier.weight(1f))
+                Figure(stringResource(R.string.zones_workout_max), today.weekWorkoutMaxHeartRate?.toString() ?: "–", Modifier.weight(1f))
+            }
+            Text(
+                stringResource(R.string.zones_about),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

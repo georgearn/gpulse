@@ -128,11 +128,7 @@ internal class FitDailyMetricsRepository @Inject constructor(
     }
 
     /** Distance per step over the last two weeks of complete days, which carries the watch's own calibration. */
-    private fun metersPerStep(days: Map<LocalDate, DayStats>, today: LocalDate): Double {
-        val recent = (1..STRIDE_WINDOW_DAYS).mapNotNull { days[today.minusDays(it.toLong())] }.filter { it.steps >= MIN_STRIDE_STEPS }
-        val steps = recent.sumOf { it.steps }
-        return if (steps > 0) recent.sumOf { it.distanceMeters } / steps else DEFAULT_STRIDE_METERS
-    }
+    private fun metersPerStep(days: Map<LocalDate, DayStats>, today: LocalDate): Double = strideMeters(days, today)
 
     private fun DayStats?.totalCalories(): Int {
         if (this == null) return 0
@@ -150,9 +146,6 @@ internal class FitDailyMetricsRepository @Inject constructor(
         const val DISTANCE_GOAL_KM = 8.0
         const val FLOORS_GOAL = 10
         const val METERS_PER_KM = 1_000.0
-        const val STRIDE_WINDOW_DAYS = 14
-        const val MIN_STRIDE_STEPS = 1_000
-        const val DEFAULT_STRIDE_METERS = 0.75
         const val RESTING_WINDOW_DAYS = 7
         const val IMPORTED_WINDOW_WEEKS = 8
         const val SECONDS_PER_DAY = 86_400
@@ -266,7 +259,13 @@ internal class FitTrendsRepository @Inject constructor(
             TrendMetric.HeartRate -> (snapshot.days[date]?.restingHeartRate ?: importedResting[date])?.toFloat()
             TrendMetric.Stress -> (snapshot.days[date]?.averageStress ?: dailyStress[date])?.toFloat()
             TrendMetric.BodyBattery -> snapshot.days[date]?.bodyBatteryPeak?.toFloat()
-            TrendMetric.Distance -> snapshot.days[date]?.distanceMeters?.div(METERS_PER_KM)?.toFloat()
+            // The watch's own distance sits in files that can stay closed for days; steps carry on through the live
+            // channel, so the day's distance is at least the steps at the stride the watch has been calibrated to.
+            TrendMetric.Distance -> {
+                val steps = listOfNotNull(snapshot.days[date]?.steps, dailySteps[date], if (date == today) live?.steps else null).maxOrNull() ?: 0
+                val meters = maxOf(snapshot.days[date]?.distanceMeters ?: 0.0, steps * strideMeters(snapshot.days, date))
+                (meters / METERS_PER_KM).toFloat().takeIf { it > 0f }
+            }
             TrendMetric.Calories -> snapshot.days[date]?.let { stats ->
                 val resting = stats.restingKcalPerDay ?: 0
                 val liveCalories = live?.totalCalories
@@ -365,6 +364,15 @@ internal class FitTrendsRepository @Inject constructor(
         val missing = steps - hours.sum()
         if (missing > 0 && stats != null) hours[LocalTime.now().hour] += missing
         val secondsToday = LocalTime.now().toSecondOfDay()
+        // The highest heart rate seen in a workout or in the day's readings sets the zones, as the original's default does.
+        val maxHeartRate = (
+            snapshot.activities.mapNotNull { it.maxHeartRate } +
+                snapshot.days.values.mapNotNull { day -> day.heartRateSamples.maxOfOrNull { it.second } }
+            ).filter { it in MIN_PLAUSIBLE_MAX_HEART_RATE..MAX_PLAUSIBLE_HEART_RATE }.maxOrNull()
+        val weekStart = today.with(java.time.DayOfWeek.MONDAY)
+        val weekWorkouts = snapshot.activities.filter {
+            !Instant.ofEpochSecond(it.startEpochSeconds).atZone(zone).toLocalDate().isBefore(weekStart)
+        }
         val liveTotalCalories = live?.totalCalories
         TodayDetail(
             heartRate = heart,
@@ -388,7 +396,12 @@ internal class FitTrendsRepository @Inject constructor(
             vo2Max = fitness.vo2Max?.roundToInt(),
             weights = log.weights.map { WeightPoint(LocalDate.parse(it.atIso.substringBefore('T')), it.kg) },
             hydrationMl = log.waterOn(today),
-            distanceKm = (stats?.distanceMeters ?: 0.0) / METERS_PER_KM,
+            distanceKm = maxOf(stats?.distanceMeters ?: 0.0, steps * strideMeters(snapshot.days, today)) / METERS_PER_KM,
+            heartRateZoneMinutes = heartRateZoneMinutes(stats?.heartRateSamples.orEmpty(), maxHeartRate),
+            maxHeartRate = maxHeartRate,
+            weekWorkoutAverageHeartRate = weekWorkouts.mapNotNull { a -> a.averageHeartRate?.let { it to a.timerSeconds.coerceAtLeast(1) } }
+                .takeIf { it.isNotEmpty() }?.let { pairs -> (pairs.sumOf { it.first.toLong() * it.second } / pairs.sumOf { it.second.toLong() }).toInt() },
+            weekWorkoutMaxHeartRate = weekWorkouts.mapNotNull { it.maxHeartRate }.maxOrNull(),
             floorsClimbed = live?.floorsClimbed ?: 0,
             floorsDescended = live?.floorsDescended ?: 0,
             floorsGoal = live?.floorsGoal?.takeIf { it > 0 } ?: DEFAULT_TODAY_FLOORS_GOAL,
@@ -542,4 +555,37 @@ internal class FitRecordsRepository @Inject constructor(
         const val DAYS_IN_WEEK = 7
         const val MPS_TO_KMH = 3.6
     }
+}
+
+private const val STRIDE_WINDOW_DAYS = 14
+private const val MIN_STRIDE_STEPS = 1_000
+private const val DEFAULT_STRIDE_METERS = 0.75
+private const val MIN_PLAUSIBLE_MAX_HEART_RATE = 100
+private const val LONGEST_READING_GAP_SECONDS = 120
+private const val LAST_READING_SECONDS = 60
+private const val SECONDS_IN_MINUTE = 60
+private val ZONE_FLOORS = doubleArrayOf(0.5, 0.6, 0.7, 0.8, 0.9)
+
+/** Distance per step over the last two weeks of complete days before [day], which carries the watch's own calibration. */
+internal fun strideMeters(days: Map<LocalDate, DayStats>, day: LocalDate): Double {
+    val recent = (1..STRIDE_WINDOW_DAYS).mapNotNull { days[day.minusDays(it.toLong())] }.filter { it.steps >= MIN_STRIDE_STEPS }
+    val steps = recent.sumOf { it.steps }
+    return if (steps > 0) recent.sumOf { it.distanceMeters } / steps else DEFAULT_STRIDE_METERS
+}
+
+/**
+ * Minutes spent below zone 1 and in each of the five zones (shares of the maximum heart rate: 50, 60, 70, 80 and 90 percent,
+ * the original's default split). Each reading stands for the time until the next one, at most two minutes.
+ */
+internal fun heartRateZoneMinutes(readings: List<Pair<Long, Int>>, maxHeartRate: Int?): List<Int> {
+    if (maxHeartRate == null || readings.isEmpty()) return emptyList()
+    val seconds = DoubleArray(ZONE_FLOORS.size + 1)
+    val ordered = readings.sortedBy { it.first }
+    ordered.forEachIndexed { index, reading ->
+        val next = ordered.getOrNull(index + 1)
+        val span = if (next == null) LAST_READING_SECONDS else (next.first - reading.first).toInt().coerceIn(0, LONGEST_READING_GAP_SECONDS)
+        val share = reading.second / maxHeartRate.toDouble()
+        seconds[ZONE_FLOORS.count { share >= it }] += span.toDouble()
+    }
+    return seconds.map { (it / SECONDS_IN_MINUTE).roundToInt() }
 }

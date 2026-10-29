@@ -30,6 +30,13 @@ data class TodayDetail(
     val hydrationMl: Int = 0,
     val hydrationGoalMl: Int = 2_500,
     val distanceKm: Double = 0.0,
+    /** Minutes today below zone 1 and then in zones 1 to 5, as shares of the maximum heart rate; empty without readings. */
+    val heartRateZoneMinutes: List<Int> = emptyList(),
+    /** The highest heart rate seen in a workout or the day's readings, which sets the zones. */
+    val maxHeartRate: Int? = null,
+    /** Average and highest heart rate over this week's workouts. */
+    val weekWorkoutAverageHeartRate: Int? = null,
+    val weekWorkoutMaxHeartRate: Int? = null,
     val floorsClimbed: Int = 0,
     val floorsDescended: Int = 0,
     val floorsGoal: Int = 10,
