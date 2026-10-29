@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_title">Log a workout</string>
+    <string name="log_cancel">Cancel</string>
+    <string name="log_hint">For something the watch did not record. It counts toward your weekly load, but has no map or heart rate zones.</string>
+    <string name="log_duration">Duration (minutes)</string>
+    <string name="log_distance">Distance in km (optional)</string>
+    <string name="log_heart_rate">Average heart rate (optional)</string>
+    <string name="log_notes">Notes (optional)</string>
+    <string name="log_effort">How hard did it feel?</string>
+    <string name="effort_very_easy">Very easy</string>
+    <string name="effort_easy">Easy</string>
+    <string name="effort_moderate">Moderate</string>
+    <string name="effort_hard">Hard</string>
+    <string name="effort_all_out">All out</string>
+    <string name="log_impact">Estimated impact</string>
+    <string name="log_impact_value">About +%1$d load</string>
+    <string name="log_impact_hint">Calculated from duration and effort. Less exact than a recorded workout.</string>
+    <string name="log_save">Save workout</string>
+    <string name="log_ok">OK</string>
+    <string name="log_dismiss">Cancel</string>
+</resources>

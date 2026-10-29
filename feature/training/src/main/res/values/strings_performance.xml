@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_workouts">Workouts</string>
+    <string name="tab_performance">Performance</string>
+    <string name="tab_records">Records</string>
+    <string name="training_log">Log</string>
+    <string name="badge_estimated">Estimated by app</string>
+    <string name="badge_from_watch">From watch</string>
+    <string name="status_label">Training status</string>
+    <string name="status_productive">Productive</string>
+    <string name="status_maintaining">Maintaining</string>
+    <string name="status_recovery">Recovery</string>
+    <string name="status_unproductive">Unproductive</string>
+    <string name="status_overreaching">Overreaching</string>
+    <string name="status_productive_body">Your load and variety are moving fitness the right way. Keep two easy days between hard sessions.</string>
+    <string name="status_maintaining_body">Your load holds your fitness steady. Add variety to improve.</string>
+    <string name="status_recovery_body">Load is low, which helps your body recover.</string>
+    <string name="status_unproductive_body">Load is balanced, but fitness is dropping. Rest and sleep come first.</string>
+    <string name="status_overreaching_body">Load is very high. Take an easier period to recover.</string>
+    <string name="status_stat_readiness">Readiness</string>
+    <string name="status_stat_hrv">HRV</string>    <string name="status_stat_load">Load</string>
+    <string name="hrv_value">%1$d ms</string>
+    <string name="fitness_age_label">Fitness age</string>
+    <string name="fitness_age_years_younger">%1$d years younger</string>
+    <string name="fitness_age_years_older">%1$d years older</string>
+    <string name="fitness_age_same">Same as your age</string>
+    <string name="fitness_age_than_actual">than your actual age, %1$d</string>
+    <string name="factor_vo2">VO2 max</string>
+    <string name="factor_resting_hr">Resting HR</string>
+    <string name="factor_bmi">Body mass index</string>
+    <string name="factor_hard_minutes">Hard minutes</string>
+    <string name="factor_value_bpm">%1$s bpm</string>
+    <string name="factor_value_per_week">%1$s / wk</string>
+    <string name="lactate_title">Lactate threshold</string>
+    <string name="lactate_heart_rate_caption">Heart rate, %1$d%% of max</string>
+    <string name="lactate_pace_caption">Pace at threshold</string>
+    <string name="lactate_trend">%1$d s/km faster than 12 weeks ago at the same heart rate. A hard run once a month keeps the estimate current.</string>
+    <string name="race_title">Race predictions</string>
+    <string name="race_5k">5K</string>
+    <string name="race_10k">10K</string>
+    <string name="race_half">Half marathon</string>
+    <string name="race_marathon">Marathon</string>
+    <string name="race_faster">%1$s faster than last month</string>
+    <string name="race_slower">%1$s slower than last month</string>
+    <string name="race_unchanged">No change</string>
+    <string name="race_note">Based on your VO2 max and recent runs. Assumes ideal conditions: flat course, no heat or wind.</string>
+    <string name="vo2_title">VO2 max</string>
+    <string name="vo2_unit">ml/kg/min</string>
+</resources>

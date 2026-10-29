@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_backup">Backup and data</string>
+    <string name="settings_backup_export">Export backup</string>
+    <string name="settings_backup_export_hint">Saves your logged workouts and settings as a zip file</string>
+    <string name="settings_backup_import">Restore from backup</string>
+    <string name="settings_backup_import_hint">Replaces logged workouts and settings with a backup</string>
+    <string name="settings_csv_import">Import Garmin history</string>
+    <string name="settings_csv_import_hint">Add past workouts from an Activities.csv exported on Garmin Connect</string>
+    <string name="settings_csv_imported">Past workouts imported.</string>
+    <string name="settings_backup_exported">Backup saved.</string>
+    <string name="settings_backup_imported">Backup restored.</string>
+    <string name="settings_backup_failed">That did not work. Check the file and try again.</string>
+    <string name="settings_backup_file_name">pulse-backup.zip</string>
+    <string name="settings_watch_menu">Watch settings</string>
+    <string name="settings_watch_menu_hint">The same menu as on the watch: alarms, display, sound, notifications and more</string>
+    <string name="settings_forward_notifications">Phone notifications on watch</string>
+    <string name="settings_forward_notifications_hint">Keeps a live connection to the watch and shows your notifications on it</string>
+    <string name="settings_notification_apps">Choose apps</string>
+    <string name="settings_notification_apps_hint">Pick which apps may send notifications to the watch</string>
+    <string name="notification_apps_title">Apps</string>
+    <string name="notification_apps_hint">Switched on: shown on your watch</string>
+    <string name="notification_apps_back">Back</string>
+    <string name="notification_apps_deselect_all">Deselect all</string>
+    <string name="notification_apps_select_all">Select all</string>
+    <string name="settings_notification_access">Allow notification access</string>
+    <string name="settings_notification_access_hint">Turn on GPulse in the list so it can read your notifications</string>
+    <string name="settings_auto_sync">Sync automatically</string>
+    <string name="settings_auto_sync_hint">Every 3 minutes while the app is open, every 15 minutes in the background</string>
+    <string name="settings_watch_add">Add or switch watch</string>
+    <string name="settings_watch_files">Courses and workouts on watch</string>
+</resources>

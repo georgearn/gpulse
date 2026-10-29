@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="edit_title">Customize home</string>
+    <string name="edit_done">Done</string>
+    <string name="edit_back">Back</string>
+    <string name="edit_top_card">Top card</string>
+    <string name="edit_top_card_hint">Pick one. Readiness is a 0 to 100 score. Daily movement combines steps, distance and floors.</string>
+    <string name="edit_selected">Selected</string>
+    <string name="edit_tap_to_use">Tap to use</string>
+    <string name="edit_your_metrics">Your metrics</string>
+    <string name="edit_add_metric">Add a metric</string>
+    <string name="edit_nothing_to_add">All available metrics are on your home screen.</string>
+    <string name="edit_move_up">Move up</string>
+    <string name="edit_move_down">Move down</string>
+    <string name="edit_remove">Remove</string>
+    <string name="edit_add">Add</string>
+    <string name="edit_source_watch">Watch</string>
+    <string name="edit_source_app">App</string>
+    <string name="edit_legend_watch">Watch: read directly from the watch</string>
+    <string name="edit_legend_app">App: calculated here from your data</string>
+    <string name="edit_group_activity">Activity</string>
+    <string name="edit_group_body">Body</string>
+    <string name="edit_group_fitness">Fitness</string>
+    <string name="metric_distance">Distance</string>
+    <string name="metric_floors">Floors</string>
+    <string name="metric_calories">Calories</string>
+    <string name="metric_stress">Stress</string>
+    <string name="tile_distance_goal">km of %1$s</string>
+    <string name="tile_floors_goal">of %1$d</string>
+    <string name="tile_floors_left">%1$d to go</string>
+    <string name="tile_calories_unit">kcal today</string>
+    <string name="tile_calories_sub">Active and resting</string>
+    <string name="tile_stress_unit">of 100</string>
+    <string name="tile_stress_calm">Low, you are calm</string>
+    <string name="tile_stress_moderate">Moderate stress</string>
+    <string name="tile_stress_high">High stress</string>
+</resources>

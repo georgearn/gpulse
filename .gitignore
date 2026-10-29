@@ -7,4 +7,6 @@ local.properties
 *.jks
 captures/
 .cxx/
+.kotlin/
+build.log
 release-secrets.txt
