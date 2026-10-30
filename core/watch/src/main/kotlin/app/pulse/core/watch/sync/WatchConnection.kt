@@ -115,6 +115,11 @@ class WatchConnection @Inject constructor(
     private val heartRateSeries = LiveSeries(context, "live_heart_rate", HEART_RATE_GAP_SECONDS)
     private val stressSeries = LiveSeries(context, "live_stress", STRESS_GAP_SECONDS)
 
+    private val stepLedger = LiveStepLedger(context)
+
+    /** The most steps the live link reported on each day, kept for days whose monitoring file never arrives. */
+    val liveStepsByDay: StateFlow<Map<java.time.LocalDate, Int>> get() = stepLedger.byDay
+
     /** Readings (seconds since 1970, value) the watch pushed today, oldest first. */
     val liveBatterySamples: List<Pair<Long, Int>> get() = batterySeries.samples
     val liveHeartRateSamples: List<Pair<Long, Int>> get() = heartRateSeries.samples
@@ -175,6 +180,7 @@ class WatchConnection @Inject constructor(
                     figures.bodyBattery?.let { batterySeries.record(it, figures.updatedAtMillis) }
                     figures.heartRate?.let { heartRateSeries.record(it, figures.updatedAtMillis) }
                     figures.stress?.let { stressSeries.record(it, figures.updatedAtMillis) }
+                    figures.steps?.let { stepLedger.record(it, figures.updatedAtMillis) }
                     mutableFigures.value = merged
                     saveFigures(merged)
                 }

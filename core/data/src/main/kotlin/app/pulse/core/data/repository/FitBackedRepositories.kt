@@ -174,6 +174,7 @@ internal class FitDayHistoryRepository @Inject constructor(
             importedFloors.series,
             importedStress.series,
             connection.liveFigures,
+            connection.liveStepsByDay,
         ) { values ->
             val snapshot = values[0] as LibrarySnapshot
             @Suppress("UNCHECKED_CAST")
@@ -187,6 +188,8 @@ internal class FitDayHistoryRepository @Inject constructor(
             val dailyFloors = floorSeries.daily()
             val today = LocalDate.now()
             val live = freshLive(values[6] as LiveFigures)
+            @Suppress("UNCHECKED_CAST")
+            val liveSteps = values[7] as Map<LocalDate, Int>
             val byDate = all.groupBy { it.startedAt.toLocalDate() }
             // Days the watch no longer lists still know the steps recorded during imported workouts.
             val workoutSteps = importedRecords.groupBy { LocalDate.parse(it.startedAtIso.substringBefore('T')) }
@@ -199,7 +202,7 @@ internal class FitDayHistoryRepository @Inject constructor(
                     DayRecord(
                         date = date,
                         // Today also takes what the watch pushed live, which is ahead of its saved files.
-                        steps = maxOf(stats?.steps ?: 0, workoutSteps[date] ?: 0, dailySteps[date] ?: 0, if (date == today) live?.steps ?: 0 else 0),
+                        steps = maxOf(stats?.steps ?: 0, workoutSteps[date] ?: 0, dailySteps[date] ?: 0, liveSteps[date] ?: 0, if (date == today) live?.steps ?: 0 else 0),
                         floors = maxOf(dailyFloors[date] ?: 0, if (date == today) live?.floorsClimbed ?: 0 else 0),
                         stress = stats?.averageStress ?: dailyStress[date] ?: 0,
                         workoutIds = byDate[date].orEmpty().map { it.id },
@@ -236,7 +239,7 @@ internal class FitTrendsRepository @Inject constructor(
     override fun observeTrend(metric: TrendMetric): Flow<MetricTrend> =
         combine(
             library.snapshot, importedSteps.series, importedFloors.series, importedResting.points, importedStress.series,
-            connection.liveFigures, bodyLog.log,
+            connection.liveFigures, bodyLog.log, connection.liveStepsByDay,
         ) { values ->
         val snapshot = values[0] as LibrarySnapshot
         val stepSeries = values[1] as StepsSeries
@@ -246,6 +249,8 @@ internal class FitTrendsRepository @Inject constructor(
         val stressSeries = values[4] as StepsSeries
         val liveFigures = values[5] as LiveFigures
         val log = values[6] as BodyLog
+        @Suppress("UNCHECKED_CAST")
+        val liveSteps = values[7] as Map<LocalDate, Int>
         val weightByDate = log.weights.associate { LocalDate.parse(it.atIso.substringBefore('T')) to it.kg }
         val dailyStress = stressSeries.daily()
         val today = LocalDate.now()
@@ -256,7 +261,7 @@ internal class FitTrendsRepository @Inject constructor(
         val dailyFloors = floorSeries.daily()
         val importedResting = restingPoints.associate { LocalDate.parse(it.date) to it.bpm }
         fun value(date: LocalDate): Float? = when (metric) {
-            TrendMetric.Steps -> listOfNotNull(snapshot.days[date]?.steps, dailySteps[date], if (date == today) live?.steps else null).maxOrNull()?.toFloat()
+            TrendMetric.Steps -> listOfNotNull(snapshot.days[date]?.steps, dailySteps[date], liveSteps[date], if (date == today) live?.steps else null).maxOrNull()?.toFloat()
             TrendMetric.Floors -> listOfNotNull(dailyFloors[date], if (date == today) live?.floorsClimbed else null).maxOrNull()?.toFloat()
             TrendMetric.HeartRate -> (snapshot.days[date]?.restingHeartRate ?: importedResting[date])?.toFloat()
             TrendMetric.Stress -> (snapshot.days[date]?.averageStress ?: dailyStress[date])?.toFloat()
@@ -264,7 +269,7 @@ internal class FitTrendsRepository @Inject constructor(
             // The watch's own distance sits in files that can stay closed for days; steps carry on through the live
             // channel, so the day's distance is at least the steps at the stride the watch has been calibrated to.
             TrendMetric.Distance -> {
-                val steps = listOfNotNull(snapshot.days[date]?.steps, dailySteps[date], if (date == today) live?.steps else null).maxOrNull() ?: 0
+                val steps = listOfNotNull(snapshot.days[date]?.steps, dailySteps[date], liveSteps[date], if (date == today) live?.steps else null).maxOrNull() ?: 0
                 val meters = maxOf(snapshot.days[date]?.distanceMeters ?: 0.0, steps * strideMeters(snapshot.days, date))
                 (meters / METERS_PER_KM).toFloat().takeIf { it > 0f }
             }
