@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -21,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.PreviewTile
 import app.pulse.core.designsystem.component.PreviewTileRow
+import app.pulse.core.model.ColorPalette
 import app.pulse.core.model.ThemeMode
 
 private val LightBg = Color(0xFFF2F2F2)
@@ -43,19 +45,26 @@ internal fun ThemeModePicker(selected: ThemeMode, onSelect: (ThemeMode) -> Unit,
 }
 
 @Composable
-internal fun PalettePicker(material: Boolean, onSelect: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+internal fun PalettePicker(selected: ColorPalette, onSelect: (ColorPalette) -> Unit, modifier: Modifier = Modifier) {
     PickerBlock(stringResource(R.string.settings_palette), modifier, divider = true) {
         PreviewTileRow(
-            listOf(
-                PreviewTile(stringResource(R.string.settings_palette_pulse), !material, { onSelect(false) }) {
-                    Swatches(listOf(Color.Black, Color.White, Blue))
-                },
-                PreviewTile(stringResource(R.string.settings_palette_material), material, { onSelect(true) }) {
-                    Swatches(listOf(Color(0xFF00695C), Color(0xFF9CF2E1), Color(0xFFCCE5FF)))
-                },
-            ),
+            ColorPalette.entries.map { palette ->
+                PreviewTile(stringResource(paletteLabel(palette)), palette == selected, { onSelect(palette) }) {
+                    when (palette) {
+                        ColorPalette.Pulse -> Swatches(listOf(Color.Black, Color.White, Blue))
+                        ColorPalette.Teal -> Swatches(listOf(Color(0xFF00695C), Color(0xFF9CF2E1), Color(0xFFCCE5FF)))
+                        ColorPalette.MaterialYou -> WallpaperSwatch()
+                    }
+                }
+            },
         )
     }
+}
+
+private fun paletteLabel(palette: ColorPalette): Int = when (palette) {
+    ColorPalette.Pulse -> R.string.settings_palette_pulse
+    ColorPalette.Teal -> R.string.settings_palette_teal
+    ColorPalette.MaterialYou -> R.string.settings_palette_material_you
 }
 
 @Composable
@@ -91,6 +100,14 @@ private fun DrawScope.drawMini(bg: Color, card: Color, ink: Color) {
     drawRoundRect(Blue, Offset(pad, pad + 10.dp.toPx()), Size(18.dp.toPx(), 3.dp.toPx()), CornerRadius(1.dp.toPx()))
     drawRoundRect(card, Offset(pad, size.height * 0.52f), Size(size.width - pad * 2, size.height * 0.36f), r)
     drawRoundRect(ink.copy(alpha = 0.55f), Offset(pad * 1.6f, size.height * 0.52f + 8.dp.toPx()), Size(size.width * 0.3f, 4.dp.toPx()), r)
+}
+
+@Composable
+private fun BoxScope.WallpaperSwatch() {
+    Canvas(Modifier.fillMaxSize()) {
+        drawRect(Brush.linearGradient(listOf(Color(0xFF7C9EF7), Color(0xFFE59BD1), Color(0xFFF4C58A))))
+        drawCircle(Color.White.copy(alpha = 0.85f), radius = size.minDimension * 0.16f, center = Offset(size.width * 0.5f, size.height * 0.5f))
+    }
 }
 
 @Composable

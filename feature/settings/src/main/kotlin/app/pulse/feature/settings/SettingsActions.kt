@@ -1,6 +1,7 @@
 package app.pulse.feature.settings
 
 import androidx.compose.runtime.Stable
+import app.pulse.core.model.ColorPalette
 import app.pulse.core.model.ThemeMode
 import app.pulse.core.model.UnitSystem
 
@@ -10,8 +11,7 @@ internal interface SettingsActions {
     fun onOpenDialog(dialog: SettingsDialog)
     fun onDismissDialog()
     fun onThemeSelected(mode: ThemeMode)
-    fun onDynamicColorChanged(enabled: Boolean)
-    fun onMaterialPaletteChanged(enabled: Boolean)
+    fun onPaletteSelected(palette: ColorPalette)
     fun onLanguageSelected(tag: String)
     fun onUnitsSelected(system: UnitSystem)
     fun onBackupExport(uri: String)

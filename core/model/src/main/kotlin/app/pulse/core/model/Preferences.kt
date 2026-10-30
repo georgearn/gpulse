@@ -2,15 +2,16 @@ package app.pulse.core.model
 
 enum class ThemeMode { System, Light, Dark }
 
+/** Pulse is the app's own black, white and Candy Blue; Teal its former green; MaterialYou follows the wallpaper. */
+enum class ColorPalette { Pulse, Teal, MaterialYou }
+
 enum class HeroMode { Movement }
 
 enum class UnitSystem { Metric, Imperial }
 
 data class UserPreferences(
     val themeMode: ThemeMode = ThemeMode.System,
-    val useDynamicColor: Boolean = false,
-    /** Classic Material teal palette instead of the black, white and Candy Blue default. */
-    val materialPalette: Boolean = false,
+    val palette: ColorPalette = ColorPalette.Pulse,
     val languageTag: String = "",
     val unitSystem: UnitSystem = UnitSystem.Metric,
     val heroMode: HeroMode = HeroMode.Movement,

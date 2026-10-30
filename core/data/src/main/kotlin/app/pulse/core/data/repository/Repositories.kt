@@ -6,6 +6,7 @@ import app.pulse.core.model.HomeMetric
 import app.pulse.core.model.WorkoutDetail
 import java.time.YearMonth
 import app.pulse.core.model.HeroMode
+import app.pulse.core.model.ColorPalette
 import app.pulse.core.model.ThemeMode
 import app.pulse.core.model.UnitSystem
 import app.pulse.core.model.UserPreferences
@@ -51,8 +52,7 @@ interface WatchRepository {
 interface UserPreferencesRepository {
     val preferences: Flow<UserPreferences>
     suspend fun setThemeMode(mode: ThemeMode)
-    suspend fun setDynamicColor(enabled: Boolean)
-    suspend fun setMaterialPalette(enabled: Boolean)
+    suspend fun setPalette(palette: ColorPalette)
     suspend fun setLanguageTag(tag: String)
     suspend fun setUnitSystem(system: UnitSystem)
     suspend fun setHeroMode(mode: HeroMode)

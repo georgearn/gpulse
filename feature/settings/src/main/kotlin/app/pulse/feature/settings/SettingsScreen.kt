@@ -95,14 +95,7 @@ private fun LazyListScope.appTab(state: SettingsUiState, actions: SettingsAction
     item {
         SettingsGroup(stringResource(R.string.settings_group_appearance)) {
             ThemeModePicker(prefs.themeMode, actions::onThemeSelected)
-            PalettePicker(prefs.materialPalette, actions::onMaterialPaletteChanged)
-            SettingsSwitchRow(
-                icon = Icons.Outlined.Palette,
-                title = stringResource(R.string.settings_wallpaper_colors),
-                supporting = stringResource(R.string.settings_wallpaper_colors_hint),
-                checked = prefs.useDynamicColor,
-                onCheckedChange = actions::onDynamicColorChanged,
-            )
+            PalettePicker(prefs.palette, actions::onPaletteSelected)
             SettingsRow(
                 icon = Icons.Outlined.Language,
                 title = stringResource(R.string.settings_language),

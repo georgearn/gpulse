@@ -26,9 +26,8 @@
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_palette">Palette</string>
     <string name="settings_palette_pulse">Pulse</string>
-    <string name="settings_palette_material">Material</string>
-    <string name="settings_wallpaper_colors">Wallpaper colors</string>
-    <string name="settings_wallpaper_colors_hint">Use colors from your wallpaper instead of the app palette</string>
+    <string name="settings_palette_teal">Teal</string>
+    <string name="settings_palette_material_you">Material You</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_system">System default</string>
     <string name="settings_units">Units</string>

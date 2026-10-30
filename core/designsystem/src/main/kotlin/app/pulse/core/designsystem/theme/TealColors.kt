@@ -4,7 +4,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-internal val MaterialLightColors = lightColorScheme(
+internal val TealLightColors = lightColorScheme(
     primary = Color(0xFF00695C),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFF9CF2E1),
@@ -39,7 +39,7 @@ internal val MaterialLightColors = lightColorScheme(
     surfaceContainerHighest = Color(0xFFDDE4E1),
 )
 
-internal val MaterialDarkColors = darkColorScheme(
+internal val TealDarkColors = darkColorScheme(
     primary = Color(0xFF82D5C6),
     onPrimary = Color(0xFF003731),
     primaryContainer = Color(0xFF005047),
@@ -74,7 +74,7 @@ internal val MaterialDarkColors = darkColorScheme(
     surfaceContainerHighest = Color(0xFF303634),
 )
 
-internal val MaterialLightMetricColors = MetricColors(
+internal val TealLightMetricColors = MetricColors(
     steps = Color(0xFF1B8E6B),
     heartRate = Color(0xFFC9402A),
     sleep = Color(0xFF5B5BD6),
@@ -84,7 +84,7 @@ internal val MaterialLightMetricColors = MetricColors(
     warning = Color(0xFFB8730F),
 )
 
-internal val MaterialDarkMetricColors = MetricColors(
+internal val TealDarkMetricColors = MetricColors(
     steps = Color(0xFF5FD8B0),
     heartRate = Color(0xFFFFB4A8),
     sleep = Color(0xFFC0C1FF),

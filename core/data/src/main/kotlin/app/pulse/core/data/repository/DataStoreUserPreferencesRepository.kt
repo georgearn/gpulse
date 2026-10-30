@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.pulse.core.model.HeroMode
 import app.pulse.core.model.HomeMetric
+import app.pulse.core.model.ColorPalette
 import app.pulse.core.model.ThemeMode
 import app.pulse.core.model.UnitSystem
 import app.pulse.core.model.UserPreferences
@@ -27,8 +28,12 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
     override val preferences: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
         UserPreferences(
             themeMode = prefs[THEME_MODE].toEnumOrDefault(ThemeMode.System),
-            useDynamicColor = prefs[DYNAMIC_COLOR] ?: false,
-            materialPalette = prefs[MATERIAL_PALETTE] ?: false,
+            // Older versions stored two switches; they map onto the palette they were showing.
+            palette = prefs[PALETTE]?.let { stored -> ColorPalette.entries.firstOrNull { it.name == stored } } ?: when {
+                prefs[DYNAMIC_COLOR] == true -> ColorPalette.MaterialYou
+                prefs[MATERIAL_PALETTE] == true -> ColorPalette.Teal
+                else -> ColorPalette.Pulse
+            },
             languageTag = prefs[LANGUAGE_TAG].orEmpty(),
             unitSystem = prefs[UNIT_SYSTEM].toEnumOrDefault(UnitSystem.Metric),
             heroMode = prefs[HERO_MODE].toEnumOrDefault(HeroMode.Movement),
@@ -75,12 +80,8 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         context.dataStore.edit { it[THEME_MODE] = mode.name }
     }
 
-    override suspend fun setDynamicColor(enabled: Boolean) {
-        context.dataStore.edit { it[DYNAMIC_COLOR] = enabled }
-    }
-
-    override suspend fun setMaterialPalette(enabled: Boolean) {
-        context.dataStore.edit { it[MATERIAL_PALETTE] = enabled }
+    override suspend fun setPalette(palette: ColorPalette) {
+        context.dataStore.edit { it[PALETTE] = palette.name }
     }
 
     override suspend fun setLanguageTag(tag: String) {
@@ -106,6 +107,7 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val MATERIAL_PALETTE = booleanPreferencesKey("material_palette")
+        val PALETTE = stringPreferencesKey("palette")
         val LANGUAGE_TAG = stringPreferencesKey("language_tag")
         val UNIT_SYSTEM = stringPreferencesKey("unit_system")
         val HERO_MODE = stringPreferencesKey("hero_mode")

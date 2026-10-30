@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.pulse.core.data.repository.BackupRepository
 import app.pulse.core.data.repository.UserPreferencesRepository
 import app.pulse.core.data.repository.WatchRepository
+import app.pulse.core.model.ColorPalette
 import app.pulse.core.model.ThemeMode
 import app.pulse.core.model.UnitSystem
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -50,8 +51,7 @@ internal class SettingsViewModel @Inject constructor(
 
     override fun onThemeSelected(mode: ThemeMode) = update { preferencesRepository.setThemeMode(mode) }
 
-    override fun onDynamicColorChanged(enabled: Boolean) = update { preferencesRepository.setDynamicColor(enabled) }
-    override fun onMaterialPaletteChanged(enabled: Boolean) = update { preferencesRepository.setMaterialPalette(enabled) }
+    override fun onPaletteSelected(palette: ColorPalette) = update { preferencesRepository.setPalette(palette) }
 
     override fun onLanguageSelected(tag: String) = update { preferencesRepository.setLanguageTag(tag) }
 

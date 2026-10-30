@@ -7,26 +7,26 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
+import app.pulse.core.model.ColorPalette
 
 @Composable
 fun PulseTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false,
-    materialPalette: Boolean = false,
+    palette: ColorPalette = ColorPalette.Pulse,
     content: @Composable () -> Unit,
 ) {
     val colorScheme = when {
-        dynamicColor -> {
+        palette == ColorPalette.MaterialYou -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        materialPalette -> if (darkTheme) MaterialDarkColors else MaterialLightColors
+        palette == ColorPalette.Teal -> if (darkTheme) TealDarkColors else TealLightColors
         darkTheme -> DarkColors
         else -> LightColors
     }
     CompositionLocalProvider(
         LocalMetricColors provides when {
-            materialPalette -> if (darkTheme) MaterialDarkMetricColors else MaterialLightMetricColors
+            palette == ColorPalette.Teal -> if (darkTheme) TealDarkMetricColors else TealLightMetricColors
             darkTheme -> DarkMetricColors
             else -> LightMetricColors
         },

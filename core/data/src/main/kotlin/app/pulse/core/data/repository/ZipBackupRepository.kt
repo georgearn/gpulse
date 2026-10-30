@@ -5,6 +5,7 @@ import android.net.Uri
 import app.pulse.core.data.library.FitLibrary
 import app.pulse.core.model.HeroMode
 import app.pulse.core.model.HomeMetric
+import app.pulse.core.model.ColorPalette
 import app.pulse.core.model.ThemeMode
 import app.pulse.core.model.UnitSystem
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -41,7 +42,7 @@ internal class ZipBackupRepository @Inject constructor(
             val prefs = preferences.preferences.first()
             val prefsJson = JSONObject()
                 .put("themeMode", prefs.themeMode.name)
-                .put("dynamicColor", prefs.useDynamicColor)
+                .put("palette", prefs.palette.name)
                 .put("languageTag", prefs.languageTag)
                 .put("unitSystem", prefs.unitSystem.name)
                 .put("heroMode", prefs.heroMode.name)
@@ -156,7 +157,9 @@ internal class ZipBackupRepository @Inject constructor(
 
     private suspend fun applyPreferences(data: JSONObject) {
         ThemeMode.entries.firstOrNull { it.name == data.optString("themeMode") }?.let { preferences.setThemeMode(it) }
-        preferences.setDynamicColor(data.optBoolean("dynamicColor"))
+        val palette = ColorPalette.entries.firstOrNull { it.name == data.optString("palette") }
+            ?: if (data.optBoolean("dynamicColor")) ColorPalette.MaterialYou else ColorPalette.Pulse
+        preferences.setPalette(palette)
         preferences.setLanguageTag(data.optString("languageTag"))
         UnitSystem.entries.firstOrNull { it.name == data.optString("unitSystem") }?.let { preferences.setUnitSystem(it) }
         HeroMode.entries.firstOrNull { it.name == data.optString("heroMode") }?.let { preferences.setHeroMode(it) }
