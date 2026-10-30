@@ -35,6 +35,33 @@ import java.time.ZoneId
 import javax.inject.Inject
 import kotlin.math.roundToInt
 
+/** What the live link reported on each day; the fallback for days whose monitoring file never arrived. */
+internal class LiveDays(
+    val steps: Map<LocalDate, Int> = emptyMap(),
+    val floors: Map<LocalDate, Int> = emptyMap(),
+    val calories: Map<LocalDate, Int> = emptyMap(),
+    val batteryPeak: Map<LocalDate, Int> = emptyMap(),
+    val stress: Map<LocalDate, Int> = emptyMap(),
+    private val intensityWeek: Map<LocalDate, Int> = emptyMap(),
+) {
+    /** A day's intensity minutes: the rise of the week's total over the day before, or the whole total on a week's first day. */
+    fun intensity(date: LocalDate): Int? {
+        val end = intensityWeek[date] ?: return null
+        val before = intensityWeek[date.minusDays(1)]
+        return if (date.dayOfWeek == java.time.DayOfWeek.MONDAY || before == null || before > end) end else end - before
+    }
+}
+
+internal fun WatchConnection.liveDays(): Flow<LiveDays> = combine(
+    liveStepsByDay, liveFloorsByDay, liveCaloriesByDay, liveBatteryPeakByDay, liveStressByDay, liveIntensityWeekByDay,
+) { values ->
+    @Suppress("UNCHECKED_CAST")
+    LiveDays(
+        values[0] as Map<LocalDate, Int>, values[1] as Map<LocalDate, Int>, values[2] as Map<LocalDate, Int>,
+        values[3] as Map<LocalDate, Int>, values[4] as Map<LocalDate, Int>, values[5] as Map<LocalDate, Int>,
+    )
+}
+
 internal class FitDailyMetricsRepository @Inject constructor(
     private val library: FitLibrary,
     private val importedResting: ImportedRestingHeartRateStore,
@@ -174,7 +201,7 @@ internal class FitDayHistoryRepository @Inject constructor(
             importedFloors.series,
             importedStress.series,
             connection.liveFigures,
-            connection.liveStepsByDay,
+            connection.liveDays(),
         ) { values ->
             val snapshot = values[0] as LibrarySnapshot
             @Suppress("UNCHECKED_CAST")
@@ -188,8 +215,7 @@ internal class FitDayHistoryRepository @Inject constructor(
             val dailyFloors = floorSeries.daily()
             val today = LocalDate.now()
             val live = freshLive(values[6] as LiveFigures)
-            @Suppress("UNCHECKED_CAST")
-            val liveSteps = values[7] as Map<LocalDate, Int>
+            val liveDays = values[7] as LiveDays
             val byDate = all.groupBy { it.startedAt.toLocalDate() }
             // Days the watch no longer lists still know the steps recorded during imported workouts.
             val workoutSteps = importedRecords.groupBy { LocalDate.parse(it.startedAtIso.substringBefore('T')) }
@@ -202,9 +228,9 @@ internal class FitDayHistoryRepository @Inject constructor(
                     DayRecord(
                         date = date,
                         // Today also takes what the watch pushed live, which is ahead of its saved files.
-                        steps = maxOf(stats?.steps ?: 0, workoutSteps[date] ?: 0, dailySteps[date] ?: 0, liveSteps[date] ?: 0, if (date == today) live?.steps ?: 0 else 0),
-                        floors = maxOf(dailyFloors[date] ?: 0, if (date == today) live?.floorsClimbed ?: 0 else 0),
-                        stress = stats?.averageStress ?: dailyStress[date] ?: 0,
+                        steps = maxOf(stats?.steps ?: 0, workoutSteps[date] ?: 0, dailySteps[date] ?: 0, liveDays.steps[date] ?: 0, if (date == today) live?.steps ?: 0 else 0),
+                        floors = maxOf(dailyFloors[date] ?: 0, liveDays.floors[date] ?: 0, if (date == today) live?.floorsClimbed ?: 0 else 0),
+                        stress = stats?.averageStress ?: dailyStress[date] ?: liveDays.stress[date] ?: 0,
                         workoutIds = byDate[date].orEmpty().map { it.id },
                         stepsGoal = (if (date == today) live?.stepGoal?.takeIf { it > 0 } else null) ?: stepSeries.goalOn(date) ?: DEFAULT_STEPS_GOAL,
                         floorsGoal = (if (date == today) live?.floorsGoal?.takeIf { it > 0 } else null) ?: floorSeries.goalOn(date) ?: DEFAULT_FLOORS_GOAL,
@@ -239,7 +265,7 @@ internal class FitTrendsRepository @Inject constructor(
     override fun observeTrend(metric: TrendMetric): Flow<MetricTrend> =
         combine(
             library.snapshot, importedSteps.series, importedFloors.series, importedResting.points, importedStress.series,
-            connection.liveFigures, bodyLog.log, connection.liveStepsByDay,
+            connection.liveFigures, bodyLog.log, connection.liveDays(),
         ) { values ->
         val snapshot = values[0] as LibrarySnapshot
         val stepSeries = values[1] as StepsSeries
@@ -249,8 +275,7 @@ internal class FitTrendsRepository @Inject constructor(
         val stressSeries = values[4] as StepsSeries
         val liveFigures = values[5] as LiveFigures
         val log = values[6] as BodyLog
-        @Suppress("UNCHECKED_CAST")
-        val liveSteps = values[7] as Map<LocalDate, Int>
+        val liveDays = values[7] as LiveDays
         val weightByDate = log.weights.associate { LocalDate.parse(it.atIso.substringBefore('T')) to it.kg }
         val dailyStress = stressSeries.daily()
         val today = LocalDate.now()
@@ -261,24 +286,28 @@ internal class FitTrendsRepository @Inject constructor(
         val dailyFloors = floorSeries.daily()
         val importedResting = restingPoints.associate { LocalDate.parse(it.date) to it.bpm }
         fun value(date: LocalDate): Float? = when (metric) {
-            TrendMetric.Steps -> listOfNotNull(snapshot.days[date]?.steps, dailySteps[date], liveSteps[date], if (date == today) live?.steps else null).maxOrNull()?.toFloat()
-            TrendMetric.Floors -> listOfNotNull(dailyFloors[date], if (date == today) live?.floorsClimbed else null).maxOrNull()?.toFloat()
+            TrendMetric.Steps -> listOfNotNull(snapshot.days[date]?.steps, dailySteps[date], liveDays.steps[date], if (date == today) live?.steps else null).maxOrNull()?.toFloat()
+            TrendMetric.Floors -> listOfNotNull(dailyFloors[date], liveDays.floors[date], if (date == today) live?.floorsClimbed else null).maxOrNull()?.toFloat()
             TrendMetric.HeartRate -> (snapshot.days[date]?.restingHeartRate ?: importedResting[date])?.toFloat()
-            TrendMetric.Stress -> (snapshot.days[date]?.averageStress ?: dailyStress[date])?.toFloat()
-            TrendMetric.BodyBattery -> snapshot.days[date]?.bodyBatteryPeak?.toFloat()
+            TrendMetric.Stress -> (snapshot.days[date]?.averageStress ?: dailyStress[date] ?: liveDays.stress[date])?.toFloat()
+            TrendMetric.BodyBattery -> (snapshot.days[date]?.bodyBatteryPeak ?: liveDays.batteryPeak[date])?.toFloat()
             // The watch's own distance sits in files that can stay closed for days; steps carry on through the live
             // channel, so the day's distance is at least the steps at the stride the watch has been calibrated to.
             TrendMetric.Distance -> {
-                val steps = listOfNotNull(snapshot.days[date]?.steps, dailySteps[date], liveSteps[date], if (date == today) live?.steps else null).maxOrNull() ?: 0
+                val steps = listOfNotNull(snapshot.days[date]?.steps, dailySteps[date], liveDays.steps[date], if (date == today) live?.steps else null).maxOrNull() ?: 0
                 val meters = maxOf(snapshot.days[date]?.distanceMeters ?: 0.0, steps * strideMeters(snapshot.days, date))
                 (meters / METERS_PER_KM).toFloat().takeIf { it > 0f }
             }
-            TrendMetric.Calories -> snapshot.days[date]?.let { stats ->
-                val resting = stats.restingKcalPerDay ?: 0
-                val liveCalories = live?.totalCalories
-                if (date == today && liveCalories != null) liveCalories.toFloat() else (stats.activeCalories + resting).toFloat()
+            TrendMetric.Calories -> {
+                val liveCalories = if (date == today) live?.totalCalories else liveDays.calories[date]
+                val stats = snapshot.days[date]
+                when {
+                    date == today && liveCalories != null -> liveCalories.toFloat()
+                    stats != null -> maxOf((stats.activeCalories + (stats.restingKcalPerDay ?: 0)), liveCalories ?: 0).toFloat()
+                    else -> liveCalories?.toFloat()
+                }
             }
-            TrendMetric.Intensity -> snapshot.days[date]?.intensityMinutes?.toFloat()
+            TrendMetric.Intensity -> listOfNotNull(snapshot.days[date]?.intensityMinutes, liveDays.intensity(date)).maxOrNull()?.toFloat()
             TrendMetric.Respiration -> snapshot.days[date]?.respirationSamples?.map { it.second }?.average()?.takeIf { !it.isNaN() }?.toFloat()
             TrendMetric.PulseOx -> snapshot.days[date]?.pulseOxSamples?.map { it.second }?.average()?.takeIf { !it.isNaN() }?.toFloat()
             TrendMetric.Weight -> weightByDate[date]?.toFloat()

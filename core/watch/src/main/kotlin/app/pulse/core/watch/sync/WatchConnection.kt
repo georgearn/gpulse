@@ -115,10 +115,22 @@ class WatchConnection @Inject constructor(
     private val heartRateSeries = LiveSeries(context, "live_heart_rate", HEART_RATE_GAP_SECONDS)
     private val stressSeries = LiveSeries(context, "live_stress", STRESS_GAP_SECONDS)
 
-    private val stepLedger = LiveStepLedger(context)
+    // What the live link reported on each day, kept for days whose monitoring file never arrives.
+    private val stepLedger = LiveDayLedger(context, "live_day_steps", LiveDayLedger.Kind.Peak)
+    private val floorLedger = LiveDayLedger(context, "live_day_floors", LiveDayLedger.Kind.Peak)
+    private val calorieLedger = LiveDayLedger(context, "live_day_calories", LiveDayLedger.Kind.Peak)
+    private val batteryLedger = LiveDayLedger(context, "live_day_battery", LiveDayLedger.Kind.Peak)
+    private val stressLedger = LiveDayLedger(context, "live_day_stress", LiveDayLedger.Kind.Average)
+    private val intensityLedger = LiveDayLedger(context, "live_day_intensity_week", LiveDayLedger.Kind.Peak)
 
-    /** The most steps the live link reported on each day, kept for days whose monitoring file never arrives. */
     val liveStepsByDay: StateFlow<Map<java.time.LocalDate, Int>> get() = stepLedger.byDay
+    val liveFloorsByDay: StateFlow<Map<java.time.LocalDate, Int>> get() = floorLedger.byDay
+    val liveCaloriesByDay: StateFlow<Map<java.time.LocalDate, Int>> get() = calorieLedger.byDay
+    val liveBatteryPeakByDay: StateFlow<Map<java.time.LocalDate, Int>> get() = batteryLedger.byDay
+    val liveStressByDay: StateFlow<Map<java.time.LocalDate, Int>> get() = stressLedger.byDay
+
+    /** The week's intensity minutes as of the end of each day; a day's own minutes are the rise since the day before. */
+    val liveIntensityWeekByDay: StateFlow<Map<java.time.LocalDate, Int>> get() = intensityLedger.byDay
 
     /** Readings (seconds since 1970, value) the watch pushed today, oldest first. */
     val liveBatterySamples: List<Pair<Long, Int>> get() = batterySeries.samples
@@ -181,6 +193,11 @@ class WatchConnection @Inject constructor(
                     figures.heartRate?.let { heartRateSeries.record(it, figures.updatedAtMillis) }
                     figures.stress?.let { stressSeries.record(it, figures.updatedAtMillis) }
                     figures.steps?.let { stepLedger.record(it, figures.updatedAtMillis) }
+                    figures.floorsClimbed?.let { floorLedger.record(it, figures.updatedAtMillis) }
+                    figures.totalCalories?.let { calorieLedger.record(it, figures.updatedAtMillis) }
+                    figures.bodyBattery?.let { batteryLedger.record(it, figures.updatedAtMillis) }
+                    figures.stress?.let { stressLedger.record(it, figures.updatedAtMillis) }
+                    figures.intensityWeek?.let { intensityLedger.record(it, figures.updatedAtMillis) }
                     mutableFigures.value = merged
                     saveFigures(merged)
                 }
