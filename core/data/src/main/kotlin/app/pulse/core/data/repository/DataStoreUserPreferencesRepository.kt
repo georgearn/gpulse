@@ -29,10 +29,12 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         UserPreferences(
             themeMode = prefs[THEME_MODE].toEnumOrDefault(ThemeMode.System),
             // Older versions stored two switches; they map onto the palette they were showing.
-            palette = prefs[PALETTE]?.let { stored -> ColorPalette.entries.firstOrNull { it.name == stored } } ?: when {
-                prefs[DYNAMIC_COLOR] == true -> ColorPalette.MaterialYou
-                prefs[MATERIAL_PALETTE] == true -> ColorPalette.Teal
-                else -> ColorPalette.Pulse
+            palette = prefs[COLOR_PALETTE]?.let { stored -> ColorPalette.entries.firstOrNull { it.name == stored } } ?: when {
+                // The first palette picker stored Pulse (black and white) and Teal under another key.
+                prefs[PALETTE] == "Pulse" -> ColorPalette.GConnect
+                prefs[PALETTE] == "Teal" || prefs[MATERIAL_PALETTE] == true -> ColorPalette.Pulse
+                prefs[PALETTE] == "MaterialYou" || prefs[DYNAMIC_COLOR] == true -> ColorPalette.MaterialYou
+                else -> ColorPalette.GConnect
             },
             languageTag = prefs[LANGUAGE_TAG].orEmpty(),
             unitSystem = prefs[UNIT_SYSTEM].toEnumOrDefault(UnitSystem.Metric),
@@ -81,7 +83,7 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
     }
 
     override suspend fun setPalette(palette: ColorPalette) {
-        context.dataStore.edit { it[PALETTE] = palette.name }
+        context.dataStore.edit { it[COLOR_PALETTE] = palette.name }
     }
 
     override suspend fun setLanguageTag(tag: String) {
@@ -108,6 +110,7 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val MATERIAL_PALETTE = booleanPreferencesKey("material_palette")
         val PALETTE = stringPreferencesKey("palette")
+        val COLOR_PALETTE = stringPreferencesKey("color_palette")
         val LANGUAGE_TAG = stringPreferencesKey("language_tag")
         val UNIT_SYSTEM = stringPreferencesKey("unit_system")
         val HERO_MODE = stringPreferencesKey("hero_mode")

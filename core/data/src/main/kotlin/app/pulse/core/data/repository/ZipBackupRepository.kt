@@ -42,7 +42,7 @@ internal class ZipBackupRepository @Inject constructor(
             val prefs = preferences.preferences.first()
             val prefsJson = JSONObject()
                 .put("themeMode", prefs.themeMode.name)
-                .put("palette", prefs.palette.name)
+                .put("colorPalette", prefs.palette.name)
                 .put("languageTag", prefs.languageTag)
                 .put("unitSystem", prefs.unitSystem.name)
                 .put("heroMode", prefs.heroMode.name)
@@ -157,8 +157,8 @@ internal class ZipBackupRepository @Inject constructor(
 
     private suspend fun applyPreferences(data: JSONObject) {
         ThemeMode.entries.firstOrNull { it.name == data.optString("themeMode") }?.let { preferences.setThemeMode(it) }
-        val palette = ColorPalette.entries.firstOrNull { it.name == data.optString("palette") }
-            ?: if (data.optBoolean("dynamicColor")) ColorPalette.MaterialYou else ColorPalette.Pulse
+        val palette = ColorPalette.entries.firstOrNull { it.name == data.optString("colorPalette") }
+            ?: if (data.optBoolean("dynamicColor")) ColorPalette.MaterialYou else ColorPalette.GConnect
         preferences.setPalette(palette)
         preferences.setLanguageTag(data.optString("languageTag"))
         UnitSystem.entries.firstOrNull { it.name == data.optString("unitSystem") }?.let { preferences.setUnitSystem(it) }

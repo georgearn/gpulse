@@ -51,8 +51,8 @@ internal fun PalettePicker(selected: ColorPalette, onSelect: (ColorPalette) -> U
             ColorPalette.entries.map { palette ->
                 PreviewTile(stringResource(paletteLabel(palette)), palette == selected, { onSelect(palette) }) {
                     when (palette) {
-                        ColorPalette.Pulse -> Swatches(listOf(Color.Black, Color.White, Blue))
-                        ColorPalette.Teal -> Swatches(listOf(Color(0xFF00695C), Color(0xFF9CF2E1), Color(0xFFCCE5FF)))
+                        ColorPalette.GConnect -> Swatches(listOf(Color.Black, Color.White, Blue))
+                        ColorPalette.Pulse -> Swatches(listOf(Color(0xFF00695C), Color(0xFF9CF2E1), Color(0xFFCCE5FF)))
                         ColorPalette.MaterialYou -> WallpaperSwatch()
                     }
                 }
@@ -62,8 +62,8 @@ internal fun PalettePicker(selected: ColorPalette, onSelect: (ColorPalette) -> U
 }
 
 private fun paletteLabel(palette: ColorPalette): Int = when (palette) {
+    ColorPalette.GConnect -> R.string.settings_palette_gconnect
     ColorPalette.Pulse -> R.string.settings_palette_pulse
-    ColorPalette.Teal -> R.string.settings_palette_teal
     ColorPalette.MaterialYou -> R.string.settings_palette_material_you
 }
 

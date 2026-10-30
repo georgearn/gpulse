@@ -25,8 +25,8 @@
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_palette">Palette</string>
+    <string name="settings_palette_gconnect">GConnect</string>
     <string name="settings_palette_pulse">Pulse</string>
-    <string name="settings_palette_teal">Teal</string>
     <string name="settings_palette_material_you">Material You</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_system">System default</string>

@@ -18,7 +18,7 @@ data class MetricColors(
     val warning: Color,
 )
 
-internal val LightMetricColors = MetricColors(
+internal val GConnectLightMetricColors = MetricColors(
     steps = Color(0xFF1A8CB8),
     heartRate = Color(0xFFD7332A),
     sleep = Color(0xFF5B5BD6),
@@ -28,7 +28,7 @@ internal val LightMetricColors = MetricColors(
     warning = Color(0xFFB8730F),
 )
 
-internal val DarkMetricColors = MetricColors(
+internal val GConnectDarkMetricColors = MetricColors(
     steps = Color(0xFF6DCFF6),
     heartRate = Color(0xFFFF8A80),
     sleep = Color(0xFFC0C1FF),
@@ -38,7 +38,7 @@ internal val DarkMetricColors = MetricColors(
     warning = Color(0xFFF2BD6A),
 )
 
-internal val LocalMetricColors = staticCompositionLocalOf { LightMetricColors }
+internal val LocalMetricColors = staticCompositionLocalOf { GConnectLightMetricColors }
 
 val MaterialTheme.metricColors: MetricColors
     @Composable

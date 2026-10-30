@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Color
 // Garmin consumer style guide: black and white are the primary colors, Candy Blue (#6DCFF6) is the only secondary one.
 internal val CandyBlue = Color(0xFF6DCFF6)
 
-internal val LightColors = lightColorScheme(
+internal val GConnectLightColors = lightColorScheme(
     primary = Color(0xFF000000),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFEDEDED),
@@ -42,7 +42,7 @@ internal val LightColors = lightColorScheme(
     surfaceContainerHighest = Color(0xFFDEDEDE),
 )
 
-internal val DarkColors = darkColorScheme(
+internal val GConnectDarkColors = darkColorScheme(
     primary = Color(0xFFFFFFFF),
     onPrimary = Color(0xFF000000),
     primaryContainer = Color(0xFF1C1C1C),

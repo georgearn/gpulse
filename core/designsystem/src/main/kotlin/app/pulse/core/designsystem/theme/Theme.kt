@@ -12,7 +12,7 @@ import app.pulse.core.model.ColorPalette
 @Composable
 fun PulseTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    palette: ColorPalette = ColorPalette.Pulse,
+    palette: ColorPalette = ColorPalette.GConnect,
     content: @Composable () -> Unit,
 ) {
     val colorScheme = when {
@@ -20,15 +20,15 @@ fun PulseTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        palette == ColorPalette.Teal -> if (darkTheme) TealDarkColors else TealLightColors
-        darkTheme -> DarkColors
-        else -> LightColors
+        palette == ColorPalette.Pulse -> if (darkTheme) PulseDarkColors else PulseLightColors
+        darkTheme -> GConnectDarkColors
+        else -> GConnectLightColors
     }
     CompositionLocalProvider(
         LocalMetricColors provides when {
-            palette == ColorPalette.Teal -> if (darkTheme) TealDarkMetricColors else TealLightMetricColors
-            darkTheme -> DarkMetricColors
-            else -> LightMetricColors
+            palette == ColorPalette.Pulse -> if (darkTheme) PulseDarkMetricColors else PulseLightMetricColors
+            darkTheme -> GConnectDarkMetricColors
+            else -> GConnectLightMetricColors
         },
     ) {
         MaterialTheme(

@@ -2,8 +2,8 @@ package app.pulse.core.model
 
 enum class ThemeMode { System, Light, Dark }
 
-/** Pulse is the app's own black, white and Candy Blue; Teal its former green; MaterialYou follows the wallpaper. */
-enum class ColorPalette { Pulse, Teal, MaterialYou }
+/** GConnect is black, white and Candy Blue, after Garmin Connect; Pulse is the app's own teal; MaterialYou follows the wallpaper. */
+enum class ColorPalette { GConnect, Pulse, MaterialYou }
 
 enum class HeroMode { Movement }
 
@@ -11,7 +11,7 @@ enum class UnitSystem { Metric, Imperial }
 
 data class UserPreferences(
     val themeMode: ThemeMode = ThemeMode.System,
-    val palette: ColorPalette = ColorPalette.Pulse,
+    val palette: ColorPalette = ColorPalette.GConnect,
     val languageTag: String = "",
     val unitSystem: UnitSystem = UnitSystem.Metric,
     val heroMode: HeroMode = HeroMode.Movement,
