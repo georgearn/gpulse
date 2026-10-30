@@ -106,10 +106,6 @@ class WatchConnection @Inject constructor(
             .apply()
     }
 
-    /** Whether files stored on the phone are archived on the watch, so it closes them out and frees its space. */
-    @Volatile
-    var archiveSyncedFiles: Boolean = true
-
     /** The latest figures the watch pushed over the live link (empty until it sends some). */
     val liveFigures: StateFlow<LiveFigures> = mutableFigures.asStateFlow()
 
@@ -173,7 +169,7 @@ class WatchConnection @Inject constructor(
             val characteristics = withContext(Dispatchers.IO) { gatt.connect(autoConnect = !direct) }
             val transport = MultiLinkTransport(gatt, scope)
             check(transport.open(characteristics)) { "This watch does not expose the Garmin link service" }
-            val session = GfdiSession(transport, storage, scope, adapter?.name ?: "Android", archiveSyncedFiles = { archiveSyncedFiles }) { step, done, total ->
+            val session = GfdiSession(transport, storage, scope, adapter?.name ?: "Android") { step, done, total ->
                 mutableState.value = SyncState.Working(step, done, total)
             }
             liveSession = session
@@ -342,7 +338,7 @@ class WatchConnection @Inject constructor(
             val characteristics = withContext(Dispatchers.IO) { link.connect() }
             val transport = MultiLinkTransport(link, scope)
             check(transport.open(characteristics)) { "This watch does not expose the Garmin link service" }
-            val session = GfdiSession(transport, storage, scope, adapter?.name ?: "Android", archiveSyncedFiles = { archiveSyncedFiles }) { step, done, total ->
+            val session = GfdiSession(transport, storage, scope, adapter?.name ?: "Android") { step, done, total ->
                 mutableState.value = SyncState.Working(step, done, total)
             }
             val summary = session.run()

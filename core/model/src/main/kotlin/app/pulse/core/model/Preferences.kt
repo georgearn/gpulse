@@ -17,8 +17,6 @@ data class UserPreferences(
     val heroMode: HeroMode = HeroMode.Movement,
     val homeMetrics: List<HomeMetric> = HomeMetric.defaults,
     val autoSync: Boolean = true,
-    /** Mark files stored on the phone as archived on the watch, which frees its space. */
-    val archiveSyncedFiles: Boolean = true,
     val forwardNotifications: Boolean = false,
     /** Post a phone notification when the live link to the watch drops and when it comes back. */
     val watchConnectionAlerts: Boolean = true,

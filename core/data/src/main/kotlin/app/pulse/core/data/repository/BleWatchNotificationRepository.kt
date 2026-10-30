@@ -57,10 +57,6 @@ internal class BleWatchNotificationRepository @Inject constructor(
 
     override fun bluetoothOff() = connection.dropLive()
 
-    override fun setArchiveSyncedFiles(enabled: Boolean) {
-        connection.archiveSyncedFiles = enabled
-    }
-
     override suspend fun appVisible(visible: Boolean) {
         if (visible) nudge()
         connection.setAppVisible(visible)

@@ -19,7 +19,6 @@ internal interface SettingsActions {
     fun onGarminCsvImport(uri: String)
     fun onSyncNow()
     fun onAutoSyncChanged(enabled: Boolean)
-    fun onArchiveSyncedFilesChanged(enabled: Boolean)
     fun onForwardNotificationsChanged(enabled: Boolean)
 
     fun onWatchConnectionAlertsChanged(enabled: Boolean)

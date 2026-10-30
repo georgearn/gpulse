@@ -79,9 +79,6 @@ interface WatchNotificationRepository {
 
     /** The app came to the front or left it: the watch is told, and a link that is down is retried at once. */
     suspend fun appVisible(visible: Boolean)
-
-    /** Whether files the phone has stored are archived on the watch after a sync. */
-    fun setArchiveSyncedFiles(enabled: Boolean)
 }
 
 interface BodyLogRepository {

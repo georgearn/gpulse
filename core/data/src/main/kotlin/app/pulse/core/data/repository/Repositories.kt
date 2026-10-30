@@ -58,7 +58,6 @@ interface UserPreferencesRepository {
     suspend fun setHeroMode(mode: HeroMode)
     suspend fun setHomeMetrics(metrics: List<HomeMetric>)
     suspend fun setAutoSync(enabled: Boolean)
-    suspend fun setArchiveSyncedFiles(enabled: Boolean)
     suspend fun setForwardNotifications(enabled: Boolean)
 
     suspend fun setWatchConnectionAlerts(enabled: Boolean)
