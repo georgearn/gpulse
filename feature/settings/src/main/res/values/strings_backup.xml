@@ -25,6 +25,8 @@
     <string name="notification_apps_select_all">Select all</string>
     <string name="settings_notification_access">Allow notification access</string>
     <string name="settings_notification_access_hint">Turn on GPulse in the list so it can read your notifications</string>
+    <string name="settings_archive_files">Free up watch storage</string>
+    <string name="settings_archive_files_hint">Mark files as synced on the watch once they are saved here. The watch closes them and frees space. The Garmin Connect app will no longer see those files.</string>
     <string name="settings_auto_sync">Sync automatically</string>
     <string name="settings_auto_sync_hint">Every 3 minutes while the app is open, every 15 minutes in the background</string>
     <string name="settings_watch_add">Add or switch watch</string>

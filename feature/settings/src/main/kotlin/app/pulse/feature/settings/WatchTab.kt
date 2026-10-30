@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.UploadFile
@@ -48,6 +49,13 @@ internal fun LazyListScope.watchTab(
                 supporting = stringResource(R.string.settings_auto_sync_hint),
                 checked = state.preferences.autoSync,
                 onCheckedChange = actions::onAutoSyncChanged,
+            )
+            SettingsSwitchRow(
+                icon = Icons.Outlined.Storage,
+                title = stringResource(R.string.settings_archive_files),
+                supporting = stringResource(R.string.settings_archive_files_hint),
+                checked = state.preferences.archiveSyncedFiles,
+                onCheckedChange = actions::onArchiveSyncedFilesChanged,
             )
             SettingsRow(Icons.Outlined.Watch, stringResource(R.string.settings_watch_add), onClick = onPairWatch)
             SettingsRow(Icons.Outlined.UploadFile, stringResource(R.string.settings_watch_files), onClick = onOpenWatchFiles)

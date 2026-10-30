@@ -41,6 +41,7 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
             heroMode = prefs[HERO_MODE].toEnumOrDefault(HeroMode.Movement),
             homeMetrics = prefs[HOME_METRICS]?.let(::decodeMetrics) ?: HomeMetric.defaults,
             autoSync = prefs[AUTO_SYNC] ?: true,
+            archiveSyncedFiles = prefs[ARCHIVE_SYNCED_FILES] ?: true,
             forwardNotifications = prefs[FORWARD_NOTIFICATIONS] ?: false,
             watchConnectionAlerts = prefs[WATCH_CONNECTION_ALERTS] ?: true,
             blockedNotificationApps = prefs[BLOCKED_NOTIFICATION_APPS].orEmpty(),
@@ -72,6 +73,10 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
 
     override suspend fun setWatchConnectionAlerts(enabled: Boolean) {
         context.dataStore.edit { it[WATCH_CONNECTION_ALERTS] = enabled }
+    }
+
+    override suspend fun setArchiveSyncedFiles(enabled: Boolean) {
+        context.dataStore.edit { it[ARCHIVE_SYNCED_FILES] = enabled }
     }
 
     override suspend fun setAutoSync(enabled: Boolean) {
@@ -116,6 +121,7 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         val HERO_MODE = stringPreferencesKey("hero_mode")
         val HOME_METRICS = stringPreferencesKey("home_metrics")
         val AUTO_SYNC = booleanPreferencesKey("auto_sync")
+        val ARCHIVE_SYNCED_FILES = booleanPreferencesKey("archive_synced_files")
         val FORWARD_NOTIFICATIONS = booleanPreferencesKey("forward_notifications")
         val WATCH_CONNECTION_ALERTS = booleanPreferencesKey("watch_connection_alerts")
         val BLOCKED_NOTIFICATION_APPS = stringSetPreferencesKey("blocked_notification_apps")

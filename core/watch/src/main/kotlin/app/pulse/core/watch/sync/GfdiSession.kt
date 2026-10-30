@@ -44,6 +44,8 @@ internal class GfdiSession(
     private val storage: FitStorage,
     private val scope: CoroutineScope,
     private val phoneName: String,
+    /** Whether a stored file is marked as archived on the watch, which is how the original app tells it a file was synced. */
+    private val archiveSyncedFiles: () -> Boolean = { false },
     private val onProgress: (SyncStep, Int, Int) -> Unit,
 ) {
     private val music = MusicControl { type, payload -> transport.send(GfdiCodec.encode(type, payload)) }
@@ -259,11 +261,13 @@ internal class GfdiSession(
             val name = fileName(entry)
             if (storage.has(name)) {
                 skipped++
+                archive(entry)
             } else {
                 val bytes = fetch(entry.index)
                 if (bytes != null) {
                     storage.save(name, bytes)
                     downloaded++
+                    archive(entry)
                     // The metrics files hold values (fitness age, VO2 max...) the app does not read yet; show what they carry.
                     if (entry.kind == FileKind.Metrics) Log.d(TAG, "Metrics file ${entry.index}: ${FitProbe.describe(bytes)}")
                 } else {
@@ -283,6 +287,12 @@ internal class GfdiSession(
             }
         transport.send(GfdiMessages.systemEvent(GfdiMessages.SYNC_COMPLETE))
         return SyncSummary(downloaded, skipped, device)
+    }
+
+    /** Only called for a file that is stored on the phone; the watch is free to drop it from its own storage afterwards. */
+    private suspend fun archive(entry: DirectoryEntry) {
+        if (!archiveSyncedFiles()) return
+        transport.send(GfdiMessages.archiveFile(entry.index))
     }
 
     private fun fileName(entry: DirectoryEntry) = "${entry.kind.name}_${entry.garminTimestamp}_${entry.index}.fit"
@@ -384,6 +394,9 @@ internal class GfdiSession(
     private suspend fun onStatus(packet: GfdiPacket) {
         val status = GfdiParsers.status(packet.payload)
         Log.d(TAG, "Status for ${status.originalType}: ${status.status}")
+        if (status.originalType == MessageType.SET_FILE_FLAG && status.status != 0) {
+            Log.w(TAG, "The watch did not accept the archive flag: status ${status.status}")
+        }
         if (status.originalType == MessageType.DIRECTORY_FILTER) filterAnswered.complete(status.status)
         if (status.originalType == MessageType.NOTIFICATION_DATA) notificationDataAcks.trySend(status.status)
         if (status.originalType == MessageType.PROTOBUF_RESPONSE) {

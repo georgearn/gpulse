@@ -75,6 +75,8 @@ internal class SettingsViewModel @Inject constructor(
         }
     }
 
+    override fun onArchiveSyncedFilesChanged(enabled: Boolean) = update { preferencesRepository.setArchiveSyncedFiles(enabled) }
+
     override fun onAutoSyncChanged(enabled: Boolean) = update { preferencesRepository.setAutoSync(enabled) }
 
     override fun onForwardNotificationsChanged(enabled: Boolean) = update { preferencesRepository.setForwardNotifications(enabled) }

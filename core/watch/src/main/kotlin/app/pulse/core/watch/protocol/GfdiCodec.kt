@@ -17,6 +17,8 @@ internal object MessageType {
     const val FIND_MY_PHONE_CANCEL = 5040
     /** Chooses which files the watch's directory lists: 0 everything, 1 the default (hides files already synced), 3 only pending uploads. */
     const val DIRECTORY_FILTER = 5007
+    /** Sets flags on one file of the watch's directory; the original app and Gadgetbridge archive a file once it is safely stored. */
+    const val SET_FILE_FLAG = 5008
     /** The watch asking for weather: format, latitude and longitude in semicircles, hours of forecast. */
     const val WEATHER_REQUEST = 5014
     /** FIT record layout and FIT data records, the two messages weather is delivered in. */
@@ -88,6 +90,10 @@ internal object GfdiMessages {
 
     fun supportedFileTypesRequest(): ByteArray = GfdiCodec.encode(MessageType.SUPPORTED_FILE_TYPES)
 
+    /** Marks a stored file as archived: the watch treats it as synced, closes it out and may free its space. */
+    fun archiveFile(fileIndex: Int): ByteArray =
+        GfdiCodec.encode(MessageType.SET_FILE_FLAG, ByteWriter().u16(fileIndex).u8(FILE_FLAG_ARCHIVE).toByteArray())
+
     fun downloadRequest(fileIndex: Int, dataOffset: Long = 0, crcSeed: Int = 0, dataSize: Long = 0): ByteArray =
         GfdiCodec.encode(
             MessageType.DOWNLOAD_REQUEST,
@@ -138,6 +144,7 @@ internal object GfdiMessages {
     // treadmill calibration prompt and the fitness age alerts). Thirteen bytes stopped at 103, so the watch never sent those.
     private const val CAPABILITY_BYTES = 20
     private const val REQUEST_NEW = 1
+    private const val FILE_FLAG_ARCHIVE = 0x10
     private const val TRANSFER_OK = 0
     private const val MASK_32 = 0xFFFFFFFFL
 }

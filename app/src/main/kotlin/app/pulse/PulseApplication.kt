@@ -74,6 +74,12 @@ class PulseApplication : Application() {
         }
         applicationScope.launch {
             preferences.preferences
+                .map { it.archiveSyncedFiles }
+                .distinctUntilChanged()
+                .collect { enabled -> watch.setArchiveSyncedFiles(enabled) }
+        }
+        applicationScope.launch {
+            preferences.preferences
                 .map { it.autoSync }
                 .distinctUntilChanged()
                 .collect { enabled -> scheduleBackgroundSync(this@PulseApplication, enabled) }
