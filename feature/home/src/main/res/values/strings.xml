@@ -13,7 +13,7 @@
     <string name="home_key_action">Replace key</string>
     <string name="home_daily_goal">of daily goal</string>
     <string name="home_intensity_of">of %1$d min</string>
-    <string name="home_steps">steps</string>
+    <string name="home_steps">Steps</string>
     <string name="home_steps_goal">of %1$s</string>
     <string name="home_distance">Distance</string>
     <string name="home_floors">Floors</string>
