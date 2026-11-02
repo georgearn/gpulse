@@ -134,7 +134,7 @@ internal fun SleepDetail(state: DetailUiState, onSelect: (LocalDate) -> Unit) {
     DayBars(state, hours, null, onSelect) { formatDuration(it.roundToInt()) }
     val night = byDate[state.selected] ?: state.sleep.last()
     PulseCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             FigureRow(stringResource(R.string.sleep_total), formatDuration(night.totalSeconds))
             val stages = listOf(
                 R.string.sleep_deep to night.deepSeconds,

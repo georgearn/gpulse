@@ -3,6 +3,9 @@ package app.pulse.feature.home
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -72,8 +75,8 @@ internal fun HomeContent(
             val tiles = tilesOf(state)
             if (tiles.isNotEmpty()) {
                 items(tiles.chunked(2)) { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                        row.forEach { tile -> HomeTileCard(tile, onClick = { onOpenTopic(tile.topic) }, modifier = Modifier.weight(1f)) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                        row.forEach { tile -> HomeTileCard(tile, onClick = { onOpenTopic(tile.topic) }, modifier = Modifier.weight(1f).fillMaxHeight()) }
                         if (row.size == 1) Box(Modifier.weight(1f))
                     }
                 }

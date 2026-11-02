@@ -17,7 +17,7 @@ import androidx.compose.material.icons.outlined.MonitorWeight
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.HeartBroken
+import androidx.compose.material.icons.outlined.Cake
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.pulse.core.designsystem.R
 import app.pulse.core.model.HealthFeature
@@ -70,5 +70,5 @@ val HealthFeature.icon: ImageVector
         HealthFeature.Weight -> Icons.Outlined.MonitorWeight
         HealthFeature.Hydration -> Icons.Outlined.WaterDrop
         HealthFeature.Nutrition -> Icons.Outlined.Restaurant
-        HealthFeature.FitnessAge -> Icons.Outlined.HeartBroken
+        HealthFeature.FitnessAge -> Icons.Outlined.Cake
     }

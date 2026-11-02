@@ -101,7 +101,7 @@ internal fun DayBars(
                 onSelect = { onSelect(state.dates[it]) },
                 color = MaterialTheme.colorScheme.primary,
             )
-            DateCaption(state)
+            DateCaption(state, values, format)
             RangeStats(values, format)
         }
     }
@@ -116,19 +116,28 @@ internal fun DayLine(state: DetailUiState, values: List<Float?>, invert: Boolean
     PulseCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             LineChart(values = values, invert = invert, height = 140.dp)
-            DateCaption(state)
+            DateCaption(state, values, format)
             RangeStats(values, format)
         }
     }
 }
 
+/** The first and last day of the range, and under them the selected day with its own figure. */
 @Composable
-private fun DateCaption(state: DetailUiState) {
-    val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(appLocale())
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(state.dates.first().format(formatter), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(state.selected.format(formatter), style = MaterialTheme.typography.labelSmall)
-        Text(state.dates.last().format(formatter), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun DateCaption(state: DetailUiState, values: List<Float?>, format: @Composable (Float) -> String) {
+    val short = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(appLocale())
+    val long = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(appLocale())
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(state.dates.first().format(short), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(state.dates.last().format(short), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        val index = state.dates.indexOf(state.selected).takeIf { it >= 0 } ?: state.dates.lastIndex
+        val value = values.getOrNull(index)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(state.dates[index].format(long), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+            Text(value?.let { format(it) } ?: "–", style = MaterialTheme.typography.titleSmall)
+        }
     }
 }
 
