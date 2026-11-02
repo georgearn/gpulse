@@ -23,6 +23,9 @@ internal data class WeekTotals(
     val bySport: List<SportTotal>,
 )
 
+/** The seven days of this week, Monday first, each with the sport of its first workout or null for a rest day. */
+internal typealias WeekStrip = List<SportGroup?>
+
 internal data class SportTotal(val sport: SportGroup, val sessions: Int, val seconds: Int, val meters: Double)
 
 internal enum class HeroChart(val feature: HealthFeature?, val line: Boolean = false) {
@@ -55,6 +58,7 @@ internal data class HomeUiState(
     val fitnessAge: FitnessAge? = null,
     val nutritionCalories: Int? = null,
     val week: WeekTotals? = null,
+    val weekStrip: WeekStrip = emptyList(),
     val recent: List<Activity> = emptyList(),
     val keyBanner: KeyBanner? = null,
     /** The blocks to show, in the user's order, without the ones switched off. */

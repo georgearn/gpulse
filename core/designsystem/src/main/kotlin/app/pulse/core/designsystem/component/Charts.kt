@@ -34,6 +34,7 @@ fun LineChart(
     height: Dp = 120.dp,
     selectedIndex: Int? = null,
     onSelect: ((Int) -> Unit)? = null,
+    showGrid: Boolean = true,
 ) {
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val tapModifier = if (onSelect == null || values.isEmpty()) {
@@ -45,9 +46,11 @@ fun LineChart(
     }
     Canvas(modifier.fillMaxWidth().height(height).then(tapModifier)) {
         val pad = 8.dp.toPx()
-        for (i in 1..3) {
-            val y = size.height * i / 4f
-            drawLine(gridColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
+        if (showGrid) {
+            for (i in 1..3) {
+                val y = size.height * i / 4f
+                drawLine(gridColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
+            }
         }
         val present = values.filterNotNull()
         if (present.isEmpty()) return@Canvas

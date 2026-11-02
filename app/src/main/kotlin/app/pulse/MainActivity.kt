@@ -85,6 +85,8 @@ class MainActivity : AppCompatActivity() {
                     else -> Locale.ENGLISH
                 }
             }
+            // Numbers and dates are formatted through the JVM default; it follows the app's language, not the phone's.
+            Locale.setDefault(locale)
             CompositionLocalProvider(LocalAppLocale provides locale, LocalUnits provides units) {
                 PulseTheme(darkTheme = darkTheme, palette = preferences.palette) {
                     PulseApp(

@@ -28,6 +28,10 @@
     <string name="format_elevation_ft">%1$s ft</string>
     <string name="format_speed_kmh">%1$s km/h</string>
     <string name="format_speed_mph">%1$s mph</string>
+    <string name="ago_now">just now</string>
+    <string name="ago_minutes">%1$d min ago</string>
+    <string name="ago_hours">%1$d h ago</string>
+    <string name="ago_days">%1$d d ago</string>
     <string name="unit_bpm">bpm</string>
     <string name="action_back">Back</string>
     <string name="action_refresh">Refresh</string>

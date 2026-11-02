@@ -1,6 +1,5 @@
 package app.pulse.feature.settings
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.pulse.core.designsystem.component.ScreenHeader
+import app.pulse.core.designsystem.format.formatAgo
 import app.pulse.core.designsystem.component.SettingsGroup
 import app.pulse.core.designsystem.component.SettingsRow
 import app.pulse.core.model.ThemeMode
@@ -86,7 +86,7 @@ private fun GarminGroup(state: SettingsUiState, viewModel: SettingsViewModel, on
         else -> stringResource(R.string.settings_connection_none)
     }
     val updated = state.status.lastSuccessMillis?.let {
-        stringResource(R.string.settings_refresh_updated, DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS))
+        stringResource(R.string.settings_refresh_updated, formatAgo(it))
     } ?: stringResource(R.string.settings_refresh_never)
     SettingsGroup(stringResource(R.string.settings_group_garmin)) {
         SettingsRow(Icons.Outlined.Key, stringResource(R.string.settings_connection), supporting = connection, onClick = onOpenConnection)

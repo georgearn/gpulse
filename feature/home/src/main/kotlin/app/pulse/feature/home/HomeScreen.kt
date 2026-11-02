@@ -1,6 +1,5 @@
 package app.pulse.feature.home
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -36,6 +35,7 @@ import app.pulse.core.data.repository.RefreshProblem
 import app.pulse.core.designsystem.component.PulseCard
 import app.pulse.core.designsystem.component.ScreenHeader
 import app.pulse.core.designsystem.format.appLocale
+import app.pulse.core.designsystem.format.formatAgo
 import app.pulse.core.model.HealthTopic
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -78,7 +78,7 @@ internal fun HomeContent(
             state.blocks.groupedForRows().forEach { group ->
                 when (group.first()) {
                     BLOCK_HERO -> item(key = BLOCK_HERO) { HeroCard(state, onOpenActivity = { onOpenTopic(HealthTopic.Activity) }) }
-                    BLOCK_WEEK -> state.week?.let { week -> item(key = BLOCK_WEEK) { WeekCard(week) } }
+                    BLOCK_WEEK -> state.week?.let { week -> item(key = BLOCK_WEEK) { WeekCard(week, state.weekStrip) } }
                     BLOCK_RECENT -> if (state.recent.isNotEmpty()) item(key = BLOCK_RECENT) { RecentWorkouts(state.recent, onOpenWorkout) }
                     else -> item(key = group.joinToString()) {
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
@@ -111,7 +111,7 @@ private fun HomeHeader(state: HomeUiState, onRefresh: () -> Unit, onEdit: () -> 
             },
         )
         val updated = state.lastUpdatedMillis?.let {
-            stringResource(R.string.home_updated, DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS))
+            stringResource(R.string.home_updated, formatAgo(it))
         } ?: stringResource(if (state.refreshing) R.string.home_refreshing else R.string.home_never_updated)
         Text(updated, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

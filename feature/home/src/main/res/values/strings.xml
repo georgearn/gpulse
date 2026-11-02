@@ -57,5 +57,15 @@
     <string name="edit_block_hero">Today and charts</string>
     <string name="edit_block_week">This week</string>
     <string name="edit_block_recent">Recent workouts</string>
+    <string name="home_hydration_amount">%1$s ml</string>
+    <string name="home_hydration_goal">of %1$s ml</string>
+    <string name="chip_goal_met">Goal met</string>
+    <string name="chip_goal_not_met">Goal not met</string>
+    <string name="chip_stress_rest">Resting</string>
+    <string name="chip_stress_low">Low</string>
+    <string name="chip_stress_medium">Medium</string>
+    <string name="chip_stress_high">High</string>
+    <string name="chip_years_younger">%1$s years younger</string>
+    <string name="chip_years_older">%1$s years older</string>
     <string name="home_all_caught_up">Nothing selected to show. Choose features in Settings.</string>
 </resources>

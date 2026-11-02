@@ -86,6 +86,7 @@ internal class HomeViewModel @Inject constructor(
             fitnessAge = fitness,
             nutritionCalories = food.lastOrNull()?.takeIf { it.date == today }?.calories,
             week = totalsOf(weekActivities),
+            weekStrip = (0 until 7).map { offset -> weekActivities.lastOrNull { it.startedAt.toLocalDate() == monday.plusDays(offset.toLong()) }?.sport },
             recent = shown.take(RECENT_COUNT),
             keyBanner = bannerOf(prefs, status.problem),
             blocks = orderedBlocks(prefs.healthFeatures, prefs.homeOrder).filter { it !in prefs.homeHidden },
