@@ -41,7 +41,7 @@ fun ProgressRing(
             val strokePx = strokeWidth.toPx()
             val arcSize = Size(this.size.width - strokePx, this.size.height - strokePx)
             val topLeft = Offset(strokePx / 2, strokePx / 2)
-            val stroke = Stroke(width = strokePx, cap = StrokeCap.Round)
+            val stroke = Stroke(width = strokePx, cap = StrokeCap.Butt)
             drawArc(trackColor, 0f, 360f, false, topLeft, arcSize, style = stroke)
             if (fraction > 0f) {
                 drawArc(color, -90f, 360f * fraction, false, topLeft, arcSize, style = stroke)

@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -55,7 +56,7 @@ fun GarminConnectionRoute(onBack: () -> Unit, onDisconnected: () -> Unit, modifi
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (left <= EXPIRY_WARNING_DAYS) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    LinearProgressIndicator(progress = { state.keyLifeLeft }, modifier = Modifier.fillMaxWidth())
+                    LinearProgressIndicator(progress = { state.keyLifeLeft }, modifier = Modifier.fillMaxWidth(), strokeCap = StrokeCap.Butt, gapSize = 0.dp, drawStopIndicator = {})
                 }
             }
         }

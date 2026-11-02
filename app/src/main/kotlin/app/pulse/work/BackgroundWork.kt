@@ -120,7 +120,7 @@ internal class KeyExpiryWorker(context: Context, params: WorkerParameters) : Cor
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_key)
+            .setSmallIcon(R.drawable.ic_stat_gpulse)
             .setContentTitle(applicationContext.getString(titleRes))
             .setContentText(text)
             .setContentIntent(open)

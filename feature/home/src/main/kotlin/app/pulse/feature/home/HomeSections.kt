@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.BarChart
@@ -61,7 +62,7 @@ internal fun ActivityHero(state: HomeUiState, onClick: () -> Unit) {
                         Text(stringResource(R.string.home_intensity_week), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(stringResource(R.string.home_intensity_value, state.intensityWeek, state.intensityGoal), style = MaterialTheme.typography.labelMedium)
                     }
-                    LinearProgressIndicator(progress = { (state.intensityWeek.toFloat() / state.intensityGoal).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
+                    LinearProgressIndicator(progress = { (state.intensityWeek.toFloat() / state.intensityGoal).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth(), strokeCap = StrokeCap.Butt, gapSize = 0.dp, drawStopIndicator = {})
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

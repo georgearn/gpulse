@@ -264,6 +264,18 @@ internal class GarminRepositoryImpl @Inject constructor(
         mutableStatus.value = RefreshStatus(loaded = true)
     }
 
+    override suspend fun exportData(out: java.io.OutputStream) = lock.withLock { cache.exportTo(out) }
+
+    override suspend fun importData(input: java.io.InputStream): Boolean = lock.withLock {
+        if (!cache.importFrom(input)) return@withLock false
+        listOf(dayRaw, activityRaw, sleepRaw, hrvRaw, weightRaw, foodRaw).forEach { it.entries.clear(); loadSet(it) }
+        fitnessAgeRaw = cache.read(FITNESS_AGE_FILE)
+        zonesRaw = cache.read(ZONES_FILE)
+        profileRaw = cache.read(PROFILE_FILE)
+        publish()
+        true
+    }
+
     private fun loadSet(set: RawSet) {
         (cache.read(set.file) as? JsonObject)?.forEach { (key, value) -> (value as? JsonObject)?.let { set.entries[key] = it } }
     }

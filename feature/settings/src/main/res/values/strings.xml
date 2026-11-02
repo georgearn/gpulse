@@ -29,6 +29,14 @@
     <string name="settings_units_metric">Metric</string>
     <string name="settings_units_imperial">Imperial</string>
     <string name="settings_group_data">Data on this phone</string>
+    <string name="settings_save_data">Save fetched data</string>
+    <string name="settings_save_data_hint">Writes everything fetched from Garmin into a zip file you choose. The file is not encrypted.</string>
+    <string name="settings_load_data">Load saved data</string>
+    <string name="settings_load_data_hint">Replaces the data on this phone with a zip saved earlier.</string>
+    <string name="settings_notice_saved">Saved.</string>
+    <string name="settings_notice_loaded">Loaded the saved data.</string>
+    <string name="settings_notice_save_failed">The file could not be written.</string>
+    <string name="settings_notice_load_failed">That file is not data saved by this app. Nothing was changed.</string>
     <string name="settings_clear_data">Delete fetched data</string>
     <string name="settings_clear_data_hint">Removes what was fetched from Garmin. It is fetched again on the next refresh.</string>
     <string name="settings_clear_title">Delete fetched data?</string>

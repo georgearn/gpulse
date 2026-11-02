@@ -27,7 +27,7 @@ fun ConcentricRings(
 ) {
     Canvas(modifier.size(size)) {
         val strokePx = strokeWidth.toPx()
-        val stroke = Stroke(width = strokePx, cap = StrokeCap.Round)
+        val stroke = Stroke(width = strokePx, cap = StrokeCap.Butt)
         rings.forEachIndexed { index, ring ->
             val inset = index * (strokePx + gap.toPx()) + strokePx / 2
             val arcSize = Size(this.size.width - inset * 2, this.size.height - inset * 2)

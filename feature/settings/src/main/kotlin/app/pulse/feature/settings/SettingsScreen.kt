@@ -7,13 +7,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.runtime.Composable
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import java.time.LocalDate
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -56,6 +62,7 @@ fun SettingsRoute(onOpenConnection: () -> Unit, onOpenFeatures: () -> Unit, modi
         }
         item {
             SettingsGroup(stringResource(R.string.settings_group_data)) {
+                DataRows(state, viewModel)
                 SettingsRow(
                     icon = Icons.Outlined.Delete,
                     title = stringResource(R.string.settings_clear_data),
@@ -108,4 +115,37 @@ internal fun unitsLabel(system: UnitSystem?): Int = when (system) {
     null -> R.string.settings_units_account
     UnitSystem.Metric -> R.string.settings_units_metric
     UnitSystem.Imperial -> R.string.settings_units_imperial
+}
+
+/** Saving the fetched data to a file of the user's choice, and loading such a file back. */
+@Composable
+private fun DataRows(state: SettingsUiState, viewModel: SettingsViewModel) {
+    val context = LocalContext.current
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        if (uri != null) viewModel.onExport { context.contentResolver.openOutputStream(uri) }
+    }
+    val load = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.onImport { context.contentResolver.openInputStream(uri) }
+    }
+    SettingsRow(
+        icon = Icons.Outlined.FileDownload,
+        title = stringResource(R.string.settings_save_data),
+        supporting = state.notice?.takeIf { it == DataNotice.Saved || it == DataNotice.SaveFailed }?.let { stringResource(noticeText(it)) }
+            ?: stringResource(R.string.settings_save_data_hint),
+        onClick = { save.launch("pulse-garmin-data-${LocalDate.now()}.zip") },
+    )
+    SettingsRow(
+        icon = Icons.Outlined.FileUpload,
+        title = stringResource(R.string.settings_load_data),
+        supporting = state.notice?.takeIf { it == DataNotice.Loaded || it == DataNotice.LoadFailed }?.let { stringResource(noticeText(it)) }
+            ?: stringResource(R.string.settings_load_data_hint),
+        onClick = { load.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
+    )
+}
+
+private fun noticeText(notice: DataNotice): Int = when (notice) {
+    DataNotice.Saved -> R.string.settings_notice_saved
+    DataNotice.Loaded -> R.string.settings_notice_loaded
+    DataNotice.SaveFailed -> R.string.settings_notice_save_failed
+    DataNotice.LoadFailed -> R.string.settings_notice_load_failed
 }

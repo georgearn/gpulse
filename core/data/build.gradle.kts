@@ -16,3 +16,9 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
 }
+
+android {
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+}

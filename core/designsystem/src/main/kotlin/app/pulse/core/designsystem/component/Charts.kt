@@ -54,7 +54,7 @@ fun LineChart(
             if (open) path.lineTo(x, y) else path.moveTo(x, y)
             open = true
         }
-        drawPath(path, color, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(path, color, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Butt, join = StrokeJoin.Miter))
     }
 }
 
@@ -86,7 +86,7 @@ fun BarChart(
         val top = max(values.filterNotNull().maxOrNull() ?: 0f, goal ?: 0f).coerceAtLeast(1f)
         val slot = size.width / values.size
         val barWidth = (slot * 0.6f).coerceAtMost(28.dp.toPx())
-        val radius = CornerRadius(2.dp.toPx())
+        val radius = CornerRadius(0f)
         values.forEachIndexed { index, value ->
             val left = slot * index + (slot - barWidth) / 2
             if (value == null) {

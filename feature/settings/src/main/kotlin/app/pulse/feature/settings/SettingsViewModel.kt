@@ -25,12 +25,15 @@ import javax.inject.Inject
 
 internal enum class SettingsDialog { Language, Units, ClearData }
 
+internal enum class DataNotice { Saved, Loaded, SaveFailed, LoadFailed }
+
 internal data class SettingsUiState(
     val preferences: UserPreferences = UserPreferences(),
     val status: RefreshStatus = RefreshStatus(),
     val hasKey: Boolean = false,
     val keyDaysLeft: Int? = null,
     val dialog: SettingsDialog? = null,
+    val notice: DataNotice? = null,
 ) {
     val keyRejected: Boolean get() = status.problem == RefreshProblem.KeyRejected
 }
@@ -42,14 +45,16 @@ internal class SettingsViewModel @Inject constructor(
     private val access: GarminAccess,
 ) : ViewModel() {
     private val dialog = MutableStateFlow<SettingsDialog?>(null)
+    private val notice = MutableStateFlow<DataNotice?>(null)
 
-    val state: StateFlow<SettingsUiState> = combine(preferences.preferences, repository.status, dialog) { prefs, status, dialog ->
+    val state: StateFlow<SettingsUiState> = combine(preferences.preferences, repository.status, dialog, notice) { prefs, status, dialog, notice ->
         SettingsUiState(
             preferences = prefs,
             status = status,
             hasKey = access.hasKey(),
             keyDaysLeft = prefs.keyExpiresOn?.let { ChronoUnit.DAYS.between(LocalDate.now(), it).toInt() },
             dialog = dialog,
+            notice = notice,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SettingsUiState())
 
@@ -75,6 +80,18 @@ internal class SettingsViewModel @Inject constructor(
             repository.clear()
             repository.refresh()
         }
+    }
+
+    /** Writes the fetched data into the file the user picked; [open] gives the stream for it. */
+    fun onExport(open: () -> java.io.OutputStream?) = launch {
+        val saved = runCatching { open()?.use { repository.exportData(it) } != null }.getOrDefault(false)
+        notice.value = if (saved) DataNotice.Saved else DataNotice.SaveFailed
+    }
+
+    /** Replaces the stored data with the file the user picked. */
+    fun onImport(open: () -> java.io.InputStream?) = launch {
+        val loaded = runCatching { open()?.use { repository.importData(it) } == true }.getOrDefault(false)
+        notice.value = if (loaded) DataNotice.Loaded else DataNotice.LoadFailed
     }
 
     fun onOpenDialog(next: SettingsDialog) = dialog.update { next }

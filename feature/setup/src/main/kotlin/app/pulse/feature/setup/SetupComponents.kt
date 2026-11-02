@@ -78,7 +78,7 @@ internal fun KeyEntryForm(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Button(onClick = onSubmit, enabled = enabled && key.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text(submitLabel) }
+        Button(shape = MaterialTheme.shapes.small, onClick = onSubmit, enabled = enabled && key.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text(submitLabel) }
     }
 }
 

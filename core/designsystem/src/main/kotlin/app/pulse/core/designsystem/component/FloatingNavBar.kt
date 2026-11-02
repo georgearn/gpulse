@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -33,14 +32,14 @@ import androidx.compose.ui.unit.dp
 class FloatingNavItem(val label: String, val icon: ImageVector, val selected: Boolean, val onClick: () -> Unit)
 
 /**
- * A pill that floats above the screen's bottom edge. The selected destination grows into a filled pill with its label;
+ * A bar that floats above the screen's bottom edge. The selected destination grows into a filled block with its label;
  * the others show only their icon (their label is the accessibility description).
  */
 @Composable
 fun FloatingNavBar(items: List<FloatingNavItem>, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth(),
-        shape = CircleShape,
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = 8.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -62,7 +61,7 @@ private fun NavPill(item: FloatingNavItem) {
     val content by animateColorAsState(if (item.selected) MaterialTheme.onAccent else scheme.onSurfaceVariant, label = "content")
     Row(
         modifier = Modifier
-            .clip(CircleShape)
+            .clip(MaterialTheme.shapes.medium)
             .background(container)
             .selectable(selected = item.selected, role = Role.Tab, onClick = item.onClick)
             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)

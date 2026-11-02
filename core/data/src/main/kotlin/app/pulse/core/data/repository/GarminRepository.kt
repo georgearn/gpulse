@@ -69,4 +69,10 @@ interface GarminRepository {
 
     /** Forgets everything stored from Garmin, for when the account or key changes. */
     suspend fun clear()
+
+    /** Writes everything fetched so far into a zip. The file holds health data unencrypted. */
+    suspend fun exportData(out: java.io.OutputStream)
+
+    /** Replaces what is stored with a zip written by [exportData]; false when the file is not one. */
+    suspend fun importData(input: java.io.InputStream): Boolean
 }

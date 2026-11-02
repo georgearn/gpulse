@@ -49,10 +49,10 @@ fun SetupRoute(onFinished: () -> Unit, modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                OutlinedButton(onClick = { uriHandler.openUri(KEY_PAGE) }, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(shape = MaterialTheme.shapes.small, onClick = { uriHandler.openUri(KEY_PAGE) }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.setup_open_garmin))
                 }
-                Button(onClick = viewModel::onContinue, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.setup_have_key)) }
+                Button(shape = MaterialTheme.shapes.small, onClick = viewModel::onContinue, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.setup_have_key)) }
             }
             SetupStep.Key, SetupStep.Connecting -> {
                 val busy = state.step == SetupStep.Connecting
@@ -89,7 +89,7 @@ fun SetupRoute(onFinished: () -> Unit, modifier: Modifier = Modifier) {
                     onHealth = viewModel::onHealth,
                     onSport = viewModel::onSport,
                 )
-                Button(onClick = { viewModel.onFinish(onFinished) }, modifier = Modifier.fillMaxWidth()) {
+                Button(shape = MaterialTheme.shapes.small, onClick = { viewModel.onFinish(onFinished) }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.setup_finish))
                 }
             }
