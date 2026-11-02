@@ -32,6 +32,7 @@ interface UserPreferencesRepository {
     suspend fun setSportGroups(groups: Set<SportGroup>)
     suspend fun setKeyExpiresOn(date: LocalDate?)
     suspend fun setSetupDone(done: Boolean)
+    suspend fun setHomeLayout(order: List<String>, hidden: Set<String>)
 }
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
@@ -51,6 +52,8 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
             healthFeatures = prefs[HEALTH_FEATURES].orEmpty().mapNotNull { name -> HealthFeature.entries.firstOrNull { it.name == name } }.toSet(),
             sportGroups = prefs[SPORT_GROUPS].orEmpty().mapNotNull { name -> SportGroup.entries.firstOrNull { it.name == name } }.toSet(),
             keyExpiresOn = prefs[KEY_EXPIRES_ON]?.let(LocalDate::ofEpochDay),
+            homeOrder = prefs[HOME_ORDER]?.split(",")?.filter { it.isNotBlank() }.orEmpty(),
+            homeHidden = prefs[HOME_HIDDEN].orEmpty(),
         )
     }
 
@@ -86,7 +89,16 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
         context.dataStore.edit { it[SETUP_DONE] = done }
     }
 
+    override suspend fun setHomeLayout(order: List<String>, hidden: Set<String>) {
+        context.dataStore.edit {
+            it[HOME_ORDER] = order.joinToString(",")
+            it[HOME_HIDDEN] = hidden
+        }
+    }
+
     private companion object {
+        val HOME_ORDER = stringPreferencesKey("home_order")
+        val HOME_HIDDEN = stringSetPreferencesKey("home_hidden")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val PALETTE = stringPreferencesKey("color_palette")
         val LANGUAGE_TAG = stringPreferencesKey("language_tag")

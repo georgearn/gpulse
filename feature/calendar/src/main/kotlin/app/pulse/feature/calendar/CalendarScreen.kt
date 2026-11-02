@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -137,11 +138,17 @@ private fun DayCell(date: LocalDate, state: CalendarUiState, onSelect: (LocalDat
             .semantics { contentDescription = date.toString() },
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            date.dayOfMonth.toString(),
-            style = MaterialTheme.typography.labelLarge,
-            color = if (future) MaterialTheme.colorScheme.outline else if (level > 0.6f) MaterialTheme.onAccent else MaterialTheme.colorScheme.onSurface,
-        )
+        val ink = if (future) MaterialTheme.colorScheme.outline else if (level > 0.6f) MaterialTheme.onAccent else MaterialTheme.colorScheme.onSurface
+        Text(date.dayOfMonth.toString(), style = MaterialTheme.typography.labelLarge, color = ink)
+        // One block per workout of the day, up to three, so a day with training can be found at a glance in any mode.
+        if (sessions > 0) {
+            Row(
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                repeat(sessions.coerceAtMost(3)) { Box(Modifier.size(width = 6.dp, height = 3.dp).background(MaterialTheme.colorScheme.primary)) }
+            }
+        }
     }
 }
 

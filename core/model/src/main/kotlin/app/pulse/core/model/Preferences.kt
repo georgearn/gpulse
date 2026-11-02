@@ -24,6 +24,10 @@ data class UserPreferences(
     val sportGroups: Set<SportGroup> = emptySet(),
     /** The day the stored Personal API key stops working, as the user chose it when adding the key. */
     val keyExpiresOn: LocalDate? = null,
+    /** The order of the blocks on Home, by key; blocks missing from it follow in their usual order. */
+    val homeOrder: List<String> = emptyList(),
+    /** Blocks on Home the user switched off. */
+    val homeHidden: Set<String> = emptySet(),
 )
 
 /** The subjects of the Health tab: the activity totals that are always there, plus each optional health feature. */
