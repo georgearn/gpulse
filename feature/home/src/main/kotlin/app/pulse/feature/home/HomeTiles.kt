@@ -18,7 +18,9 @@ import app.pulse.core.designsystem.component.PulseCard
 import app.pulse.core.designsystem.format.formatDuration
 import app.pulse.core.designsystem.format.formatNumber
 import app.pulse.core.designsystem.format.formatWeight
+import app.pulse.core.designsystem.format.TintedIcon
 import app.pulse.core.designsystem.format.icon
+import app.pulse.core.designsystem.format.tint
 import app.pulse.core.designsystem.format.labelRes
 import app.pulse.core.model.HealthFeature
 import app.pulse.core.model.HealthTopic
@@ -65,7 +67,7 @@ internal fun HomeTileCard(tile: HomeTile, onClick: () -> Unit, modifier: Modifie
     PulseCard(modifier = modifier.fillMaxWidth(), onClick = onClick) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(tile.feature.icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                TintedIcon(tile.feature.icon, tile.feature.tint, size = 30.dp)
                 Text(stringResource(tile.feature.labelRes), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             val value = tile.value()

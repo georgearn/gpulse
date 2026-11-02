@@ -24,7 +24,9 @@ import app.pulse.core.designsystem.format.appLocale
 import app.pulse.core.designsystem.format.formatDistance
 import app.pulse.core.designsystem.format.formatDuration
 import app.pulse.core.designsystem.format.formatNumber
+import app.pulse.core.designsystem.format.TintedIcon
 import app.pulse.core.designsystem.format.icon
+import app.pulse.core.designsystem.format.tint
 import app.pulse.core.designsystem.format.labelRes
 import app.pulse.core.model.Activity
 import java.time.LocalDate
@@ -54,7 +56,7 @@ internal fun WeekCard(week: WeekTotals) {
                     }
                     week.bySport.forEach { sport ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            androidx.compose.material3.Icon(sport.sport.icon, contentDescription = null, modifier = Modifier.padding(end = 2.dp))
+                            TintedIcon(sport.sport.icon, sport.sport.tint, size = 28.dp)
                             Text(stringResource(sport.sport.labelRes), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                             Text(formatDuration(sport.seconds), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -72,7 +74,7 @@ internal fun RecentWorkouts(recent: List<Activity>, onOpen: (Long) -> Unit) {
         recent.forEach { activity ->
             PulseCard(modifier = Modifier.fillMaxWidth(), onClick = { onOpen(activity.id) }) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    androidx.compose.material3.Icon(activity.sport.icon, contentDescription = null)
+                    TintedIcon(activity.sport.icon, activity.sport.tint, size = 36.dp)
                     Column(Modifier.weight(1f)) {
                         Text(activity.name.ifBlank { stringResource(activity.sport.labelRes) }, style = MaterialTheme.typography.titleSmall)
                         Text(
