@@ -397,7 +397,7 @@ internal fun FitnessAgeDetail(state: DetailUiState) {
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(stringResource(R.string.fitness_factor_now, formatDecimal(value, 1)), style = MaterialTheme.typography.bodyMedium)
-                    target?.let { Text(stringResource(R.string.fitness_factor_target, formatDecimal(it, 1)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    target?.let { Text(stringResource(if (factor.key == "bmi" || factor.key == "rhr") R.string.fitness_factor_best else R.string.fitness_factor_target, formatDecimal(it, 1)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
                 if (target != null && target > 0 && factor.key != "rhr" && factor.key != "bmi") {
                     Box(Modifier.fillMaxWidth().height(8.dp).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))) {

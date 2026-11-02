@@ -89,6 +89,7 @@
     <string name="fitness_factor_on_target">On target</string>
     <string name="fitness_factor_gain">Up to %1$s years</string>
     <string name="fitness_factor_now">Now %1$s</string>
+    <string name="fitness_factor_best">Best score at %1$s</string>
     <string name="fitness_factor_target">Target %1$s</string>
     <string name="fitness_factor_stale">Not updated recently</string>
     <string name="years_value">%1$s years</string>
