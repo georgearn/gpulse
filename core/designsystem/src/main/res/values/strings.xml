@@ -27,4 +27,6 @@
     <string name="format_elevation_m">%1$s m</string>
     <string name="format_elevation_ft">%1$s ft</string>
     <string name="unit_bpm">bpm</string>
+    <string name="action_back">Back</string>
+    <string name="action_refresh">Refresh</string>
 </resources>

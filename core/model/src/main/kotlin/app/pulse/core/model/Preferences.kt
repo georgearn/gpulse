@@ -25,3 +25,17 @@ data class UserPreferences(
     /** The day the stored Personal API key stops working, as the user chose it when adding the key. */
     val keyExpiresOn: LocalDate? = null,
 )
+
+/** The subjects of the Health tab: the activity totals that are always there, plus each optional health feature. */
+enum class HealthTopic(val feature: HealthFeature?) {
+    Activity(null),
+    Sleep(HealthFeature.Sleep),
+    Heart(HealthFeature.Heart),
+    Stress(HealthFeature.Stress),
+    Breathing(HealthFeature.Breathing),
+    Hrv(HealthFeature.Hrv),
+    Weight(HealthFeature.Weight),
+    Hydration(HealthFeature.Hydration),
+    Nutrition(HealthFeature.Nutrition),
+    FitnessAge(HealthFeature.FitnessAge),
+}
