@@ -104,7 +104,7 @@ private fun latestText(topic: HealthTopic, state: OverviewUiState): String? {
         HealthTopic.Hrv -> state.hrv.lastOrNull()?.lastNightAverage?.let { stringResource(R.string.hrv_value, it) }
         HealthTopic.Weight -> state.weight.lastOrNull()?.let { formatWeight(it.kg) }
         HealthTopic.Nutrition -> state.nutrition.lastOrNull()?.let { stringResource(R.string.nutrition_item_calories, it.calories) }
-        HealthTopic.FitnessAge -> state.fitnessAge?.let { stringResource(R.string.years_value, formatDecimal(it.fitnessAge, 0)) }
+        HealthTopic.FitnessAge -> state.fitnessAge?.let { stringResource(R.string.years_value, formatDecimal(it.fitnessAge, 1)) }
     }
 }
 

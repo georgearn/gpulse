@@ -34,7 +34,7 @@
     <string name="home_breathing_value">%1$d breaths per minute</string>
     <string name="home_spo2_value">SpO2 %1$d%%</string>
     <string name="home_fitness_age">Fitness age</string>
-    <string name="home_fitness_age_value">%1$d years</string>
+    <string name="home_fitness_age_value">%1$s years</string>
     <string name="home_fitness_age_actual">actual age %1$d</string>
     <string name="home_nutrition">Nutrition</string>
     <string name="home_nutrition_value">%1$d kcal logged</string>

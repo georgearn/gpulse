@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.PulseCard
+import app.pulse.core.designsystem.format.formatDecimal
 import app.pulse.core.designsystem.format.formatDuration
 import app.pulse.core.designsystem.format.formatNumber
 import app.pulse.core.designsystem.format.formatWeight
@@ -52,7 +53,7 @@ internal fun tilesOf(state: HomeUiState): List<HomeTile> = HealthFeature.entries
             state.today?.respirationAverage?.let { stringResource(R.string.home_breathing_value, it) }
         }, { state.today?.spo2Average?.let { stringResource(R.string.home_spo2_value, it) } })
         HealthFeature.FitnessAge -> HomeTile(HealthTopic.FitnessAge, feature, {
-            state.fitnessAge?.let { stringResource(R.string.home_fitness_age_value, it.fitnessAge.toInt()) }
+            state.fitnessAge?.let { stringResource(R.string.home_fitness_age_value, formatDecimal(it.fitnessAge, 1)) }
         }, { state.fitnessAge?.chronologicalAge?.let { stringResource(R.string.home_fitness_age_actual, it) } })
         HealthFeature.Nutrition -> HomeTile(HealthTopic.Nutrition, feature, {
             state.nutritionCalories?.takeIf { it > 0 }?.let { stringResource(R.string.home_nutrition_value, it) }
