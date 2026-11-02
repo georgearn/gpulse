@@ -27,6 +27,11 @@ data class DaySummary(
     val stressLowShare: Double? = null,
     val stressMediumShare: Double? = null,
     val stressHighShare: Double? = null,
+    /** Milliseconds of the day spent resting and at low, medium and high stress. */
+    val stressRestMs: Long? = null,
+    val stressLowMs: Long? = null,
+    val stressMediumMs: Long? = null,
+    val stressHighMs: Long? = null,
     val respirationAverage: Int? = null,
     val respirationMin: Int? = null,
     val respirationMax: Int? = null,
@@ -84,7 +89,18 @@ data class NutritionDay(val date: LocalDate, val items: List<MealItem>) {
     val calories: Int get() = items.sumOf { it.calories ?: 0 }
 }
 
-data class FitnessAgeFactor(val key: String, val value: Double?, val target: Double?, val potentialAge: Double?)
+/**
+ * One thing fitness age is worked out from. [potentialAge] is what the fitness age would be with this factor at its
+ * [target]; [priority] ranks the factors by how much they would gain you, 1 being the most.
+ */
+data class FitnessAgeFactor(
+    val key: String,
+    val value: Double?,
+    val target: Double?,
+    val potentialAge: Double?,
+    val priority: Int? = null,
+    val stale: Boolean = false,
+)
 
 data class FitnessAge(
     val date: LocalDate?,

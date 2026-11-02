@@ -1,6 +1,18 @@
 package app.pulse.feature.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.DirectionsWalk
+import androidx.compose.material.icons.outlined.LocalFireDepartment
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import app.pulse.core.designsystem.theme.metricColors
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,7 +32,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.BarChart
@@ -49,46 +59,67 @@ internal fun HeroCard(state: HomeUiState, onOpenActivity: () -> Unit) {
     val goal = today?.stepGoal
     PulseCard(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            val progress = if (steps != null && goal != null && goal > 0) steps.toFloat() / goal else 0f
+            val metrics = MaterialTheme.metricColors
             Row(
-                modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenActivity),
-                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).clickable(onClick = onOpenActivity),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ProgressRing(
-                    progress = if (steps != null && goal != null && goal > 0) steps.toFloat() / goal else 0f,
-                    size = 112.dp,
-                    strokeWidth = 10.dp,
-                    color = MaterialTheme.accent,
-                ) {
+                ProgressRing(progress = progress, size = 132.dp, strokeWidth = 14.dp, color = MaterialTheme.accent) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(steps?.let(::formatNumber) ?: "–", style = MaterialTheme.typography.headlineMedium)
-                        Text(stringResource(R.string.home_steps), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("${(progress * 100).toInt()}%", style = MaterialTheme.typography.headlineMedium)
+                        Text(stringResource(R.string.home_daily_goal), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
-                    if (goal != null) Text(stringResource(R.string.home_steps_goal, formatNumber(goal)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    today?.distanceMeters?.let { HeroFigure(stringResource(R.string.home_distance), formatDistance(it)) }
-                    today?.floorsUp?.let { HeroFigure(stringResource(R.string.home_floors), it.toString()) }
-                    today?.caloriesActive?.let { HeroFigure(stringResource(R.string.home_active_calories), formatNumber(it)) }
+                    HeroStat(Icons.Outlined.DirectionsWalk, metrics.steps, stringResource(R.string.home_steps), steps?.let(::formatNumber) ?: "–", goal?.let { stringResource(R.string.home_steps_goal, formatNumber(it)) })
+                    if (state.intensityWeek != null) {
+                        HeroStat(
+                            Icons.Outlined.Bolt,
+                            metrics.stress,
+                            stringResource(R.string.home_intensity_week),
+                            state.intensityWeek.toString(),
+                            state.intensityGoal?.takeIf { it > 0 }?.let { stringResource(R.string.home_intensity_of, it) },
+                        )
+                    }
+                    today?.caloriesActive?.let { HeroStat(Icons.Outlined.LocalFireDepartment, metrics.heartRate, stringResource(R.string.home_active_calories), formatNumber(it), null) }
                 }
             }
-            if (state.intensityWeek != null && state.intensityGoal != null && state.intensityGoal > 0) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(stringResource(R.string.home_intensity_week), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(stringResource(R.string.home_intensity_value, state.intensityWeek, state.intensityGoal), style = MaterialTheme.typography.labelMedium)
+            val extras = listOfNotNull(
+                today?.distanceMeters?.let { stringResource(R.string.home_distance) to formatDistance(it) },
+                today?.floorsUp?.let { stringResource(R.string.home_floors) to it.toString() },
+            )
+            if (extras.isNotEmpty()) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    extras.forEach { (label, value) ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(value, style = MaterialTheme.typography.titleSmall)
+                        }
                     }
-                    LinearProgressIndicator(
-                        progress = { (state.intensityWeek.toFloat() / state.intensityGoal).coerceIn(0f, 1f) },
-                        modifier = Modifier.fillMaxWidth(),
-                        color = MaterialTheme.accent,
-                        strokeCap = StrokeCap.Butt,
-                        gapSize = 0.dp,
-                        drawStopIndicator = {},
-                    )
                 }
             }
             if (state.charts.isNotEmpty()) HeroCharts(state)
+        }
+    }
+}
+
+/** A small tinted card beside the ring: icon, label, the figure and what it is measured against. */
+@Composable
+private fun HeroStat(icon: ImageVector, tint: Color, label: String, value: String, note: String?) {
+    Row(
+        Modifier.fillMaxWidth().background(tint.copy(alpha = 0.14f), MaterialTheme.shapes.small).padding(horizontal = 10.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
+                Text(value, style = MaterialTheme.typography.titleMedium)
+                if (note != null) Text(note, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 2.dp))
+            }
         }
     }
 }

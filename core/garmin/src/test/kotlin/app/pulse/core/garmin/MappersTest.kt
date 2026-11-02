@@ -21,7 +21,7 @@ class MappersTest {
                 """{"calendarDate":"2026-10-20","movement":{"steps":{"value":9436,"goal":6310,"distanceInMeters":7906.0},
                 "floorsAscended":{"value":12,"goal":10}},"calories":{"burnedTotal":2862,"burnedActive":551,"burnedResting":2311},
                 "heartRate":{"restingValue":72,"minValue":63,"maxValue":123},"intensityMinutes":{"goal":150,"moderate":2,"vigorous":1},
-                "stress":{"avgLevel":31,"qualifier":"calm_awake","restProportion":0.23},"hydration":{},"pulseOx":{"avgAltitudeInMeters":77.0}}""",
+                "stress":{"avgLevel":31,"qualifier":"calm_awake","restProportion":0.23,"restDurationInMillis":19920000,"highStressDurationInMillis":660000},"hydration":{},"pulseOx":{"avgAltitudeInMeters":77.0}}""",
             ),
         )!!
         assertEquals(LocalDate.of(2026, 10, 20), day.date)
@@ -31,6 +31,9 @@ class MappersTest {
         assertEquals(72, day.restingHeartRate)
         assertEquals(4, day.intensityMinutes)
         assertEquals("calm_awake", day.stressQualifier)
+        assertEquals(19_920_000L, day.stressRestMs)
+        assertEquals(660_000L, day.stressHighMs)
+        assertNull(day.stressLowMs)
         assertNull(day.hydrationMl)
         assertNull(day.spo2Average)
     }

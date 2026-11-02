@@ -4,7 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.background
@@ -22,6 +26,7 @@ import app.pulse.core.designsystem.format.formatDistance
 import app.pulse.core.designsystem.format.formatDuration
 import app.pulse.core.designsystem.format.formatNumber
 import app.pulse.core.designsystem.format.formatWeight
+import app.pulse.core.designsystem.theme.metricColors
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -67,33 +72,128 @@ internal fun HeartDetail(state: DetailUiState, onSelect: (LocalDate) -> Unit) {
 internal fun StressDetail(state: DetailUiState, onSelect: (LocalDate) -> Unit) {
     DayBars(state, state.days.map { it?.stressAverage?.toFloat() }, null, onSelect) { it.roundToInt().toString() }
     val day = state.dayOf(state.selected) ?: return
-    if (day.stressAverage == null) return
+    val average = day.stressAverage ?: return
+    val level = stressLevelOf(average)
+    val levelColor = stressColor(level)
+    val others = state.days.filter { it != null && it.date != day.date }.mapNotNull { it?.stressAverage }
     PulseCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            FigureRow(stringResource(R.string.stress_average), day.stressAverage.toString())
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = androidx.compose.ui.Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(average.toString(), style = MaterialTheme.typography.displaySmall)
+                Text(stringResource(stressLevelLabel(level)), style = MaterialTheme.typography.titleMedium, color = levelColor, modifier = Modifier.padding(bottom = 6.dp))
+            }
+            StressScale(average, day.stressMax)
+            Text(stringResource(stressLevelHint(level)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (others.isNotEmpty()) {
+                val typical = others.average()
+                val diff = (average - typical).roundToInt()
+                FigureRow(stringResource(R.string.stress_typical), typical.roundToInt().toString())
+                FigureRow(
+                    stringResource(R.string.stress_versus),
+                    when {
+                        diff == 0 -> stringResource(R.string.stress_same)
+                        diff > 0 -> stringResource(R.string.stress_higher, diff)
+                        else -> stringResource(R.string.stress_lower, -diff)
+                    },
+                )
+            }
             FigureRow(stringResource(R.string.stress_max), day.stressMax?.toString())
-            val shares = listOf(
-                R.string.stress_rest to day.stressRestShare,
-                R.string.stress_low to day.stressLowShare,
-                R.string.stress_medium to day.stressMediumShare,
-                R.string.stress_high to day.stressHighShare,
-            )
-            if (shares.any { (it.second ?: 0.0) > 0 }) {
-                Text(stringResource(R.string.stress_distribution), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                shares.forEach { (label, share) -> ShareBar(stringResource(label), share ?: 0.0) }
+        }
+    }
+    val zones = listOf(
+        StressZone(R.string.stress_rest, day.stressRestShare, day.stressRestMs, stressColor(StressLevel.Rest)),
+        StressZone(R.string.stress_low, day.stressLowShare, day.stressLowMs, stressColor(StressLevel.Low)),
+        StressZone(R.string.stress_medium, day.stressMediumShare, day.stressMediumMs, stressColor(StressLevel.Medium)),
+        StressZone(R.string.stress_high, day.stressHighShare, day.stressHighMs, stressColor(StressLevel.High)),
+    )
+    if (zones.any { (it.share ?: 0.0) > 0 || (it.millis ?: 0) > 0 }) {
+        SectionLabel(stringResource(R.string.stress_distribution))
+        PulseCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth().height(14.dp)) {
+                    zones.forEach { zone ->
+                        val weight = (zone.share ?: 0.0).toFloat()
+                        if (weight > 0f) Box(Modifier.weight(weight).fillMaxHeight().background(zone.color))
+                    }
+                }
+                zones.forEach { zone -> StressZoneRow(zone) }
+            }
+        }
+    }
+    SectionLabel(stringResource(R.string.stress_scale))
+    PulseCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.stress_scale_intro), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            StressLevel.entries.forEach { entry ->
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(Modifier.size(10.dp).background(stressColor(entry)))
+                    Text(stringResource(stressLevelLabel(entry)), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Text(stressRange(entry), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }
 }
 
+private enum class StressLevel(val from: Int, val to: Int) { Rest(0, 25), Low(26, 50), Medium(51, 75), High(76, 100) }
+
+private class StressZone(val label: Int, val share: Double?, val millis: Long?, val color: androidx.compose.ui.graphics.Color)
+
+private fun stressLevelOf(value: Int) = StressLevel.entries.firstOrNull { value <= it.to } ?: StressLevel.High
+
+private fun stressRange(level: StressLevel) = "${level.from} - ${level.to}"
+
+private fun stressLevelLabel(level: StressLevel) = when (level) {
+    StressLevel.Rest -> R.string.stress_rest
+    StressLevel.Low -> R.string.stress_low
+    StressLevel.Medium -> R.string.stress_medium
+    StressLevel.High -> R.string.stress_high
+}
+
+private fun stressLevelHint(level: StressLevel) = when (level) {
+    StressLevel.Rest -> R.string.stress_hint_rest
+    StressLevel.Low -> R.string.stress_hint_low
+    StressLevel.Medium -> R.string.stress_hint_medium
+    StressLevel.High -> R.string.stress_hint_high
+}
+
 @Composable
-private fun ShareBar(label: String, share: Double) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(label, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(end = 4.dp).then(Modifier.weight(0.3f)))
-        Box(Modifier.weight(0.55f).height(8.dp).background(MaterialTheme.colorScheme.surfaceVariant)) {
-            Box(Modifier.fillMaxWidth(share.toFloat().coerceIn(0f, 1f)).height(8.dp).background(MaterialTheme.colorScheme.primary))
+private fun stressColor(level: StressLevel): androidx.compose.ui.graphics.Color = when (level) {
+    StressLevel.Rest -> androidx.compose.ui.graphics.Color(0xFF4F8DF7)
+    StressLevel.Low -> androidx.compose.ui.graphics.Color(0xFFF2B33D)
+    StressLevel.Medium -> androidx.compose.ui.graphics.Color(0xFFF08A24)
+    StressLevel.High -> androidx.compose.ui.graphics.Color(0xFFE5483D)
+}
+
+/** The 0-100 scale as four bands with a marker at the day's average and a tick at its highest reading. */
+@Composable
+private fun StressScale(average: Int, max: Int?) {
+    val track = MaterialTheme.colorScheme.onSurface
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Box(Modifier.fillMaxWidth().height(14.dp)) {
+            Row(Modifier.fillMaxSize()) {
+                StressLevel.entries.forEach { level -> Box(Modifier.weight((level.to - level.from + 1).toFloat()).fillMaxHeight().background(stressColor(level).copy(alpha = 0.45f))) }
+            }
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                fun x(value: Int) = size.width * (value.coerceIn(0, 100) / 100f)
+                max?.let { drawRect(track.copy(alpha = 0.5f), androidx.compose.ui.geometry.Offset(x(it) - 1.dp.toPx(), 0f), androidx.compose.ui.geometry.Size(2.dp.toPx(), size.height)) }
+                drawRect(track, androidx.compose.ui.geometry.Offset(x(average) - 2.dp.toPx(), -3.dp.toPx()), androidx.compose.ui.geometry.Size(4.dp.toPx(), size.height + 6.dp.toPx()))
+            }
         }
-        Text("${(share * 100).roundToInt()}%", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(0.15f))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("0", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("100", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun StressZoneRow(zone: StressZone) {
+    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.size(10.dp).background(zone.color))
+        Text(stringResource(zone.label), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        zone.millis?.let { Text(formatDuration((it / 1000).toInt()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        Text("${((zone.share ?: 0.0) * 100).roundToInt()}%", style = MaterialTheme.typography.titleSmall, modifier = Modifier.width(44.dp), textAlign = androidx.compose.ui.text.style.TextAlign.End)
     }
 }
 
@@ -227,29 +327,120 @@ internal fun FitnessAgeDetail(state: DetailUiState) {
         NoData()
         return
     }
+    val color = MaterialTheme.metricColors.fitnessAge
+    val actual = age.chronologicalAge?.toDouble()
+    val gap = actual?.let { it - age.fitnessAge }
     PulseCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.fitness_age_now), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(stringResource(R.string.years_value, formatDecimal(age.fitnessAge, 1)), style = MaterialTheme.typography.displaySmall)
-            FigureRow(stringResource(R.string.fitness_age_actual), age.chronologicalAge?.toString())
-            FigureRow(stringResource(R.string.fitness_age_achievable), age.achievableAge?.let { formatDecimal(it, 1) })
-            FigureRow(stringResource(R.string.fitness_age_previous), age.previousAge?.let { formatDecimal(it, 1) })
-        }
-    }
-    SectionLabel(stringResource(R.string.fitness_age_factors))
-    PulseCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            age.factors.forEach { factor ->
-                val name = when (factor.key) {
-                    "bmi" -> R.string.fitness_factor_bmi
-                    "rhr" -> R.string.fitness_factor_rhr
-                    "vigorousDaysAvg" -> R.string.fitness_factor_vigorous_days
-                    "vigorousMinutesAvg" -> R.string.fitness_factor_vigorous_minutes
-                    else -> null
-                } ?: return@forEach
-                val value = factor.value?.let { formatDecimal(it, 1) } ?: return@forEach
-                FigureRow(stringResource(name), stringResource(R.string.fitness_factor_value, value, factor.target?.let { formatDecimal(it, 0) } ?: "–"))
+            if (gap != null) {
+                val years = formatDecimal(kotlin.math.abs(gap), 1)
+                Text(
+                    when {
+                        gap >= 0.05 -> stringResource(R.string.fitness_age_younger, years)
+                        gap <= -0.05 -> stringResource(R.string.fitness_age_older, years)
+                        else -> stringResource(R.string.fitness_age_equal)
+                    },
+                    style = MaterialTheme.typography.titleSmall,
+                    color = color,
+                )
+            }
+            val rows = listOfNotNull(
+                actual?.let { Triple(R.string.fitness_age_actual, it, MaterialTheme.colorScheme.outline) },
+                Triple(R.string.fitness_age_short, age.fitnessAge, color),
+                age.achievableAge?.let { Triple(R.string.fitness_age_achievable, it, MaterialTheme.colorScheme.tertiary) },
+                age.previousAge?.let { Triple(R.string.fitness_age_previous, it, MaterialTheme.colorScheme.surfaceVariant) },
+            )
+            val low = (rows.minOf { it.second } - 5).coerceAtLeast(0.0)
+            val high = rows.maxOf { it.second } + 2
+            rows.forEach { (label, value, tint) ->
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(stringResource(label), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(92.dp))
+                    Box(Modifier.weight(1f).height(10.dp).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))) {
+                        Box(Modifier.fillMaxWidth(((value - low) / (high - low)).toFloat().coerceIn(0.05f, 1f)).fillMaxHeight().background(tint))
+                    }
+                    Text(formatDecimal(value, 1), style = MaterialTheme.typography.titleSmall, modifier = Modifier.width(44.dp), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                }
+            }
+            val toGo = age.achievableAge?.let { age.fitnessAge - it }
+            if (toGo != null && toGo > 0.05) {
+                Text(stringResource(R.string.fitness_age_to_go, formatDecimal(toGo, 1)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            val change = age.previousAge?.let { age.fitnessAge - it }
+            if (change != null && kotlin.math.abs(change) >= 0.05) {
+                Text(
+                    if (change < 0) stringResource(R.string.fitness_age_improved, formatDecimal(-change, 1)) else stringResource(R.string.fitness_age_worsened, formatDecimal(change, 1)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
+    }
+    val known = age.factors.mapNotNull { factor -> fitnessFactorName(factor.key)?.let { factor to it } }.filter { it.first.value != null }
+    if (known.isEmpty()) return
+    SectionLabel(stringResource(R.string.fitness_age_factors))
+    known.sortedBy { it.first.priority ?: Int.MAX_VALUE }.forEach { (factor, name) ->
+        val value = factor.value ?: return@forEach
+        val target = factor.target
+        val gain = factor.potentialAge?.let { age.fitnessAge - it }?.takeIf { it > 0.05 }
+        val onTarget = target != null && factorOnTarget(factor.key, value, target)
+        PulseCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text(stringResource(name), style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        when {
+                            onTarget -> stringResource(R.string.fitness_factor_on_target)
+                            gain != null -> stringResource(R.string.fitness_factor_gain, formatDecimal(gain, 1))
+                            else -> ""
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (onTarget) color else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(stringResource(R.string.fitness_factor_now, formatDecimal(value, 1)), style = MaterialTheme.typography.bodyMedium)
+                    target?.let { Text(stringResource(R.string.fitness_factor_target, formatDecimal(it, 1)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
+                if (target != null && target > 0 && factor.key != "rhr" && factor.key != "bmi") {
+                    Box(Modifier.fillMaxWidth().height(8.dp).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))) {
+                        Box(Modifier.fillMaxWidth((value / target).toFloat().coerceIn(0.02f, 1f)).fillMaxHeight().background(color))
+                    }
+                }
+                fitnessFactorHint(factor.key, onTarget)?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                if (factor.stale) Text(stringResource(R.string.fitness_factor_stale), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+private fun fitnessFactorName(key: String) = when (key) {
+    "bmi" -> R.string.fitness_factor_bmi
+    "rhr" -> R.string.fitness_factor_rhr
+    "vigorousDaysAvg" -> R.string.fitness_factor_vigorous_days
+    "vigorousMinutesAvg" -> R.string.fitness_factor_vigorous_minutes
+    else -> null
+}
+
+/** BMI and resting heart rate are better lower; the two vigorous-activity factors are better higher. */
+private fun factorOnTarget(key: String, value: Double, target: Double) = if (key == "bmi" || key == "rhr") value <= target else value >= target
+
+private fun fitnessFactorHint(key: String, onTarget: Boolean) = when (key) {
+    "bmi" -> if (onTarget) R.string.fitness_hint_bmi_ok else R.string.fitness_hint_bmi
+    "rhr" -> if (onTarget) R.string.fitness_hint_rhr_ok else R.string.fitness_hint_rhr
+    "vigorousDaysAvg" -> if (onTarget) R.string.fitness_hint_days_ok else R.string.fitness_hint_days
+    "vigorousMinutesAvg" -> if (onTarget) R.string.fitness_hint_minutes_ok else R.string.fitness_hint_minutes
+    else -> null
+}
+
+@Composable
+private fun ShareBar(label: String, share: Double) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(label, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(end = 4.dp).then(Modifier.weight(0.3f)))
+        Box(Modifier.weight(0.55f).height(8.dp).background(MaterialTheme.colorScheme.surfaceVariant)) {
+            Box(Modifier.fillMaxWidth(share.toFloat().coerceIn(0f, 1f)).height(8.dp).background(MaterialTheme.colorScheme.primary))
+        }
+        Text("${(share * 100).roundToInt()}%", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(0.15f))
     }
 }

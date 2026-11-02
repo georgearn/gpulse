@@ -119,7 +119,7 @@ fun fitnessAgeOf(element: JsonElement?): FitnessAge? {
     val age = root.number("fitnessAge") ?: return null
     val factors = root.sub("components")?.entries.orEmpty().mapNotNull { (key, value) ->
         val factor = value.asObject() ?: return@mapNotNull null
-        FitnessAgeFactor(key, factor.number("value"), factor.number("targetValue"), factor.number("potentialAge"))
+        FitnessAgeFactor(key, factor.number("value"), factor.number("targetValue"), factor.number("potentialAge"), factor.whole("priority"), factor.flag("stale"))
     }
     return FitnessAge(
         date = date(root.text("lastUpdated")),

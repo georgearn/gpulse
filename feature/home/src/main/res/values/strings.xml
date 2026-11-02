@@ -11,6 +11,8 @@
     <string name="home_key_expiring_body">%1$d days left. Create a new key at Garmin and replace it here.</string>
     <string name="home_key_today_title">Your Garmin key expires today</string>
     <string name="home_key_action">Replace key</string>
+    <string name="home_daily_goal">of daily goal</string>
+    <string name="home_intensity_of">of %1$d min</string>
     <string name="home_steps">steps</string>
     <string name="home_steps_goal">of %1$s</string>
     <string name="home_distance">Distance</string>
