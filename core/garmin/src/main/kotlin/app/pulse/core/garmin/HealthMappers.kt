@@ -68,25 +68,29 @@ fun hrvNightsOf(element: JsonElement?): List<HrvNight> {
     }.filter { it.lastNightAverage != null || it.weeklyAverage != null }
 }
 
-/** The measurements of `/weight-service/weight/range`, newest last. Weights arrive in grams. */
-fun weightEntriesOf(element: JsonElement?): List<WeightEntry> =
+/** The individual measurements inside a `/weight-service/weight/range` response. */
+fun weightMetricsOf(element: JsonElement?): List<JsonObject> =
     element.asObject()?.list("dailyWeightSummaries").orEmpty().flatMap { summary ->
         summary.asObject()?.list("allWeightMetrics").orEmpty()
-    }.mapNotNull { metric ->
-        val entry = metric.asObject() ?: return@mapNotNull null
-        val grams = entry.number("weight")?.takeIf { it > 0 } ?: return@mapNotNull null
-        val day = date(entry.text("calendarDate")) ?: return@mapNotNull null
-        WeightEntry(
-            date = day,
-            timestampMillis = entry.long("timestampGMT") ?: entry.long("date") ?: 0L,
-            kg = grams / GRAMS_PER_KG,
-            bmi = entry.number("bmi"),
-            bodyFatPercent = entry.number("bodyFat"),
-            bodyWaterPercent = entry.number("bodyWater"),
-            muscleKg = entry.number("muscleMass")?.div(GRAMS_PER_KG),
-            boneKg = entry.number("boneMass")?.div(GRAMS_PER_KG),
-        )
-    }.distinctBy { it.timestampMillis }.sortedBy { it.timestampMillis }
+    }.mapNotNull { it.asObject() }
+
+/** Weight measurements, newest last. Weights arrive in grams. */
+fun weightEntriesFromMetrics(metrics: List<JsonObject>): List<WeightEntry> = metrics.mapNotNull { entry ->
+    val grams = entry.number("weight")?.takeIf { it > 0 } ?: return@mapNotNull null
+    val day = date(entry.text("calendarDate")) ?: return@mapNotNull null
+    WeightEntry(
+        date = day,
+        timestampMillis = entry.long("timestampGMT") ?: entry.long("date") ?: 0L,
+        kg = grams / GRAMS_PER_KG,
+        bmi = entry.number("bmi"),
+        bodyFatPercent = entry.number("bodyFat"),
+        bodyWaterPercent = entry.number("bodyWater"),
+        muscleKg = entry.number("muscleMass")?.div(GRAMS_PER_KG),
+        boneKg = entry.number("boneMass")?.div(GRAMS_PER_KG),
+    )
+}.distinctBy { it.timestampMillis }.sortedBy { it.timestampMillis }
+
+fun weightEntriesOf(element: JsonElement?): List<WeightEntry> = weightEntriesFromMetrics(weightMetricsOf(element))
 
 /**
  * The foods of `/nutrition-service/food/logs/{date}`. Field names follow Garmin's food log response; the account the

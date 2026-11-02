@@ -10,6 +10,7 @@ android {
 
 dependencies {
     api(project(":core:model"))
+    api(project(":core:garmin"))
     implementation(project(":core:common"))
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.core)
