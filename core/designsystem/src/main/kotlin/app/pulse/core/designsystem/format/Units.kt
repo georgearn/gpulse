@@ -44,3 +44,13 @@ fun formatElevation(meters: Double): String = when (LocalUnits.current) {
 @Composable
 fun formatDuration(totalSeconds: Int): String =
     if (totalSeconds >= 3_600) formatHoursMinutes(totalSeconds) else stringResource(R.string.format_minutes, totalSeconds / 60)
+
+private const val MPS_TO_KMH = 3.6
+private const val MPS_TO_MPH = 2.23694
+
+/** Speed from metres per second, in km/h or mph. */
+@Composable
+fun formatSpeed(metersPerSecond: Double): String = when (LocalUnits.current) {
+    UnitSystem.Metric -> stringResource(R.string.format_speed_kmh, formatDecimal(metersPerSecond * MPS_TO_KMH, 1))
+    UnitSystem.Imperial -> stringResource(R.string.format_speed_mph, formatDecimal(metersPerSecond * MPS_TO_MPH, 1))
+}
