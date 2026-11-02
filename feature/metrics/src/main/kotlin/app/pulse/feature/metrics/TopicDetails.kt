@@ -405,7 +405,7 @@ internal fun FitnessAgeDetail(state: DetailUiState) {
                     }
                 }
                 if (!onTarget && target != null && factor.potentialAge != null && factor.key == "bmi") {
-                    FactorSteps(value, target, age.fitnessAge, factor.potentialAge!!)
+                    FactorSteps(value, target, age.fitnessAge, factor.potentialAge!!, state.weight.lastOrNull()?.kg)
                 }
                 if (factor.stale) Text(stringResource(R.string.fitness_factor_stale), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -439,10 +439,10 @@ private fun ShareBar(label: String, share: Double) {
 /**
  * In-between goals for a factor you want to lower, at 25, 50 and 75% of the way to Garmin's target, each with the
  * fitness age it would give. The years are worked out in a straight line between today and the target, so they are
- * an estimate, not something Garmin reports.
+ * an estimate, not something Garmin reports. With a weight on record each BMI goal is also shown as a body weight.
  */
 @Composable
-private fun FactorSteps(value: Double, target: Double, fitnessAge: Double, potentialAge: Double) {
+private fun FactorSteps(value: Double, target: Double, fitnessAge: Double, potentialAge: Double, weightKg: Double?) {
     val total = fitnessAge - potentialAge
     if (total <= 0.05 || value <= target) return
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -453,6 +453,8 @@ private fun FactorSteps(value: Double, target: Double, fitnessAge: Double, poten
                 horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
             ) {
                 Text(formatDecimal(goal, 1), style = MaterialTheme.typography.titleSmall)
+                // BMI is weight over height squared, so today's weight and BMI give the weight each goal means.
+                if (weightKg != null) Text(formatWeight(weightKg * goal / value), style = MaterialTheme.typography.labelMedium)
                 Text(stringResource(R.string.fitness_step_gain, formatDecimal(total * share, 1)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
