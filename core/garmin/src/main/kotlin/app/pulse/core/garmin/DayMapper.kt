@@ -1,0 +1,51 @@
+package app.pulse.core.garmin
+
+import app.pulse.core.model.DaySummary
+import kotlinx.serialization.json.JsonObject
+import java.time.LocalDate
+
+/** Reads one entry of `/usersummary-service/v2/dailysummaries`. */
+fun daySummaryOf(day: JsonObject): DaySummary? {
+    val date = day.text("calendarDate")?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return null
+    val movement = day.sub("movement")
+    val steps = movement?.sub("steps")
+    val floors = movement?.sub("floorsAscended")
+    val calories = day.sub("calories")
+    val heart = day.sub("heartRate")
+    val intensity = day.sub("intensityMinutes")
+    val stress = day.sub("stress")
+    val breathing = day.sub("respiration")
+    val oxygen = day.sub("pulseOx")
+    val water = day.sub("hydration")
+    return DaySummary(
+        date = date,
+        steps = steps?.whole("value"),
+        stepGoal = steps?.whole("goal"),
+        distanceMeters = steps?.number("distanceInMeters"),
+        floorsUp = floors?.whole("value"),
+        floorsGoal = floors?.whole("goal"),
+        caloriesTotal = calories?.whole("burnedTotal"),
+        caloriesActive = calories?.whole("burnedActive"),
+        caloriesResting = calories?.whole("burnedResting"),
+        restingHeartRate = heart?.whole("restingValue"),
+        minHeartRate = heart?.whole("minValue"),
+        maxHeartRate = heart?.whole("maxValue"),
+        moderateMinutes = intensity?.whole("moderate"),
+        vigorousMinutes = intensity?.whole("vigorous"),
+        intensityGoal = intensity?.whole("goal"),
+        stressAverage = stress?.whole("avgLevel"),
+        stressMax = stress?.whole("maxLevel"),
+        stressQualifier = stress?.text("qualifier"),
+        stressRestShare = stress?.number("restProportion"),
+        stressLowShare = stress?.number("lowStressProportion"),
+        stressMediumShare = stress?.number("mediumStressProportion"),
+        stressHighShare = stress?.number("highStressProportion"),
+        respirationAverage = breathing?.whole("avgValue"),
+        respirationMin = breathing?.whole("minValue"),
+        respirationMax = breathing?.whole("maxValue"),
+        spo2Average = oxygen?.whole("avgValue"),
+        spo2Min = oxygen?.whole("minValue"),
+        hydrationMl = water?.whole("consumedInMl"),
+        hydrationGoalMl = water?.whole("goalInMl"),
+    )
+}

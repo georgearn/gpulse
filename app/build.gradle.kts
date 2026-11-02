@@ -48,7 +48,6 @@ dependencies {
     implementation(project(":feature:training"))
     implementation(project(":feature:calendar"))
     implementation(project(":feature:metrics"))
-    implementation(project(":feature:device"))
     implementation(project(":feature:settings"))
 
     implementation(libs.androidx.core.ktx)
