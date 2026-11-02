@@ -363,10 +363,6 @@ internal fun FitnessAgeDetail(state: DetailUiState) {
                     Text(formatDecimal(value, 1), style = MaterialTheme.typography.titleSmall, modifier = Modifier.width(44.dp), textAlign = androidx.compose.ui.text.style.TextAlign.End)
                 }
             }
-            val toGo = age.achievableAge?.let { age.fitnessAge - it }
-            if (toGo != null && toGo > 0.05) {
-                Text(stringResource(R.string.fitness_age_to_go, formatDecimal(toGo, 1)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
             val change = age.previousAge?.let { age.fitnessAge - it }
             if (change != null && kotlin.math.abs(change) >= 0.05) {
                 Text(
@@ -408,7 +404,9 @@ internal fun FitnessAgeDetail(state: DetailUiState) {
                         Box(Modifier.fillMaxWidth((value / target).toFloat().coerceIn(0.02f, 1f)).fillMaxHeight().background(color))
                     }
                 }
-                fitnessFactorHint(factor.key, onTarget)?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                if (!onTarget && target != null && factor.potentialAge != null && factor.key == "bmi") {
+                    FactorSteps(value, target, age.fitnessAge, factor.potentialAge!!)
+                }
                 if (factor.stale) Text(stringResource(R.string.fitness_factor_stale), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -426,13 +424,6 @@ private fun fitnessFactorName(key: String) = when (key) {
 /** BMI and resting heart rate are better lower; the two vigorous-activity factors are better higher. */
 private fun factorOnTarget(key: String, value: Double, target: Double) = if (key == "bmi" || key == "rhr") value <= target else value >= target
 
-private fun fitnessFactorHint(key: String, onTarget: Boolean) = when (key) {
-    "bmi" -> if (onTarget) R.string.fitness_hint_bmi_ok else R.string.fitness_hint_bmi
-    "rhr" -> if (onTarget) R.string.fitness_hint_rhr_ok else R.string.fitness_hint_rhr
-    "vigorousDaysAvg" -> if (onTarget) R.string.fitness_hint_days_ok else R.string.fitness_hint_days
-    "vigorousMinutesAvg" -> if (onTarget) R.string.fitness_hint_minutes_ok else R.string.fitness_hint_minutes
-    else -> null
-}
 
 @Composable
 private fun ShareBar(label: String, share: Double) {
@@ -442,5 +433,28 @@ private fun ShareBar(label: String, share: Double) {
             Box(Modifier.fillMaxWidth(share.toFloat().coerceIn(0f, 1f)).height(8.dp).background(MaterialTheme.colorScheme.primary))
         }
         Text("${(share * 100).roundToInt()}%", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(0.15f))
+    }
+}
+
+/**
+ * In-between goals for a factor you want to lower, at 25, 50 and 75% of the way to Garmin's target, each with the
+ * fitness age it would give. The years are worked out in a straight line between today and the target, so they are
+ * an estimate, not something Garmin reports.
+ */
+@Composable
+private fun FactorSteps(value: Double, target: Double, fitnessAge: Double, potentialAge: Double) {
+    val total = fitnessAge - potentialAge
+    if (total <= 0.05 || value <= target) return
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(0.25, 0.5, 0.75, 1.0).forEach { share ->
+            val goal = value - (value - target) * share
+            Column(
+                Modifier.weight(1f).background(MaterialTheme.metricColors.fitnessAge.copy(alpha = 0.10f + 0.04f * (share * 4).toFloat()), MaterialTheme.shapes.small).padding(vertical = 8.dp),
+                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+            ) {
+                Text(formatDecimal(goal, 1), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.fitness_step_gain, formatDecimal(total * share, 1)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     }
 }

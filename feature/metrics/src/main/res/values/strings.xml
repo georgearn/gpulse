@@ -60,6 +60,7 @@
     <string name="nutrition_items">Logged foods</string>
     <string name="nutrition_item_calories">%1$d kcal</string>
     <string name="fitness_age_now">Your fitness age</string>
+    <string name="fitness_step_gain">≈ −%1$s y</string>
     <string name="fitness_age_short">Fitness age</string>
     <string name="fitness_age_actual">Actual age</string>
     <string name="fitness_age_achievable">Achievable</string>
@@ -83,7 +84,6 @@
     <string name="fitness_age_younger">%1$s years younger than your actual age</string>
     <string name="fitness_age_older">%1$s years older than your actual age</string>
     <string name="fitness_age_equal">Same as your actual age</string>
-    <string name="fitness_age_to_go">%1$s years to go to reach your achievable age.</string>
     <string name="fitness_age_improved">Down %1$s years since last time.</string>
     <string name="fitness_age_worsened">Up %1$s years since last time.</string>
     <string name="fitness_factor_on_target">On target</string>
@@ -91,13 +91,5 @@
     <string name="fitness_factor_now">Now %1$s</string>
     <string name="fitness_factor_target">Target %1$s</string>
     <string name="fitness_factor_stale">Not updated recently</string>
-    <string name="fitness_hint_bmi">Body mass index is above the target for your age group.</string>
-    <string name="fitness_hint_bmi_ok">Body mass index is within the target.</string>
-    <string name="fitness_hint_rhr">A lower resting heart rate comes with steady aerobic training.</string>
-    <string name="fitness_hint_rhr_ok">Resting heart rate is at or below the target.</string>
-    <string name="fitness_hint_days">Add vigorous sessions on more days of the week.</string>
-    <string name="fitness_hint_days_ok">Enough days with vigorous activity.</string>
-    <string name="fitness_hint_minutes">Add vigorous minutes: intervals, tempo runs, hard rides.</string>
-    <string name="fitness_hint_minutes_ok">Enough vigorous minutes each week.</string>
     <string name="years_value">%1$s years</string>
 </resources>
