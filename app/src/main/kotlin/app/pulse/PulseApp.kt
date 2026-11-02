@@ -54,7 +54,7 @@ internal fun PulseApp(setupDone: Boolean, openConnection: Boolean, onConnectionO
     Scaffold(
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
+                NavigationBar {
                     TopLevelDestination.entries.forEach { destination ->
                         NavigationBarItem(
                             selected = currentDestination?.hierarchy?.any { it.hasRoute(destination.routeClass) } == true,
@@ -68,8 +68,8 @@ internal fun PulseApp(setupDone: Boolean, openConnection: Boolean, onConnectionO
                             icon = { Icon(destination.icon, contentDescription = null) },
                             label = { Text(stringResource(destination.labelRes)) },
                             colors = NavigationBarItemDefaults.colors(
-                                indicatorColor = MaterialTheme.colorScheme.secondary,
-                                selectedIconColor = MaterialTheme.colorScheme.onSecondary,
+                                indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                                selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
                                 selectedTextColor = MaterialTheme.colorScheme.onSurface,
                             ),
                         )
