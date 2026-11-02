@@ -31,7 +31,7 @@ The key is kept encrypted with a key from the Android Keystore. The bearer token
 
 ## When data refreshes
 
-- When the app comes to the front, if the last successful fetch is more than 10 minutes old.
+- When the app comes to the front, if the last successful fetch is more than 3 minutes old.
 - In the background about every 6 hours (WorkManager, only with a network connection), so the app opens with current data.
 - On demand: the refresh button on Home and in Settings, after changing the feature selection, and after replacing the key.
 

@@ -36,6 +36,6 @@ class MainViewModel @Inject constructor(
     }
 
     private companion object {
-        const val STALE_MILLIS = 10 * 60_000L
+        const val STALE_MILLIS = 3 * 60_000L
     }
 }
