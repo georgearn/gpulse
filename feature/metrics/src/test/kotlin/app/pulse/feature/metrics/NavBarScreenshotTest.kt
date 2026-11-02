@@ -40,13 +40,13 @@ class NavBarScreenshotTest {
 
     private val items = listOf("Home" to Icons.Outlined.Home, "Calendar" to Icons.Outlined.CalendarMonth, "Health" to Icons.Outlined.MonitorHeart, "Training" to Icons.Outlined.FitnessCenter, "Settings" to Icons.Outlined.Settings)
 
-    private fun render(name: String, dark: Boolean) {
+    private fun render(name: String, dark: Boolean, palette: app.pulse.core.model.ColorPalette) {
         rule.setContent {
-            PulseTheme(darkTheme = dark) {
-                Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    listOf(0, 1, 3).forEach { selected ->
+            PulseTheme(darkTheme = dark, palette = palette) {
+                Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(0, 2).forEach { selected ->
                         app.pulse.core.designsystem.component.FloatingNavBar(
-                            items.mapIndexed { index, (label, icon) -> app.pulse.core.designsystem.component.FloatingNavItem(label, icon, index == selected) {} },
+                            items.mapIndexed { i, (label, icon) -> app.pulse.core.designsystem.component.FloatingNavItem(label, icon, i == selected) {} },
                         )
                     }
                 }
@@ -56,7 +56,11 @@ class NavBarScreenshotTest {
         File("build/screenshots/$name.png").apply { parentFile?.mkdirs() }.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    @Test fun light() = render("nav-light", false)
+    @Test fun gconnectLight() = render("nav-gconnect-light", false, app.pulse.core.model.ColorPalette.GConnect)
 
-    @Test fun dark() = render("nav-dark", true)
+    @Test fun gconnectDark() = render("nav-gconnect-dark", true, app.pulse.core.model.ColorPalette.GConnect)
+
+    @Test fun pulseLight() = render("nav-pulse-light", false, app.pulse.core.model.ColorPalette.Pulse)
+
+    @Test fun pulseDark() = render("nav-pulse-dark", true, app.pulse.core.model.ColorPalette.Pulse)
 }

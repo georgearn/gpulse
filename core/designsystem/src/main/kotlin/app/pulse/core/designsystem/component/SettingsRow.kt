@@ -1,5 +1,7 @@
 package app.pulse.core.designsystem.component
 
+import app.pulse.core.designsystem.theme.onAccent
+import app.pulse.core.designsystem.theme.accent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -50,7 +52,7 @@ fun SettingsGroup(
             modifier = Modifier.padding(start = 2.dp).semantics(mergeDescendants = true) { heading() },
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Box(Modifier.width(28.dp).height(3.dp).background(MaterialTheme.colorScheme.secondary))
+            Box(Modifier.width(28.dp).height(3.dp).background(MaterialTheme.accent))
             Text(
                 text = title.uppercase(),
                 style = MaterialTheme.typography.titleLarge,

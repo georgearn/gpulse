@@ -1,5 +1,7 @@
 package app.pulse.feature.home
 
+import app.pulse.core.designsystem.theme.onAccent
+import app.pulse.core.designsystem.theme.accent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,7 +41,7 @@ internal fun ActivityHero(state: HomeUiState, onClick: () -> Unit) {
                     progress = if (steps != null && goal != null && goal > 0) steps.toFloat() / goal else 0f,
                     size = 112.dp,
                     strokeWidth = 10.dp,
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = MaterialTheme.accent,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(steps?.let(::formatNumber) ?: "–", style = MaterialTheme.typography.headlineMedium)

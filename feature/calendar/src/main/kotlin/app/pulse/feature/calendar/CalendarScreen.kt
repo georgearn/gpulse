@@ -1,5 +1,7 @@
 package app.pulse.feature.calendar
 
+import app.pulse.core.designsystem.theme.onAccent
+import app.pulse.core.designsystem.theme.accent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -123,7 +125,7 @@ private fun DayCell(date: LocalDate, state: CalendarUiState, onSelect: (LocalDat
     }.coerceIn(0f, 1f)
     val future = date.isAfter(LocalDate.now())
     val selected = date == state.selected
-    val fill = MaterialTheme.colorScheme.secondary.copy(alpha = if (future) 0f else 0.15f + 0.65f * level)
+    val fill = MaterialTheme.accent.copy(alpha = if (future) 0f else 0.15f + 0.65f * level)
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -138,7 +140,7 @@ private fun DayCell(date: LocalDate, state: CalendarUiState, onSelect: (LocalDat
         Text(
             date.dayOfMonth.toString(),
             style = MaterialTheme.typography.labelLarge,
-            color = if (future) MaterialTheme.colorScheme.outline else if (level > 0.6f) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurface,
+            color = if (future) MaterialTheme.colorScheme.outline else if (level > 0.6f) MaterialTheme.onAccent else MaterialTheme.colorScheme.onSurface,
         )
     }
 }

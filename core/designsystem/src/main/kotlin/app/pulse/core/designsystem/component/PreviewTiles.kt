@@ -1,5 +1,7 @@
 package app.pulse.core.designsystem.component
 
+import app.pulse.core.designsystem.theme.onAccent
+import app.pulse.core.designsystem.theme.accent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
@@ -47,7 +49,9 @@ fun PreviewTileRow(tiles: List<PreviewTile>, modifier: Modifier = Modifier) {
 @Composable
 private fun Tile(tile: PreviewTile, modifier: Modifier) {
     val scheme = MaterialTheme.colorScheme
-    val frame = if (tile.selected) BorderStroke(2.dp, scheme.secondary) else BorderStroke(1.dp, scheme.outlineVariant)
+    val accent = MaterialTheme.accent
+    val onAccent = MaterialTheme.onAccent
+    val frame = if (tile.selected) BorderStroke(2.dp, accent) else BorderStroke(1.dp, scheme.outlineVariant)
     Column(
         modifier = modifier
             .selectable(selected = tile.selected, role = Role.RadioButton, onClick = tile.onSelect),
@@ -67,10 +71,10 @@ private fun Tile(tile: PreviewTile, modifier: Modifier) {
                         .align(Alignment.TopEnd)
                         .padding(6.dp)
                         .size(18.dp)
-                        .background(scheme.secondary, MaterialTheme.shapes.extraSmall),
+                        .background(accent, MaterialTheme.shapes.extraSmall),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Outlined.Check, contentDescription = null, tint = scheme.onSecondary, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Outlined.Check, contentDescription = null, tint = onAccent, modifier = Modifier.size(14.dp))
                 }
             }
         }

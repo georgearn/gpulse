@@ -9,6 +9,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import app.pulse.core.model.ColorPalette
 
@@ -27,7 +28,9 @@ fun PulseTheme(
         darkTheme -> GConnectDarkColors
         else -> GConnectLightColors
     }
+    val accent = if (palette == ColorPalette.GConnect) AccentColors(CandyBlue, Color.Black) else AccentColors(colorScheme.primary, colorScheme.onPrimary)
     CompositionLocalProvider(
+        LocalAccent provides accent,
         LocalMetricColors provides when {
             palette == ColorPalette.Pulse -> if (darkTheme) PulseDarkMetricColors else PulseLightMetricColors
             darkTheme -> GConnectDarkMetricColors

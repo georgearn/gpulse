@@ -1,5 +1,7 @@
 package app.pulse.feature.settings
 
+import app.pulse.core.designsystem.theme.onAccent
+import app.pulse.core.designsystem.theme.accent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -78,7 +80,7 @@ private fun ChoiceDialog(title: String, choices: List<Choice>, selectedKey: Stri
                             .heightIn(min = 48.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(Modifier.width(3.dp).height(24.dp).background(if (selected) MaterialTheme.colorScheme.secondary else Color.Transparent))
+                        Box(Modifier.width(3.dp).height(24.dp).background(if (selected) MaterialTheme.accent else Color.Transparent))
                         Text(
                             choice.label,
                             style = MaterialTheme.typography.bodyLarge,

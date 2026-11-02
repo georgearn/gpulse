@@ -1,5 +1,7 @@
 package app.pulse.core.designsystem.component
 
+import app.pulse.core.designsystem.theme.onAccent
+import app.pulse.core.designsystem.theme.accent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
@@ -56,8 +58,8 @@ fun FloatingNavBar(items: List<FloatingNavItem>, modifier: Modifier = Modifier) 
 @Composable
 private fun NavPill(item: FloatingNavItem) {
     val scheme = MaterialTheme.colorScheme
-    val container by animateColorAsState(if (item.selected) scheme.primary else Color.Transparent, label = "pill")
-    val content by animateColorAsState(if (item.selected) scheme.onPrimary else scheme.onSurfaceVariant, label = "content")
+    val container by animateColorAsState(if (item.selected) MaterialTheme.accent else Color.Transparent, label = "pill")
+    val content by animateColorAsState(if (item.selected) MaterialTheme.onAccent else scheme.onSurfaceVariant, label = "content")
     Row(
         modifier = Modifier
             .clip(CircleShape)
