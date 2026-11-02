@@ -9,6 +9,7 @@ import app.pulse.core.model.HrvNight
 import app.pulse.core.model.SleepNight
 import app.pulse.core.model.SportGroup
 import app.pulse.core.model.WeightEntry
+import java.time.LocalDate
 
 internal sealed interface KeyBanner {
     data object Rejected : KeyBanner
@@ -23,6 +24,21 @@ internal data class WeekTotals(
 )
 
 internal data class SportTotal(val sport: SportGroup, val sessions: Int, val seconds: Int, val meters: Double)
+
+internal enum class HeroChart(val feature: HealthFeature?, val line: Boolean = false) {
+    Steps(null),
+    Calories(null),
+    Intensity(null),
+    Heart(HealthFeature.Heart, line = true),
+    Stress(HealthFeature.Stress),
+    Sleep(HealthFeature.Sleep),
+    Breathing(HealthFeature.Breathing, line = true),
+    Weight(HealthFeature.Weight, line = true),
+    Hydration(HealthFeature.Hydration),
+}
+
+/** One chart of the hero card: a value per day for the last two weeks, null where Garmin has none. */
+internal class HeroChartData(val chart: HeroChart, val dates: List<LocalDate>, val values: List<Float?>)
 
 internal data class HomeUiState(
     val loaded: Boolean = false,
@@ -41,6 +57,9 @@ internal data class HomeUiState(
     val week: WeekTotals? = null,
     val recent: List<Activity> = emptyList(),
     val keyBanner: KeyBanner? = null,
+    /** The blocks to show, in the user's order, without the ones switched off. */
+    val blocks: List<String> = emptyList(),
+    val charts: List<HeroChartData> = emptyList(),
     val refreshing: Boolean = false,
     val lastUpdatedMillis: Long? = null,
     val problem: RefreshProblem? = null,

@@ -19,6 +19,9 @@ internal data object HomeDestination
 internal data object CalendarDestination
 
 @Serializable
+internal data object HomeEditDestination
+
+@Serializable
 internal data object HealthDestination
 
 @Serializable

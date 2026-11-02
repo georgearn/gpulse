@@ -43,5 +43,19 @@
     <string name="home_week_sessions">%1$d workouts</string>
     <string name="home_recent_title">Recent workouts</string>
     <string name="home_no_workouts">No workouts in this period.</string>
+    <string name="hero_chart_steps">Steps</string>
+    <string name="hero_chart_calories">Calories</string>
+    <string name="hero_chart_intensity">Intensity</string>
+    <string name="hero_value_kcal">%1$s kcal</string>
+    <string name="hero_value_minutes">%1$d min</string>
+    <string name="home_hydration_ml">%1$d ml</string>
+    <string name="home_edit">Arrange Home</string>
+    <string name="edit_title">Arrange Home</string>
+    <string name="edit_hint">Move blocks up or down and switch off the ones you do not want. Tiles that sit next to each other share a row.</string>
+    <string name="edit_move_up">Move up</string>
+    <string name="edit_move_down">Move down</string>
+    <string name="edit_block_hero">Today and charts</string>
+    <string name="edit_block_week">This week</string>
+    <string name="edit_block_recent">Recent workouts</string>
     <string name="home_all_caught_up">Nothing selected to show. Choose features in Settings.</string>
 </resources>

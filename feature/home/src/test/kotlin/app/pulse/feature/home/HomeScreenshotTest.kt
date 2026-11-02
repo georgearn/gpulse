@@ -35,6 +35,8 @@ class HomeScreenshotTest {
     @Test
     fun home() {
         val days = listOf(9_400, 11_800, 6_100, null, 13_200, 8_800, 9_324).mapIndexed { index, steps -> day(6 - index, steps) }
+        val dates14 = (13 downTo 0).map { LocalDate.now().minusDays(it.toLong()) }
+        val days14 = dates14.mapIndexed { index, _ -> if (index == 5) null else day(13 - index, 6_000 + (index * 997) % 7_000) }
         val state = HomeUiState(
             loaded = true,
             today = days.last(),
@@ -47,9 +49,16 @@ class HomeScreenshotTest {
             fitnessAge = app.pulse.core.model.FitnessAge(null, 31.9, 32, 25.6, 31.9, emptyList()),
             week = WeekTotals(3, 3_900, 9_300.0, listOf(SportTotal(SportGroup.Running, 2, 2_400, 7_500.0), SportTotal(SportGroup.Cardio, 1, 1_500, 0.0))),
             keyBanner = KeyBanner.Expiring(9),
+            blocks = orderedBlocks(setOf(HealthFeature.Heart, HealthFeature.Stress, HealthFeature.Sleep, HealthFeature.Weight, HealthFeature.Hydration, HealthFeature.FitnessAge), emptyList()),
+            charts = listOf(
+                HeroChartData(HeroChart.Steps, dates14, days14.map { it?.steps?.toFloat() }),
+                HeroChartData(HeroChart.Calories, dates14, days14.map { it?.caloriesTotal?.toFloat() }),
+                HeroChartData(HeroChart.Heart, dates14, days14.map { it?.restingHeartRate?.toFloat() }),
+                HeroChartData(HeroChart.Stress, dates14, days14.map { it?.stressAverage?.toFloat() }),
+            ),
             lastUpdatedMillis = System.currentTimeMillis() - 5 * 60_000,
         )
-        rule.setContent { PulseTheme { HomeContent(state, {}, {}, {}, {}) } }
+        rule.setContent { PulseTheme { HomeContent(state, {}, {}, {}, {}, {}) } }
         val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
         val file = File("build/screenshots/home.png").apply { parentFile?.mkdirs() }
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }

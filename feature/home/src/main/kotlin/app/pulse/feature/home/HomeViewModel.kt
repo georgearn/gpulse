@@ -49,6 +49,29 @@ internal class HomeViewModel @Inject constructor(
         val food = extras[3] as List<app.pulse.core.model.NutritionDay>
         val shown = activities.filter { it.sport in prefs.sportGroups }
         val weekActivities = shown.filter { !it.startedAt.toLocalDate().isBefore(monday) }
+        val dates = (CHART_DAYS - 1 downTo 0).map { today.minusDays(it.toLong()) }
+        val nights = sleep.associateBy { it.date }
+        var carried: Float? = weights.lastOrNull { it.date.isBefore(dates.first()) }?.kg?.toFloat()
+        val weightByDate = weights.groupBy { it.date }.mapValues { (_, list) -> list.last().kg.toFloat() }
+        fun series(chart: HeroChart): List<Float?> = dates.map { date ->
+            val day = byDate[date]
+            when (chart) {
+                HeroChart.Steps -> day?.steps?.toFloat()
+                HeroChart.Calories -> day?.caloriesTotal?.toFloat()
+                HeroChart.Intensity -> day?.intensityMinutes?.toFloat()
+                HeroChart.Heart -> day?.restingHeartRate?.toFloat()
+                HeroChart.Stress -> day?.stressAverage?.toFloat()
+                HeroChart.Breathing -> day?.respirationAverage?.toFloat()
+                HeroChart.Hydration -> day?.hydrationMl?.takeIf { it > 0 }?.toFloat()
+                HeroChart.Sleep -> nights[date]?.totalSeconds?.toFloat()
+                // A weight holds until the next weighing, so the line runs through the days between them.
+                HeroChart.Weight -> (weightByDate[date] ?: carried).also { carried = it }
+            }
+        }
+        val charts = HeroChart.entries
+            .filter { it.feature == null || it.feature in prefs.healthFeatures }
+            .map { HeroChartData(it, dates, series(it)) }
+            .filter { it.values.any { value -> value != null } }
         HomeUiState(
             loaded = status.loaded,
             today = byDate[today] ?: health.days.lastOrNull(),
@@ -65,6 +88,8 @@ internal class HomeViewModel @Inject constructor(
             week = totalsOf(weekActivities),
             recent = shown.take(RECENT_COUNT),
             keyBanner = bannerOf(prefs, status.problem),
+            blocks = orderedBlocks(prefs.healthFeatures, prefs.homeOrder).filter { it !in prefs.homeHidden },
+            charts = charts,
             refreshing = status.running,
             lastUpdatedMillis = status.lastSuccessMillis,
             problem = status.problem?.takeIf { it != RefreshProblem.KeyRejected && it != RefreshProblem.NoKey },
@@ -92,6 +117,7 @@ internal class HomeViewModel @Inject constructor(
 
     private companion object {
         const val RECENT_COUNT = 3
+        const val CHART_DAYS = 14
         const val EXPIRY_WARNING_DAYS = 14
         const val STOP_TIMEOUT_MS = 5_000L
     }

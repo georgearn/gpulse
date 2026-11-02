@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,18 +39,18 @@ import app.pulse.core.designsystem.format.appLocale
 import app.pulse.core.model.HealthTopic
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @Composable
 fun HomeRoute(
     onOpenTopic: (HealthTopic) -> Unit,
     onOpenWorkout: (Long) -> Unit,
     onOpenConnection: () -> Unit,
+    onEdit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel: HomeViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HomeContent(state, viewModel::onRefresh, onOpenTopic, onOpenWorkout, onOpenConnection, modifier)
+    HomeContent(state, viewModel::onRefresh, onOpenTopic, onOpenWorkout, onOpenConnection, onEdit, modifier)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,6 +61,7 @@ internal fun HomeContent(
     onOpenTopic: (HealthTopic) -> Unit,
     onOpenWorkout: (Long) -> Unit,
     onOpenConnection: () -> Unit,
+    onEdit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = onRefresh, modifier = modifier.fillMaxSize()) {
@@ -68,34 +70,41 @@ internal fun HomeContent(
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            item { HomeHeader(state, onRefresh) }
+            item { HomeHeader(state, onRefresh, onEdit) }
             state.keyBanner?.let { banner -> item { KeyBannerCard(banner, onOpenConnection) } }
             if (state.problem != null) item { ProblemNote(state.problem) }
-            item { ActivityHero(state, onClick = { onOpenTopic(HealthTopic.Activity) }) }
-            val tiles = tilesOf(state)
-            if (tiles.isNotEmpty()) {
-                items(tiles.chunked(2)) { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                        row.forEach { tile -> HomeTileCard(tile, onClick = { onOpenTopic(tile.topic) }, modifier = Modifier.weight(1f).fillMaxHeight()) }
-                        if (row.size == 1) Box(Modifier.weight(1f))
+            // The blocks come in the user's order; tiles that sit next to each other share a row of two.
+            val tiles = tilesOf(state).associateBy { it.topic.feature }
+            state.blocks.groupedForRows().forEach { group ->
+                when (group.first()) {
+                    BLOCK_HERO -> item(key = BLOCK_HERO) { HeroCard(state, onOpenActivity = { onOpenTopic(HealthTopic.Activity) }) }
+                    BLOCK_WEEK -> state.week?.let { week -> item(key = BLOCK_WEEK) { WeekCard(week) } }
+                    BLOCK_RECENT -> if (state.recent.isNotEmpty()) item(key = BLOCK_RECENT) { RecentWorkouts(state.recent, onOpenWorkout) }
+                    else -> item(key = group.joinToString()) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                            group.forEach { key ->
+                                val tile = featureOfBlock(key)?.let { tiles[it] }
+                                if (tile != null) HomeTileCard(tile, onClick = { onOpenTopic(tile.topic) }, modifier = Modifier.weight(1f).fillMaxHeight()) else Box(Modifier.weight(1f))
+                            }
+                            if (group.size == 1) Box(Modifier.weight(1f))
+                        }
                     }
                 }
-            }
-            state.week?.let { week -> item { WeekCard(week) } }
-            if (state.recent.isNotEmpty()) {
-                item { RecentWorkouts(state.recent, onOpenWorkout) }
             }
         }
     }
 }
 
 @Composable
-private fun HomeHeader(state: HomeUiState, onRefresh: () -> Unit) {
-    val date = LocalDate.now().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(appLocale()))
+private fun HomeHeader(state: HomeUiState, onRefresh: () -> Unit, onEdit: () -> Unit) {
+    val date = LocalDate.now().format(DateTimeFormatter.ofPattern("EEE d MMM", appLocale()))
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         ScreenHeader(
             title = date,
             actions = {
+                IconButton(onClick = onEdit) {
+                    Icon(Icons.Outlined.Tune, contentDescription = stringResource(R.string.home_edit))
+                }
                 IconButton(onClick = onRefresh, enabled = !state.refreshing) {
                     Icon(Icons.Outlined.Refresh, contentDescription = stringResource(app.pulse.core.designsystem.R.string.action_refresh))
                 }
@@ -138,4 +147,24 @@ private fun ProblemNote(problem: RefreshProblem) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+}
+
+/** Splits the block list into rows: consecutive tiles pair up two by two, every other block stands alone. */
+private fun List<String>.groupedForRows(): List<List<String>> {
+    val rows = ArrayList<List<String>>()
+    val pending = ArrayList<String>()
+    fun flush() {
+        pending.chunked(2).forEach { rows += it }
+        pending.clear()
+    }
+    forEach { key ->
+        if (featureOfBlock(key) != null) {
+            pending += key
+        } else {
+            flush()
+            rows += listOf(key)
+        }
+    }
+    flush()
+    return rows
 }
