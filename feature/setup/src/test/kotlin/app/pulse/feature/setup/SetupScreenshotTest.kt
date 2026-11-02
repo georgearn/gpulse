@@ -41,6 +41,19 @@ class SetupScreenshotTest {
     }
 
     @Test
+    fun keyScreenDark() {
+        rule.setContent {
+            PulseTheme(darkTheme = true) {
+                Column(Modifier.padding(20.dp)) {
+                    androidx.compose.material3.Text("Paste your key", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge)
+                    KeyEntryForm("secret", {}, 365, {}, null, true, "Connect", {})
+                }
+            }
+        }
+        save("key-screen-dark")
+    }
+
+    @Test
     fun featurePicker() {
         rule.setContent {
             PulseTheme {

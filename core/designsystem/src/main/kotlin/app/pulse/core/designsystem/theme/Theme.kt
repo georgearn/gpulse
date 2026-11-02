@@ -1,7 +1,10 @@
 package app.pulse.core.designsystem.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -35,7 +38,14 @@ fun PulseTheme(
             colorScheme = colorScheme,
             typography = PulseTypography,
             shapes = PulseShapes,
-            content = content,
-        )
+        ) {
+            // Paints the app background and sets the default text colour, so a screen outside a Scaffold (setup) is readable too.
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background,
+                contentColor = MaterialTheme.colorScheme.onBackground,
+                content = content,
+            )
+        }
     }
 }
