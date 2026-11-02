@@ -5,18 +5,14 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import app.pulse.core.designsystem.component.FloatingNavBar
+import app.pulse.core.designsystem.component.FloatingNavItem
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -54,9 +50,11 @@ internal fun PulseApp(setupDone: Boolean, openConnection: Boolean, onConnectionO
     Scaffold(
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar {
-                    TopLevelDestination.entries.forEach { destination ->
-                        NavigationBarItem(
+                FloatingNavBar(
+                    TopLevelDestination.entries.map { destination ->
+                        FloatingNavItem(
+                            label = stringResource(destination.labelRes),
+                            icon = destination.icon,
                             selected = currentDestination?.hierarchy?.any { it.hasRoute(destination.routeClass) } == true,
                             onClick = {
                                 navController.navigate(destination.route) {
@@ -65,16 +63,9 @@ internal fun PulseApp(setupDone: Boolean, openConnection: Boolean, onConnectionO
                                     restoreState = true
                                 }
                             },
-                            icon = { Icon(destination.icon, contentDescription = null) },
-                            label = { Text(stringResource(destination.labelRes)) },
-                            colors = NavigationBarItemDefaults.colors(
-                                indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
-                                selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                            ),
                         )
-                    }
-                }
+                    },
+                )
             }
         },
     ) { innerPadding ->

@@ -44,24 +44,10 @@ class NavBarScreenshotTest {
         rule.setContent {
             PulseTheme(darkTheme = dark) {
                 Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    // Current: flat container, solid Candy Blue indicator.
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
-                        items.forEachIndexed { index, (label, icon) ->
-                            NavigationBarItem(
-                                selected = index == 0, onClick = {}, icon = { Icon(icon, null) }, label = { Text(label) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    indicatorColor = MaterialTheme.colorScheme.secondary,
-                                    selectedIconColor = MaterialTheme.colorScheme.onSecondary,
-                                    selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                                ),
-                            )
-                        }
-                    }
-                    // Material default: tonal container, soft pill indicator.
-                    NavigationBar {
-                        items.forEachIndexed { index, (label, icon) ->
-                            NavigationBarItem(selected = index == 0, onClick = {}, icon = { Icon(icon, null) }, label = { Text(label) })
-                        }
+                    listOf(0, 1, 3).forEach { selected ->
+                        app.pulse.core.designsystem.component.FloatingNavBar(
+                            items.mapIndexed { index, (label, icon) -> app.pulse.core.designsystem.component.FloatingNavItem(label, icon, index == selected) {} },
+                        )
                     }
                 }
             }
