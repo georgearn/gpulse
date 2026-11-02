@@ -20,6 +20,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -243,7 +247,7 @@ internal fun Analysis(stats: List<Assessed>) {
     if (stats.isEmpty()) return
     SectionLabel(stringResource(R.string.analysis_title))
     PulseCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val improve = stats.count { it.rating == Rating.Improve }
             val ok = stats.count { it.rating == Rating.Ok }
             val good = stats.count { it.rating == Rating.Good }
@@ -259,13 +263,19 @@ private fun AssessedRow(stat: Assessed) {
     val color = ratingColor(stat.rating)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.padding(top = 5.dp).size(10.dp).background(color))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(stringResource(statName(stat.kind)), style = MaterialTheme.typography.bodyMedium)
                 Text(statValue(stat), style = MaterialTheme.typography.titleSmall)
             }
-            Text(stringResource(stat.rating.labelRes()), style = MaterialTheme.typography.labelMedium, color = color)
-            Text(stringResource(statHint(stat)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = buildAnnotatedString {
+                    withStyle(SpanStyle(color = color, fontWeight = FontWeight.Medium)) { append(stringResource(stat.rating.labelRes())) }
+                    append("  ·  " + stringResource(statHint(stat)))
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
