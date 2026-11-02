@@ -437,7 +437,7 @@ private fun ShareBar(label: String, share: Double) {
 }
 
 /**
- * In-between goals for a factor you want to lower, at 25, 50 and 75% of the way to Garmin's target, each with the
+ * In-between goals for BMI, at whole points below today, never past Garmin's target, each with the
  * fitness age it would give. The years are worked out in a straight line between today and the target, so they are
  * an estimate, not something Garmin reports. With a weight on record each BMI goal is also shown as a body weight.
  */
@@ -445,9 +445,12 @@ private fun ShareBar(label: String, share: Double) {
 private fun FactorSteps(value: Double, target: Double, fitnessAge: Double, potentialAge: Double, weightKg: Double?) {
     val total = fitnessAge - potentialAge
     if (total <= 0.05 || value <= target) return
+    // Whole BMI points below today, so each step is a goal a person can aim for; the target itself stays in the header.
+    val goals = generateSequence(kotlin.math.ceil(value - 1.0)) { it - 1.0 }.takeWhile { it >= target }.take(4).toList()
+    if (goals.isEmpty()) return
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(0.25, 0.5, 0.75, 1.0).forEach { share ->
-            val goal = value - (value - target) * share
+        goals.forEach { goal ->
+            val share = (value - goal) / (value - target)
             Column(
                 Modifier.weight(1f).background(MaterialTheme.metricColors.fitnessAge.copy(alpha = 0.10f + 0.04f * (share * 4).toFloat()), MaterialTheme.shapes.small).padding(vertical = 8.dp),
                 horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
