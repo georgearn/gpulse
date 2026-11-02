@@ -1,22 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="effect_recovery">Recovery</string>
-    <string name="effect_maintaining">Maintaining</string>
-    <string name="effect_improving">Improving</string>
-    <string name="effect_highly_improving">Highly improving</string>
-    <string name="workout_run">Run</string>
-    <string name="workout_ride">Ride</string>
-    <string name="workout_strength">Strength</string>
-    <string name="workout_walk">Walk</string>
-    <string name="workout_cardio">Cardio</string>
-    <string name="workout_hike">Hike</string>
-    <string name="workout_swim">Swim</string>
-    <string name="workout_yoga">Yoga</string>
-    <string name="workout_hiit">HIIT</string>
-    <string name="workout_rowing">Rowing</string>
-    <string name="workout_elliptical">Elliptical</string>
-    <string name="workout_other">Other</string>
+    <string name="sport_running">Running</string>
+    <string name="sport_cycling">Cycling</string>
+    <string name="sport_walking">Walking and hiking</string>
+    <string name="sport_swimming">Swimming</string>
+    <string name="sport_strength">Strength</string>
+    <string name="sport_cardio">Cardio and gym</string>
+    <string name="sport_other">Other</string>
+    <string name="feature_sleep">Sleep</string>
+    <string name="feature_heart">Heart rate</string>
+    <string name="feature_stress">Stress</string>
+    <string name="feature_breathing">Breathing and SpO2</string>
+    <string name="feature_hrv">Heart rate variability</string>
+    <string name="feature_weight">Weight and body</string>
+    <string name="feature_hydration">Hydration</string>
+    <string name="feature_nutrition">Nutrition</string>
+    <string name="feature_fitness_age">Fitness age</string>
     <string name="format_hours_minutes">%1$dh %2$02dm</string>
+    <string name="format_minutes">%1$d min</string>
     <string name="format_distance_km">%1$s km</string>
+    <string name="format_distance_mi">%1$s mi</string>
+    <string name="format_pace_km">%1$s /km</string>
+    <string name="format_pace_mi">%1$s /mi</string>
+    <string name="format_weight_kg">%1$s kg</string>
+    <string name="format_weight_lb">%1$s lb</string>
+    <string name="format_elevation_m">%1$s m</string>
+    <string name="format_elevation_ft">%1$s ft</string>
     <string name="unit_bpm">bpm</string>
 </resources>

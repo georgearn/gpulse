@@ -26,9 +26,5 @@ fun formatClock(totalSeconds: Int): String {
 fun formatHoursMinutes(totalSeconds: Int): String =
     stringResource(R.string.format_hours_minutes, totalSeconds / 3_600, (totalSeconds % 3_600) / 60)
 
-@Composable
-fun formatDistanceKm(meters: Int): String =
-    stringResource(R.string.format_distance_km, formatDecimal(meters / 1_000.0, 2))
-
 fun formatPace(secondsPerKm: Int): String =
     String.format(Locale.getDefault(), "%d:%02d", secondsPerKm / 60, secondsPerKm % 60)

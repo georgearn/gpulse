@@ -1,40 +1,30 @@
 package app.pulse.core.designsystem.component
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import app.pulse.core.model.MapConfig
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.pulse.core.model.GeoPoint
-import kotlin.math.cos
 import kotlin.math.max
-import kotlin.math.min
 
+/** A line through the values, scaled to their own range; null values break the line. */
 @Composable
 fun LineChart(
-    values: List<Float>,
+    values: List<Float?>,
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.primary,
     invert: Boolean = false,
@@ -47,75 +37,68 @@ fun LineChart(
             val y = size.height * i / 4f
             drawLine(gridColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
         }
-        if (values.size < 2) return@Canvas
-        val lo = values.min()
-        val span = max(values.max() - lo, 0.0001f)
+        val present = values.filterNotNull()
+        if (present.size < 2) return@Canvas
+        val lo = present.min()
+        val span = max(present.max() - lo, 0.0001f)
         val path = Path()
+        var open = false
         values.forEachIndexed { index, value ->
-            val x = size.width * index / (values.size - 1)
+            if (value == null) {
+                open = false
+                return@forEachIndexed
+            }
+            val x = size.width * index / max(values.size - 1, 1)
             val norm = (value - lo) / span
             val y = pad + (size.height - 2 * pad) * (if (invert) norm else 1f - norm)
-            if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            if (open) path.lineTo(x, y) else path.moveTo(x, y)
+            open = true
         }
         drawPath(path, color, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 
+/**
+ * One bar per value from zero, with an optional dashed goal line. A null value leaves a small tick so a missing day reads
+ * as missing and not as zero. A tap selects a bar; the selected bar is drawn in [color], the others in [mutedColor].
+ */
 @Composable
-fun RouteMap(
-    route: List<GeoPoint>,
+fun BarChart(
+    values: List<Float?>,
     modifier: Modifier = Modifier,
-    height: Dp = 210.dp,
+    goal: Float? = null,
+    selectedIndex: Int = values.lastIndex,
+    onSelect: ((Int) -> Unit)? = null,
+    color: Color = MaterialTheme.colorScheme.primary,
+    mutedColor: Color = MaterialTheme.colorScheme.outlineVariant,
+    height: Dp = 140.dp,
 ) {
-    val background = MaterialTheme.colorScheme.surfaceContainer
-    val casing = MaterialTheme.colorScheme.surfaceContainerLowest
-    val line = MaterialTheme.colorScheme.primary
-    val startColor = MaterialTheme.colorScheme.tertiary
-    val endColor = MaterialTheme.colorScheme.onSurface
-    // With a map token the route is shown on a Mapbox map, as in the original app; without one, or while the map
-    // is loading or offline, the route is drawn on its own below.
-    val context = LocalContext.current
-    val dark = isSystemInDarkTheme()
-    val map by produceState<ImageBitmap?>(null, route, dark) {
-        value = MapBackground.load(context, MapConfig.token, route, dark)
-    }
-    map?.let { image ->
-        Box(modifier.fillMaxWidth().height(height)) {
-            Image(image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            Text(
-                "© Mapbox © OpenStreetMap",
-                style = MaterialTheme.typography.labelSmall,
-                color = Color.DarkGray,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp),
-            )
+    val goalColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val tapModifier = if (onSelect == null) {
+        Modifier
+    } else {
+        Modifier.pointerInput(values.size) {
+            detectTapGestures { offset -> onSelect((offset.x / size.width * values.size).toInt().coerceIn(0, values.lastIndex)) }
         }
-        return
     }
-    Canvas(modifier.fillMaxWidth().height(height)) {
-        drawRect(background)
-        if (route.size < 2) return@Canvas
-        val latScale = cos(Math.toRadians(route.map { it.latitude }.average()))
-        val xs = route.map { it.longitude * latScale }
-        val ys = route.map { it.latitude }
-        val pad = 24.dp.toPx()
-        val spanX = max(xs.max() - xs.min(), 1e-9)
-        val spanY = max(ys.max() - ys.min(), 1e-9)
-        val scale = min((size.width - 2 * pad) / spanX, (size.height - 2 * pad) / spanY)
-        val offsetX = (size.width - spanX * scale) / 2
-        val offsetY = (size.height - spanY * scale) / 2
-        fun point(i: Int) = Offset(
-            (offsetX + (xs[i] - xs.min()) * scale).toFloat(),
-            (size.height - offsetY - (ys[i] - ys.min()) * scale).toFloat(),
-        )
-        val path = Path().apply {
-            moveTo(point(0).x, point(0).y)
-            for (i in 1 until route.size) lineTo(point(i).x, point(i).y)
+    Canvas(modifier.fillMaxWidth().height(height).then(tapModifier)) {
+        if (values.isEmpty()) return@Canvas
+        val top = max(values.filterNotNull().maxOrNull() ?: 0f, goal ?: 0f).coerceAtLeast(1f)
+        val slot = size.width / values.size
+        val barWidth = (slot * 0.6f).coerceAtMost(28.dp.toPx())
+        val radius = CornerRadius(2.dp.toPx())
+        values.forEachIndexed { index, value ->
+            val left = slot * index + (slot - barWidth) / 2
+            if (value == null) {
+                drawRoundRect(mutedColor, Offset(left, size.height - 2.dp.toPx()), Size(barWidth, 2.dp.toPx()), radius)
+                return@forEachIndexed
+            }
+            val barHeight = (size.height * value / top).coerceAtLeast(2.dp.toPx())
+            drawRoundRect(if (index == selectedIndex) color else mutedColor, Offset(left, size.height - barHeight), Size(barWidth, barHeight), radius)
         }
-        drawPath(path, casing, style = Stroke(8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-        drawPath(path, line, style = Stroke(4.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-        drawCircle(casing, 9.dp.toPx(), point(0))
-        drawCircle(startColor, 6.dp.toPx(), point(0))
-        drawCircle(casing, 9.dp.toPx(), point(route.lastIndex))
-        drawCircle(endColor, 6.dp.toPx(), point(route.lastIndex))
+        if (goal != null) {
+            val y = size.height * (1f - goal / top)
+            drawLine(goalColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f)))
+        }
     }
 }

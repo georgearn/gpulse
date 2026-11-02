@@ -1,6 +1,8 @@
 package app.pulse.core.data.di
 
 import app.pulse.core.data.repository.DataStoreUserPreferencesRepository
+import app.pulse.core.data.repository.GarminAccess
+import app.pulse.core.data.repository.GarminAccessImpl
 import app.pulse.core.data.repository.GarminRepository
 import app.pulse.core.data.repository.GarminRepositoryImpl
 import app.pulse.core.data.repository.UserPreferencesRepository
@@ -19,6 +21,9 @@ import javax.inject.Singleton
 internal abstract class DataModule {
     @Binds @Singleton
     abstract fun bindGarmin(impl: GarminRepositoryImpl): GarminRepository
+
+    @Binds @Singleton
+    abstract fun bindAccess(impl: GarminAccessImpl): GarminAccess
 
     @Binds @Singleton
     abstract fun bindPreferences(impl: DataStoreUserPreferencesRepository): UserPreferencesRepository

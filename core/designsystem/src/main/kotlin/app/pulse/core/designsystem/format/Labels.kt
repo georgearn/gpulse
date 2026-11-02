@@ -1,69 +1,74 @@
 package app.pulse.core.designsystem.format
 
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.DirectionsBike
-import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
-import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
-import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.DirectionsBike
+import androidx.compose.material.icons.outlined.DirectionsRun
+import androidx.compose.material.icons.outlined.DirectionsWalk
+import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FitnessCenter
-import androidx.compose.material.icons.outlined.Hiking
-import androidx.compose.material.icons.outlined.Loop
-import androidx.compose.material.icons.outlined.MonitorHeart
+import androidx.compose.material.icons.outlined.Air
 import androidx.compose.material.icons.outlined.Pool
-import androidx.compose.material.icons.outlined.Rowing
+import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.SelfImprovement
-import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.outlined.Sports
+import androidx.compose.material.icons.outlined.MonitorWeight
+import androidx.compose.material.icons.outlined.WaterDrop
+import androidx.compose.material.icons.outlined.Timeline
+import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.HeartBroken
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import app.pulse.core.designsystem.R
-import app.pulse.core.model.TrainingEffectLabel
-import app.pulse.core.model.Workout
-import app.pulse.core.model.WorkoutType
+import app.pulse.core.model.HealthFeature
+import app.pulse.core.model.SportGroup
 
-@Composable
-fun TrainingEffectLabel.displayName(): String = stringResource(
-    when (this) {
-        TrainingEffectLabel.Recovery -> R.string.effect_recovery
-        TrainingEffectLabel.Maintaining -> R.string.effect_maintaining
-        TrainingEffectLabel.Improving -> R.string.effect_improving
-        TrainingEffectLabel.HighlyImproving -> R.string.effect_highly_improving
-    },
-)
-
-@Composable
-fun WorkoutType.displayName(): String = stringResource(
-    when (this) {
-        WorkoutType.Run -> R.string.workout_run
-        WorkoutType.Ride -> R.string.workout_ride
-        WorkoutType.Strength -> R.string.workout_strength
-        WorkoutType.Walk -> R.string.workout_walk
-        WorkoutType.Cardio -> R.string.workout_cardio
-        WorkoutType.Hike -> R.string.workout_hike
-        WorkoutType.Swim -> R.string.workout_swim
-        WorkoutType.Yoga -> R.string.workout_yoga
-        WorkoutType.Hiit -> R.string.workout_hiit
-        WorkoutType.Rowing -> R.string.workout_rowing
-        WorkoutType.Elliptical -> R.string.workout_elliptical
-        WorkoutType.Other -> R.string.workout_other
-    },
-)
-
-val WorkoutType.icon: ImageVector
+@get:StringRes
+val SportGroup.labelRes: Int
     get() = when (this) {
-        WorkoutType.Run -> Icons.AutoMirrored.Outlined.DirectionsRun
-        WorkoutType.Ride -> Icons.AutoMirrored.Outlined.DirectionsBike
-        WorkoutType.Strength -> Icons.Outlined.FitnessCenter
-        WorkoutType.Walk -> Icons.AutoMirrored.Outlined.DirectionsWalk
-        WorkoutType.Cardio -> Icons.Outlined.MonitorHeart
-        WorkoutType.Hike -> Icons.Outlined.Hiking
-        WorkoutType.Swim -> Icons.Outlined.Pool
-        WorkoutType.Yoga -> Icons.Outlined.SelfImprovement
-        WorkoutType.Hiit -> Icons.Outlined.Bolt
-        WorkoutType.Rowing -> Icons.Outlined.Rowing
-        WorkoutType.Elliptical -> Icons.Outlined.Loop
-        WorkoutType.Other -> Icons.Outlined.Timer
+        SportGroup.Running -> R.string.sport_running
+        SportGroup.Cycling -> R.string.sport_cycling
+        SportGroup.Walking -> R.string.sport_walking
+        SportGroup.Swimming -> R.string.sport_swimming
+        SportGroup.Strength -> R.string.sport_strength
+        SportGroup.Cardio -> R.string.sport_cardio
+        SportGroup.Other -> R.string.sport_other
     }
 
-@Composable
-fun Workout.displayTitle(): String = title.ifBlank { type.displayName() }
+val SportGroup.icon: ImageVector
+    get() = when (this) {
+        SportGroup.Running -> Icons.Outlined.DirectionsRun
+        SportGroup.Cycling -> Icons.Outlined.DirectionsBike
+        SportGroup.Walking -> Icons.Outlined.DirectionsWalk
+        SportGroup.Swimming -> Icons.Outlined.Pool
+        SportGroup.Strength -> Icons.Outlined.FitnessCenter
+        SportGroup.Cardio -> Icons.Outlined.Speed
+        SportGroup.Other -> Icons.Outlined.Sports
+    }
+
+@get:StringRes
+val HealthFeature.labelRes: Int
+    get() = when (this) {
+        HealthFeature.Sleep -> R.string.feature_sleep
+        HealthFeature.Heart -> R.string.feature_heart
+        HealthFeature.Stress -> R.string.feature_stress
+        HealthFeature.Breathing -> R.string.feature_breathing
+        HealthFeature.Hrv -> R.string.feature_hrv
+        HealthFeature.Weight -> R.string.feature_weight
+        HealthFeature.Hydration -> R.string.feature_hydration
+        HealthFeature.Nutrition -> R.string.feature_nutrition
+        HealthFeature.FitnessAge -> R.string.feature_fitness_age
+    }
+
+val HealthFeature.icon: ImageVector
+    get() = when (this) {
+        HealthFeature.Sleep -> Icons.Outlined.Bedtime
+        HealthFeature.Heart -> Icons.Outlined.Favorite
+        HealthFeature.Stress -> Icons.Outlined.SelfImprovement
+        HealthFeature.Breathing -> Icons.Outlined.Air
+        HealthFeature.Hrv -> Icons.Outlined.Timeline
+        HealthFeature.Weight -> Icons.Outlined.MonitorWeight
+        HealthFeature.Hydration -> Icons.Outlined.WaterDrop
+        HealthFeature.Nutrition -> Icons.Outlined.Restaurant
+        HealthFeature.FitnessAge -> Icons.Outlined.HeartBroken
+    }
