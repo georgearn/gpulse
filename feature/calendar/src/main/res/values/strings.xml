@@ -2,19 +2,19 @@
 <resources>
     <string name="calendar_title">Calendar</string>
     <string name="calendar_mode_steps">Steps</string>
+    <string name="calendar_mode_workouts">Workouts</string>
     <string name="calendar_mode_stress">Stress</string>
-    <string name="calendar_mode_floors">Floors</string>
-    <string name="calendar_previous_month">Previous month</string>
-    <string name="calendar_next_month">Next month</string>
-    <string name="calendar_legend_goal">Goal reached</string>
-    <string name="calendar_legend_partial">Partial</string>
-    <string name="calendar_legend_workout">Workout</string>
+    <string name="calendar_previous">Previous month</string>
+    <string name="calendar_next">Next month</string>
     <string name="calendar_day_steps">%1$s steps</string>
-    <string name="calendar_day_floors">%1$d floors</string>
-    <string name="calendar_day_stress">Stress %1$d</string>
-    <string name="calendar_percent_of_goal">%1$d%% of goal</string>
-    <string name="calendar_stress_calm">Calm</string>
-    <string name="calendar_stress_moderate">Moderate</string>
+    <string name="calendar_day_goal">%1$d%% of the goal</string>
+    <string name="calendar_day_distance">Distance</string>
+    <string name="calendar_day_floors">Floors</string>
+    <string name="calendar_day_calories">Calories</string>
+    <string name="calendar_day_stress">Average stress</string>
+    <string name="calendar_day_resting">Resting heart rate</string>
+    <string name="calendar_no_totals">Garmin has no totals for this day.</string>
+    <string name="calendar_workouts">Workouts</string>
     <string name="calendar_no_workouts">No workouts this day.</string>
-    <string name="calendar_no_data">No data for this day.</string>
+    <string name="calendar_cell_description">%1$s, %2$s</string>
 </resources>
