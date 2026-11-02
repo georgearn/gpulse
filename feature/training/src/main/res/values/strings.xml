@@ -62,7 +62,7 @@
     <string name="detail_personal_record">Personal record</string>
     <string name="analysis_title">How it went</string>
     <string name="analysis_summary">%1$d to improve · %2$d ok · %3$d good</string>
-    <string name="analysis_footnote">Guide values. They vary with pace and runner.</string>
+    <string name="analysis_footnote">Bands follow Garmin\'s colour zones; they vary by device.</string>
     <string name="rating_good">Good</string>
     <string name="rating_ok">OK</string>
     <string name="rating_improve">Needs work</string>
@@ -74,7 +74,7 @@
     <string name="analysis_pace_recent">Speed vs recent</string>
     <string name="analysis_load_recent">Load vs recent</string>
     <string name="hint_cadence_good">Efficient</string>
-    <string name="hint_cadence_ok">Aim for 170+</string>
+    <string name="hint_cadence_ok">Aim for 174+</string>
     <string name="hint_cadence_improve">Shorter, quicker steps</string>
     <string name="hint_contact_good">Springy stride</string>
     <string name="hint_contact_ok">Add plyometrics</string>

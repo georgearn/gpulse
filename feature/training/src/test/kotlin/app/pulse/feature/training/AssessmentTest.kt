@@ -24,9 +24,9 @@ class AssessmentTest {
 
     @Test
     fun cadenceBands() {
-        assertEquals(Rating.Good, rating(StatKind.Cadence, run(cadence = 174.0)))
+        assertEquals(Rating.Good, rating(StatKind.Cadence, run(cadence = 175.0)))
         assertEquals(Rating.Ok, rating(StatKind.Cadence, run(cadence = 167.1)))
-        assertEquals(Rating.Improve, rating(StatKind.Cadence, run(cadence = 152.0)))
+        assertEquals(Rating.Improve, rating(StatKind.Cadence, run(cadence = 155.0)))
     }
 
     @Test

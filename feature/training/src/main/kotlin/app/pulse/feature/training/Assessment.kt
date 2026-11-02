@@ -15,12 +15,14 @@ internal enum class StatKind {
 internal data class Assessed(val kind: StatKind, val value: Double, val rating: Rating)
 
 /*
- * Guide values. The running dynamics bands follow the ranges Garmin publishes for cadence, ground contact time, vertical
- * oscillation and vertical ratio; the training effect bands follow Garmin's 0 to 5 scale. They are rough guides: they
- * shift with pace, height and the runner, so a figure just outside a band is not a fault.
+ * Guide values. Garmin grades cadence, ground contact time, vertical oscillation and vertical ratio in five colour zones
+ * that cover percentiles of runners: purple and blue (the better runners) count here as good, green (the middle) as ok,
+ * orange and red as needing work. The cut-offs are those of the Forerunner 970 manual for cadence and ground contact
+ * time, and the manuals' chest-sensor ranges for vertical oscillation and ratio; they differ a little by device and
+ * sensor position. The training effect bands follow Garmin's 0 to 5 scale.
  */
-private const val CADENCE_GOOD = 170.0
-private const val CADENCE_OK = 160.0
+private const val CADENCE_GOOD = 174.0
+private const val CADENCE_OK = 163.0
 private const val CONTACT_GOOD_MS = 248.0
 private const val CONTACT_OK_MS = 277.0
 private const val OSCILLATION_GOOD_CM = 8.1
