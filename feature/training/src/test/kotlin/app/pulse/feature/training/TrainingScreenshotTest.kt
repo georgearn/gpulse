@@ -24,7 +24,7 @@ import java.time.LocalDateTime
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35], qualifiers = "w411dp-h700dp-xxhdpi")
+@Config(sdk = [35], qualifiers = "w411dp-h1400dp-xxhdpi")
 class TrainingScreenshotTest {
     @get:Rule
     val rule = createComposeRule()
@@ -50,5 +50,18 @@ class TrainingScreenshotTest {
         }
         val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
         File("build/screenshots/workout-cards.png").apply { parentFile?.mkdirs() }.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
+    fun analysis() {
+        val base = activity(1, "Treadmill run", SportGroup.Running, 2020.0)
+        val run = base.copy(
+            averageCadence = 167.1, groundContactMs = 261.9, verticalOscillationCm = 8.96, verticalRatio = 7.88, strideLengthCm = 113.6,
+            aerobicEffect = 3.1, heartRateZoneSeconds = listOf(12.0, 17.0, 34.0, 273.0, 319.0), averageSpeed = 3.05, trainingLoad = 67.7,
+        )
+        val usual = List(5) { base.copy(averageSpeed = 2.9, trainingLoad = 90.0) }
+        rule.setContent { PulseTheme(darkTheme = false) { Column(Modifier.padding(20.dp)) { Analysis(assess(run, usual)) } } }
+        val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
+        File("build/screenshots/analysis.png").apply { parentFile?.mkdirs() }.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -18,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -36,6 +38,7 @@ import app.pulse.core.designsystem.format.formatNumber
 import app.pulse.core.designsystem.format.formatPaceWithUnit
 import app.pulse.core.designsystem.format.formatSpeed
 import app.pulse.core.designsystem.format.icon
+import app.pulse.core.designsystem.theme.metricColors
 import app.pulse.core.designsystem.format.labelRes
 import app.pulse.core.model.Activity
 import app.pulse.core.model.ActivitySplit
@@ -61,9 +64,9 @@ fun WorkoutDetailRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 val activity = current.detail.activity
                 Header(activity)
                 KeyFigures(activity, current.detail.minHeartRate)
+                Analysis(assess(activity, current.recent))
                 if (activity.heartRateZoneSeconds.isNotEmpty()) Zones(activity.heartRateZoneSeconds, current.zones)
                 if (activity.aerobicEffect != null || activity.trainingLoad != null) Effect(activity)
-                if (activity.sport == SportGroup.Running && listOf(activity.averageCadence, activity.strideLengthCm, activity.groundContactMs).any { it != null }) Dynamics(activity)
                 if (activity.averagePower != null) Power(activity)
                 if (activity.bestSplits.isNotEmpty()) BestEfforts(activity)
                 val intervals = current.detail.splits.filter { it.durationSeconds > 0 && it.type != "INTERVAL_ACTIVE" }
@@ -170,20 +173,6 @@ private fun EffectBar(label: String, value: Double) {
 private const val EFFECT_MAX = 5.0
 
 @Composable
-private fun Dynamics(activity: Activity) {
-    SectionLabel(stringResource(R.string.detail_dynamics))
-    PulseCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Figure(stringResource(R.string.detail_cadence), activity.averageCadence?.let { stringResource(R.string.detail_cadence_value, it.roundToInt()) })
-            Figure(stringResource(R.string.detail_stride), activity.strideLengthCm?.let { stringResource(R.string.detail_stride_value, formatDecimal(it / 100.0, 2)) })
-            Figure(stringResource(R.string.detail_contact), activity.groundContactMs?.let { stringResource(R.string.detail_contact_value, it.roundToInt()) })
-            Figure(stringResource(R.string.detail_oscillation), activity.verticalOscillationCm?.let { stringResource(R.string.detail_oscillation_value, formatDecimal(it, 1)) })
-            Figure(stringResource(R.string.detail_ratio), activity.verticalRatio?.let { "${formatDecimal(it, 1)}%" })
-        }
-    }
-}
-
-@Composable
 private fun Power(activity: Activity) {
     SectionLabel(stringResource(R.string.detail_power))
     PulseCard(Modifier.fillMaxWidth()) {
@@ -231,4 +220,116 @@ private fun Intervals(splits: List<ActivitySplit>) {
             }
         }
     }
+}
+
+@Composable
+private fun ratingColor(rating: Rating): Color = when (rating) {
+    Rating.Good -> MaterialTheme.metricColors.success
+    Rating.Ok -> MaterialTheme.metricColors.warning
+    Rating.Improve -> MaterialTheme.colorScheme.error
+    Rating.Info -> MaterialTheme.colorScheme.outline
+}
+
+private fun Rating.labelRes(): Int = when (this) {
+    Rating.Good -> R.string.rating_good
+    Rating.Ok -> R.string.rating_ok
+    Rating.Improve -> R.string.rating_improve
+    Rating.Info -> R.string.rating_info
+}
+
+/** Each figure with its verdict and a line on what to do about it, so nothing hides behind an info screen. */
+@Composable
+internal fun Analysis(stats: List<Assessed>) {
+    if (stats.isEmpty()) return
+    SectionLabel(stringResource(R.string.analysis_title))
+    PulseCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            val improve = stats.count { it.rating == Rating.Improve }
+            val ok = stats.count { it.rating == Rating.Ok }
+            val good = stats.count { it.rating == Rating.Good }
+            Text(stringResource(R.string.analysis_summary, improve, ok, good), style = MaterialTheme.typography.titleSmall)
+            stats.forEach { AssessedRow(it) }
+            Text(stringResource(R.string.analysis_footnote), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun AssessedRow(stat: Assessed) {
+    val color = ratingColor(stat.rating)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.padding(top = 5.dp).size(10.dp).background(color))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(stringResource(statName(stat.kind)), style = MaterialTheme.typography.bodyMedium)
+                Text(statValue(stat), style = MaterialTheme.typography.titleSmall)
+            }
+            Text(stringResource(stat.rating.labelRes()), style = MaterialTheme.typography.labelMedium, color = color)
+            Text(stringResource(statHint(stat)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+private fun statName(kind: StatKind): Int = when (kind) {
+    StatKind.Cadence -> R.string.detail_cadence
+    StatKind.GroundContact -> R.string.detail_contact
+    StatKind.VerticalOscillation -> R.string.detail_oscillation
+    StatKind.VerticalRatio -> R.string.detail_ratio
+    StatKind.StrideLength -> R.string.detail_stride
+    StatKind.AerobicEffect -> R.string.analysis_effect
+    StatKind.IntensityMix -> R.string.analysis_mix
+    StatKind.PaceVsRecent -> R.string.analysis_pace_recent
+    StatKind.LoadVsRecent -> R.string.analysis_load_recent
+}
+
+@Composable
+private fun statValue(stat: Assessed): String = when (stat.kind) {
+    StatKind.Cadence -> stringResource(R.string.detail_cadence_value, stat.value.roundToInt())
+    StatKind.GroundContact -> stringResource(R.string.detail_contact_value, stat.value.roundToInt())
+    StatKind.VerticalOscillation -> stringResource(R.string.detail_oscillation_value, formatDecimal(stat.value, 1))
+    StatKind.VerticalRatio -> "${formatDecimal(stat.value, 1)}%"
+    StatKind.StrideLength -> stringResource(R.string.detail_stride_value, formatDecimal(stat.value / 100.0, 2))
+    StatKind.AerobicEffect -> formatDecimal(stat.value, 1)
+    StatKind.IntensityMix -> if (stat.value < 0) stringResource(R.string.analysis_mix_hard, (-stat.value * 100).roundToInt()) else stringResource(R.string.analysis_mix_easy, (stat.value * 100).roundToInt())
+    StatKind.PaceVsRecent, StatKind.LoadVsRecent -> (if (stat.value > 0) "+" else "") + "${(stat.value * 100).roundToInt()}%"
+}
+
+private fun statHint(stat: Assessed): Int = when (stat.kind) {
+    StatKind.Cadence -> when (stat.rating) {
+        Rating.Good -> R.string.hint_cadence_good
+        Rating.Ok -> R.string.hint_cadence_ok
+        else -> R.string.hint_cadence_improve
+    }
+    StatKind.GroundContact -> when (stat.rating) {
+        Rating.Good -> R.string.hint_contact_good
+        Rating.Ok -> R.string.hint_contact_ok
+        else -> R.string.hint_contact_improve
+    }
+    StatKind.VerticalOscillation -> when (stat.rating) {
+        Rating.Good -> R.string.hint_oscillation_good
+        Rating.Ok -> R.string.hint_oscillation_ok
+        else -> R.string.hint_oscillation_improve
+    }
+    StatKind.VerticalRatio -> when (stat.rating) {
+        Rating.Good -> R.string.hint_ratio_good
+        Rating.Ok -> R.string.hint_ratio_ok
+        else -> R.string.hint_ratio_improve
+    }
+    StatKind.StrideLength -> R.string.hint_stride
+    StatKind.AerobicEffect -> when (stat.rating) {
+        Rating.Good -> R.string.hint_effect_good
+        Rating.Ok -> R.string.hint_effect_ok
+        else -> R.string.hint_effect_light
+    }
+    StatKind.IntensityMix -> when (stat.rating) {
+        Rating.Good -> R.string.hint_mix_easy
+        Rating.Ok -> R.string.hint_mix_hard
+        else -> R.string.hint_mix_mixed
+    }
+    StatKind.PaceVsRecent -> when (stat.rating) {
+        Rating.Good -> R.string.hint_pace_faster
+        Rating.Ok -> R.string.hint_pace_same
+        else -> R.string.hint_pace_slower
+    }
+    StatKind.LoadVsRecent -> if (stat.value > 0) R.string.hint_load_heavier else if (stat.value < 0) R.string.hint_load_lighter else R.string.hint_load_same
 }
