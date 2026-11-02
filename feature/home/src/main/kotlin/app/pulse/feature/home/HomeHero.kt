@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Stairs
 import androidx.compose.material.icons.outlined.DirectionsWalk
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material3.Icon
@@ -74,21 +74,13 @@ internal fun HeroCard(state: HomeUiState, onOpenActivity: () -> Unit) {
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
                     HeroStat(Icons.Outlined.DirectionsWalk, metrics.steps, stringResource(R.string.home_steps), steps?.let(::formatNumber) ?: "–", goal?.let { stringResource(R.string.home_steps_goal, formatNumber(it)) })
-                    if (state.intensityWeek != null) {
-                        HeroStat(
-                            Icons.Outlined.Bolt,
-                            metrics.stress,
-                            stringResource(R.string.home_intensity_week),
-                            state.intensityWeek.toString(),
-                            state.intensityGoal?.takeIf { it > 0 }?.let { stringResource(R.string.home_intensity_of, it) },
-                        )
-                    }
+                    today?.floorsUp?.let { HeroStat(Icons.Outlined.Stairs, metrics.hrv, stringResource(R.string.home_floors), it.toString(), null) }
                     today?.caloriesActive?.let { HeroStat(Icons.Outlined.LocalFireDepartment, metrics.heartRate, stringResource(R.string.home_active_calories), formatNumber(it), null) }
                 }
             }
             val extras = listOfNotNull(
                 today?.distanceMeters?.let { stringResource(R.string.home_distance) to formatDistance(it) },
-                today?.floorsUp?.let { stringResource(R.string.home_floors) to it.toString() },
+                state.intensityWeek?.let { stringResource(R.string.home_intensity_week) to stringResource(R.string.home_intensity_value, it, state.intensityGoal ?: 0) }?.takeIf { state.intensityGoal != null && state.intensityGoal > 0 },
             )
             if (extras.isNotEmpty()) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
