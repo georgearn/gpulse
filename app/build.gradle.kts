@@ -1,5 +1,3 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.pulse.android.application)
     alias(libs.plugins.pulse.android.compose)
@@ -7,29 +5,13 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// The weather key lives in local.properties (openweather.key=...), which stays out of version control.
-val openWeatherKey: String = Properties().apply {
-    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
-}.getProperty("openweather.key", "")
-
-// The map token (a Mapbox public token) lives in local.properties too (mapbox.token=...).
-val mapboxToken: String = Properties().apply {
-    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
-}.getProperty("mapbox.token", "")
-
 android {
     namespace = "app.pulse"
-
-    buildFeatures {
-        buildConfig = true
-    }
 
     defaultConfig {
         applicationId = "app.pulse.companion"
         versionCode = 1
         versionName = "0.1.0"
-        buildConfigField("String", "OPENWEATHER_KEY", "\"$openWeatherKey\"")
-        buildConfigField("String", "MAPBOX_TOKEN", "\"$mapboxToken\"")
     }
 
     buildTypes {
@@ -48,6 +30,7 @@ dependencies {
     implementation(project(":feature:training"))
     implementation(project(":feature:calendar"))
     implementation(project(":feature:metrics"))
+    implementation(project(":feature:setup"))
     implementation(project(":feature:settings"))
 
     implementation(libs.androidx.core.ktx)

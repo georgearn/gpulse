@@ -3,9 +3,6 @@ package app.pulse
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -15,29 +12,27 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.pulse.core.designsystem.format.LocalAppLocale
-import app.pulse.core.designsystem.theme.PulseTheme
-import app.pulse.core.model.ThemeMode
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import app.pulse.sync.FOREGROUND_SYNC_MINUTES
-import app.pulse.sync.canSyncWatch
+import app.pulse.core.designsystem.format.LocalAppLocale
+import app.pulse.core.designsystem.format.LocalUnits
+import app.pulse.core.designsystem.theme.PulseTheme
+import app.pulse.core.model.ThemeMode
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
 
-private const val MILLIS_PER_MINUTE = 60_000L
+/** Intent extra set by the key reminder notification: open the Garmin connection screen. */
+internal const val EXTRA_OPEN_CONNECTION = "app.pulse.OPEN_CONNECTION"
 
-/** Intent extra naming the workout to open, set by the new-activity notification. */
-internal const val EXTRA_OPEN_WORKOUT = "app.pulse.OPEN_WORKOUT"
-
-/** Intent extra that makes the app open the watch screen, set by the watch battery notifications. */
-internal const val EXTRA_OPEN_WATCH = "app.pulse.OPEN_WATCH"
+private const val FOREGROUND_REFRESH_CHECK_MILLIS = 15 * 60_000L
 
 /** Languages the interface strings are actually translated into. */
 private val TRANSLATED_LANGUAGES = setOf("en")
@@ -47,32 +42,28 @@ class MainActivity : AppCompatActivity() {
 
     private val viewModel: MainViewModel by viewModels()
 
-    /** The workout a tapped "new activity" notification asked for, until the app has opened it. */
-    private var workoutToOpen by mutableStateOf<String?>(null)
+    private var openConnection by mutableStateOf(false)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        workoutToOpen = launchTarget(intent) ?: workoutToOpen
+        if (intent.getBooleanExtra(EXTRA_OPEN_CONNECTION, false)) openConnection = true
     }
-
-    /** What a tapped notification asked for: "workout:<id>" or "watch", null for an ordinary start. */
-    private fun launchTarget(intent: Intent?): String? =
-        intent?.getStringExtra(EXTRA_OPEN_WORKOUT)?.let { "workout:$it" }
-            ?: if (intent?.getBooleanExtra(EXTRA_OPEN_WATCH, false) == true) "watch" else null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        workoutToOpen = launchTarget(intent)
+        openConnection = intent?.getBooleanExtra(EXTRA_OPEN_CONNECTION, false) == true
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (true) {
-                    if (canSyncWatch()) viewModel.syncIfEnabled()
-                    delay(FOREGROUND_SYNC_MINUTES * MILLIS_PER_MINUTE)
+                    viewModel.refreshIfStale()
+                    delay(FOREGROUND_REFRESH_CHECK_MILLIS)
                 }
             }
         }
         setContent {
-            val preferences by viewModel.preferences.collectAsStateWithLifecycle()
+            val loaded by viewModel.preferences.collectAsStateWithLifecycle()
+            val units by viewModel.units.collectAsStateWithLifecycle()
+            val preferences = loaded ?: return@setContent
             val darkTheme = when (preferences.themeMode) {
                 ThemeMode.System -> isSystemInDarkTheme()
                 ThemeMode.Light -> false
@@ -94,9 +85,13 @@ class MainActivity : AppCompatActivity() {
                     else -> Locale.ENGLISH
                 }
             }
-            CompositionLocalProvider(LocalAppLocale provides locale) {
+            CompositionLocalProvider(LocalAppLocale provides locale, LocalUnits provides units) {
                 PulseTheme(darkTheme = darkTheme, palette = preferences.palette) {
-                    PulseApp(launchTarget = workoutToOpen, onLaunched = { workoutToOpen = null })
+                    PulseApp(
+                        setupDone = preferences.setupDone,
+                        openConnection = openConnection,
+                        onConnectionOpened = { openConnection = false },
+                    )
                 }
             }
         }

@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.pulse.R
@@ -18,34 +19,25 @@ internal data object HomeDestination
 internal data object CalendarDestination
 
 @Serializable
-internal data class TrainingDestination(val tab: Int = 0)
+internal data object HealthDestination
+
+@Serializable
+internal data object TrainingDestination
 
 @Serializable
 internal data object SettingsDestination
 
 @Serializable
-internal data object HomeEditDestination
+internal data class HealthDetailDestination(val topic: String)
 
 @Serializable
-internal data object LogWorkoutDestination
+internal data class WorkoutDetailDestination(val workoutId: Long)
 
 @Serializable
-internal data object PairingDestination
+internal data object ConnectionDestination
 
 @Serializable
-internal data object WatchFilesDestination
-
-@Serializable
-internal data object WatchMenuDestination
-
-@Serializable
-internal data object NotificationAppsDestination
-
-@Serializable
-internal data class MetricsDestination(val metric: String)
-
-@Serializable
-internal data class WorkoutDetailDestination(val workoutId: String)
+internal data object FeaturesDestination
 
 internal enum class TopLevelDestination(
     val route: Any,
@@ -55,6 +47,7 @@ internal enum class TopLevelDestination(
 ) {
     Home(HomeDestination, HomeDestination::class, R.string.nav_home, Icons.Outlined.Home),
     Calendar(CalendarDestination, CalendarDestination::class, R.string.nav_calendar, Icons.Outlined.CalendarMonth),
-    Training(TrainingDestination(), TrainingDestination::class, R.string.nav_training, Icons.Outlined.FitnessCenter),
+    Health(HealthDestination, HealthDestination::class, R.string.nav_health, Icons.Outlined.MonitorHeart),
+    Training(TrainingDestination, TrainingDestination::class, R.string.nav_training, Icons.Outlined.FitnessCenter),
     Settings(SettingsDestination, SettingsDestination::class, R.string.nav_settings, Icons.Outlined.Settings),
 }

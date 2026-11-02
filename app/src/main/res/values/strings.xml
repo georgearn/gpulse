@@ -1,37 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">GPulse</string>
-    <string name="live_channel">Watch connection</string>
-    <string name="live_title">Connected to your watch</string>
-    <string name="live_text">Phone notifications are being sent to the watch</string>
-    <string name="find_phone_channel">Find my phone</string>
-    <string name="find_phone_title">Your watch is looking for this phone</string>
-    <string name="find_phone_text">Tap to stop the sound</string>
-    <string name="find_phone_stop">Stop</string>
-    <string name="watch_alert_channel">Watch connection</string>
-    <string name="battery_channel">Watch battery</string>
-    <string name="battery_watch_fallback">watch</string>
-    <string name="battery_low_title">Low Device Battery</string>
-    <string name="battery_low_text">Your %1$s battery is low.</string>
-    <string name="battery_low_pulse_ox_text">Your %1$s battery is low. To conserve battery, Pulse Ox has been turned off. Consider charging soon.</string>
-    <string name="battery_very_low_title">Very Low Battery</string>
-    <string name="battery_very_low_text">Your %1$s battery is very low. You may want to consider charging soon.</string>
-    <string name="battery_charged_title">Device Battery Charged</string>
-    <string name="battery_charged_text">Your %1$s battery is fully charged.</string>
-    <string name="new_activity_channel">New activities</string>
-    <string name="new_activity_title">New activity</string>
-    <string name="new_activity_minutes">%1$d min</string>
-    <string name="calibrate_title">Calibrate treadmill distance</string>
-    <string name="calibrate_message">Enter your treadmill distance for this activity to get more accurate distances for future runs.</string>
-    <string name="calibrate_distance_label">Distance shown on the treadmill (km)</string>
-    <string name="calibrate_error">The distance cannot be half or double the distance captured on the device.</string>
-    <string name="calibrate_not_sent">The watch is not connected. Try again when it is.</string>
-    <string name="calibrate_save">Send to watch</string>
-    <string name="calibrate_later">Not now</string>
-    <string name="watch_disconnected">Watch disconnected</string>
-    <string name="watch_reconnected">Watch reconnected</string>
     <string name="nav_home">Home</string>
     <string name="nav_calendar">Calendar</string>
+    <string name="nav_health">Health</string>
     <string name="nav_training">Training</string>
     <string name="nav_settings">Settings</string>
+    <string name="key_channel">Garmin key reminders</string>
+    <string name="key_expiring_title">Your Garmin key runs out soon</string>
+    <string name="key_expiring_text">%1$d days left. Create a new key at Garmin and replace it in the app.</string>
+    <string name="key_expired_title">Your Garmin key has expired</string>
+    <string name="key_expired_text">The app cannot fetch new data until you add a new key.</string>
+    <string name="key_rejected_title">Garmin no longer accepts your key</string>
+    <string name="key_rejected_text">Create a new key at Garmin and add it in the app.</string>
 </resources>
