@@ -23,6 +23,7 @@
     <string name="heart_resting">Resting heart rate</string>
     <string name="heart_day_range">Lowest and highest</string>
     <string name="stress_average">Average stress</string>
+    <string name="stress_peak">Peak reading</string>
     <string name="stress_max">Highest</string>
     <string name="stress_distribution">How the day was spent</string>
     <string name="stress_rest">Rest</string>

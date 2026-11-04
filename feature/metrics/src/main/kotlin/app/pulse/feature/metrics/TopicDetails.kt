@@ -42,7 +42,6 @@ internal fun ActivityDetail(state: DetailUiState, onSelect: (LocalDate) -> Unit)
     if (day != null) {
         PulseCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
-                FigureRow(stringResource(R.string.act_steps), day.steps?.let(::formatNumber))
                 FigureRow(stringResource(R.string.act_distance), day.distanceMeters?.let { formatDistance(it) })
                 FigureRow(stringResource(R.string.act_floors), day.floorsUp?.toString())
                 FigureRow(stringResource(R.string.act_calories_total), day.caloriesTotal?.let(::formatNumber))
@@ -61,7 +60,6 @@ internal fun HeartDetail(state: DetailUiState, onSelect: (LocalDate) -> Unit) {
     if (day?.restingHeartRate != null) {
         PulseCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
-                FigureRow(stringResource(R.string.heart_resting), "${day.restingHeartRate} bpm")
                 FigureRow(stringResource(R.string.heart_day_range), if (day.minHeartRate != null && day.maxHeartRate != null) "${day.minHeartRate} - ${day.maxHeartRate} bpm" else null)
             }
         }
@@ -97,7 +95,7 @@ internal fun StressDetail(state: DetailUiState, onSelect: (LocalDate) -> Unit) {
                     },
                 )
             }
-            FigureRow(stringResource(R.string.stress_max), day.stressMax?.toString())
+            FigureRow(stringResource(R.string.stress_peak), day.stressMax?.toString())
         }
     }
     val zones = listOf(
@@ -280,11 +278,11 @@ internal fun WeightDetail(state: DetailUiState) {
         NoData()
         return
     }
-    DayLine(state, state.weight.map { it.kg.toFloat() }.let { series -> if (series.size >= 2) series else series + series }, format = { formatWeight(it.toDouble()) })
+    val lastOfDay = state.weight.associateBy { it.date }
+    DayLine(state, state.dates.map { lastOfDay[it]?.kg?.toFloat() }, format = { formatWeight(it.toDouble()) })
     val latest = state.weight.last()
     PulseCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
-            FigureRow(stringResource(R.string.weight_entries), formatWeight(latest.kg))
             FigureRow(stringResource(R.string.weight_bmi), latest.bmi?.let { formatDecimal(it) })
             FigureRow(stringResource(R.string.weight_body_fat), latest.bodyFatPercent?.let { "${formatDecimal(it)}%" })
             FigureRow(stringResource(R.string.weight_body_water), latest.bodyWaterPercent?.let { "${formatDecimal(it)}%" })

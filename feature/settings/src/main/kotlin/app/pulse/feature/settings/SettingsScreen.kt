@@ -85,9 +85,6 @@ private fun GarminGroup(state: SettingsUiState, viewModel: SettingsViewModel, on
         left != null -> stringResource(R.string.settings_connection_ok, left)
         else -> stringResource(R.string.settings_connection_none)
     }
-    val updated = state.status.lastSuccessMillis?.let {
-        stringResource(R.string.settings_refresh_updated, formatAgo(it))
-    } ?: stringResource(R.string.settings_refresh_never)
     SettingsGroup(stringResource(R.string.settings_group_garmin)) {
         SettingsRow(Icons.Outlined.Key, stringResource(R.string.settings_connection), supporting = connection, onClick = onOpenConnection)
         SettingsRow(
@@ -95,12 +92,6 @@ private fun GarminGroup(state: SettingsUiState, viewModel: SettingsViewModel, on
             stringResource(R.string.settings_features),
             supporting = stringResource(R.string.settings_features_value, state.preferences.healthFeatures.size, state.preferences.sportGroups.size),
             onClick = onOpenFeatures,
-        )
-        SettingsRow(
-            Icons.Outlined.Refresh,
-            stringResource(if (state.status.running) R.string.settings_refresh_running else R.string.settings_refresh),
-            supporting = updated,
-            onClick = if (state.status.running) null else viewModel::onRefresh,
         )
     }
 }

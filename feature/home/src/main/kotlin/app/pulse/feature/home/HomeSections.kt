@@ -61,13 +61,6 @@ internal fun WeekCard(week: WeekTotals, strip: WeekStrip) {
                         Text(formatDuration(week.seconds), style = MaterialTheme.typography.titleLarge)
                         if (week.meters > 0) Text(formatDistance(week.meters), style = MaterialTheme.typography.titleLarge)
                     }
-                    week.bySport.forEach { sport ->
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            TintedIcon(sport.sport.icon, sport.sport.tint, size = 28.dp)
-                            Text(stringResource(sport.sport.labelRes), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                            Text(formatDuration(sport.seconds), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
                 }
             }
         }

@@ -75,7 +75,7 @@ internal fun RangeStats(values: List<Float?>, format: @Composable (Float) -> Str
 internal fun StatBlock(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.titleLarge)
+        Text(value, style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -122,16 +122,11 @@ internal fun DayLine(state: DetailUiState, values: List<Float?>, invert: Boolean
     }
 }
 
-/** The first and last day of the range, and under them the selected day with its own figure. */
+/** The selected day with its own figure; the range itself is already chosen in the tabs above. */
 @Composable
 private fun DateCaption(state: DetailUiState, values: List<Float?>, format: @Composable (Float) -> String) {
-    val short = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(appLocale())
     val long = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(appLocale())
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(state.dates.first().format(short), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(state.dates.last().format(short), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
         val index = state.dates.indexOf(state.selected).takeIf { it >= 0 } ?: state.dates.lastIndex
         val value = values.getOrNull(index)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

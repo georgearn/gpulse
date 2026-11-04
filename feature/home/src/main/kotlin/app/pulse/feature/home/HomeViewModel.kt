@@ -68,8 +68,9 @@ internal class HomeViewModel @Inject constructor(
                 HeroChart.Weight -> (weightByDate[date] ?: carried).also { carried = it }
             }
         }
+        // The tiles below already chart every health feature, so the hero covers only the daily activity totals.
         val charts = HeroChart.entries
-            .filter { it.feature == null || it.feature in prefs.healthFeatures }
+            .filter { it.feature == null }
             .map { HeroChartData(it, dates, series(it)) }
             .filter { it.values.any { value -> value != null } }
         HomeUiState(
