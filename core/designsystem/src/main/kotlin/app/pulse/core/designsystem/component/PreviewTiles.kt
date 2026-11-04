@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 class PreviewTile(
@@ -37,17 +38,17 @@ class PreviewTile(
 
 /** Row of equal-width visual choices; the selected one gets an accent frame and a check. */
 @Composable
-fun PreviewTileRow(tiles: List<PreviewTile>, modifier: Modifier = Modifier) {
+fun PreviewTileRow(tiles: List<PreviewTile>, modifier: Modifier = Modifier, tileHeight: Dp = 84.dp) {
     Row(
         modifier = modifier.fillMaxWidth().selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        tiles.forEach { tile -> Tile(tile, Modifier.weight(1f)) }
+        tiles.forEach { tile -> Tile(tile, tileHeight, Modifier.weight(1f)) }
     }
 }
 
 @Composable
-private fun Tile(tile: PreviewTile, modifier: Modifier) {
+private fun Tile(tile: PreviewTile, height: Dp, modifier: Modifier) {
     val scheme = MaterialTheme.colorScheme
     val accent = MaterialTheme.accent
     val onAccent = MaterialTheme.onAccent
@@ -60,7 +61,7 @@ private fun Tile(tile: PreviewTile, modifier: Modifier) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(84.dp)
+                .height(height)
                 .clip(MaterialTheme.shapes.medium)
                 .border(frame, MaterialTheme.shapes.medium),
         ) {

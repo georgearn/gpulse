@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.pulse.core.designsystem.component.PulseCard
-import app.pulse.core.designsystem.component.PulseSwitch
+import androidx.compose.material3.Switch
 import app.pulse.core.designsystem.component.ScreenHeader
 import app.pulse.core.designsystem.format.labelRes
 
@@ -58,7 +58,7 @@ fun HomeEditRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     }
                     Row(
                         Modifier.toggleable(value = visible, role = Role.Switch, onValueChange = { viewModel.onVisible(key, it) }).padding(horizontal = 8.dp, vertical = 12.dp),
-                    ) { PulseSwitch(checked = visible) }
+                    ) { Switch(checked = visible, onCheckedChange = null) }
                 }
             }
         }

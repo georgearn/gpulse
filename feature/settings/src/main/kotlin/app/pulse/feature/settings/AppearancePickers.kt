@@ -57,6 +57,7 @@ internal fun PalettePicker(selected: ColorPalette, onSelect: (ColorPalette) -> U
                     }
                 }
             },
+            tileHeight = 42.dp,
         )
     }
 }

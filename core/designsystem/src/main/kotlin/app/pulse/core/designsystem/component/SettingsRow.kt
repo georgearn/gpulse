@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -127,7 +128,7 @@ fun SettingsSwitchRow(
         title = title,
         supporting = supporting,
         modifier = modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
-        trailing = { PulseSwitch(checked = checked) },
+        trailing = { Switch(checked = checked, onCheckedChange = null) },
     )
 }
 
