@@ -4,6 +4,7 @@ import app.pulse.core.model.SportGroup
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -130,5 +131,20 @@ class MappersTest {
         assertNotNull(fitnessAgeOf(read("fitness-age.json")))
         assertEquals(5, heartRateZonesOf(read("hr-zones.json"))!!.floors.size)
         assertEquals(0, (read("sleep-summaries.json") as JsonArray).mapNotNull { sleepNightOf(it) }.size)
+    }
+
+    @Test
+    fun `a day the watch was not worn has no readings`() {
+        val day = daySummaryOf(
+            Json.parseToJsonElement(
+                """{"calendarDate":"2026-11-01","stress":{"avgLevel":-1,"maxLevel":-1},"heartRate":{"restingValue":-1,"minValue":-1,"maxValue":-2},"respiration":{"avgValue":-1},"pulseOx":{"avgValue":-1}}""",
+            ).jsonObject,
+        )!!
+        assertNull(day.stressAverage)
+        assertNull(day.stressMax)
+        assertNull(day.restingHeartRate)
+        assertNull(day.maxHeartRate)
+        assertNull(day.respirationAverage)
+        assertNull(day.spo2Average)
     }
 }

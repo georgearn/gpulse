@@ -27,14 +27,14 @@ fun daySummaryOf(day: JsonObject): DaySummary? {
         caloriesTotal = calories?.whole("burnedTotal"),
         caloriesActive = calories?.whole("burnedActive"),
         caloriesResting = calories?.whole("burnedResting"),
-        restingHeartRate = heart?.whole("restingValue"),
-        minHeartRate = heart?.whole("minValue"),
-        maxHeartRate = heart?.whole("maxValue"),
+        restingHeartRate = heart?.reading("restingValue"),
+        minHeartRate = heart?.reading("minValue"),
+        maxHeartRate = heart?.reading("maxValue"),
         moderateMinutes = intensity?.whole("moderate"),
         vigorousMinutes = intensity?.whole("vigorous"),
         intensityGoal = intensity?.whole("goal"),
-        stressAverage = stress?.whole("avgLevel"),
-        stressMax = stress?.whole("maxLevel"),
+        stressAverage = stress?.reading("avgLevel"),
+        stressMax = stress?.reading("maxLevel"),
         stressQualifier = stress?.text("qualifier"),
         stressRestShare = stress?.number("restProportion"),
         stressLowShare = stress?.number("lowStressProportion"),
@@ -44,12 +44,18 @@ fun daySummaryOf(day: JsonObject): DaySummary? {
         stressLowMs = stress?.long("lowStressDurationInMillis"),
         stressMediumMs = stress?.long("mediumStressDurationInMillis"),
         stressHighMs = stress?.long("highStressDurationInMillis"),
-        respirationAverage = breathing?.whole("avgValue"),
-        respirationMin = breathing?.whole("minValue"),
-        respirationMax = breathing?.whole("maxValue"),
-        spo2Average = oxygen?.whole("avgValue"),
-        spo2Min = oxygen?.whole("minValue"),
+        respirationAverage = breathing?.reading("avgValue"),
+        respirationMin = breathing?.reading("minValue"),
+        respirationMax = breathing?.reading("maxValue"),
+        spo2Average = oxygen?.reading("avgValue"),
+        spo2Min = oxygen?.reading("minValue"),
         hydrationMl = water?.whole("consumedInMl"),
         hydrationGoalMl = water?.whole("goalInMl"),
     )
 }
+
+/**
+ * A sensor reading. Garmin writes -1 (no reading) or -2 (too much movement) where the watch measured nothing, for
+ * example on a day it was not worn, so a negative value means no data, not a value.
+ */
+private fun JsonObject.reading(key: String): Int? = whole(key)?.takeIf { it >= 0 }
