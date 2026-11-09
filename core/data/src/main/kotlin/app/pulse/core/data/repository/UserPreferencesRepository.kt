@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -33,6 +34,7 @@ interface UserPreferencesRepository {
     suspend fun setKeyExpiresOn(date: LocalDate?)
     suspend fun setSetupDone(done: Boolean)
     suspend fun setHomeLayout(order: List<String>, hidden: Set<String>)
+    suspend fun setMinHeartRate(bpm: Int?)
 }
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
@@ -54,7 +56,12 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
             keyExpiresOn = prefs[KEY_EXPIRES_ON]?.let(LocalDate::ofEpochDay),
             homeOrder = prefs[HOME_ORDER]?.split(",")?.filter { it.isNotBlank() }.orEmpty(),
             homeHidden = prefs[HOME_HIDDEN].orEmpty(),
+            minHeartRate = prefs[MIN_HEART_RATE],
         )
+    }
+
+    override suspend fun setMinHeartRate(bpm: Int?) {
+        context.dataStore.edit { if (bpm == null) it.remove(MIN_HEART_RATE) else it[MIN_HEART_RATE] = bpm }
     }
 
     override suspend fun setThemeMode(mode: ThemeMode) {
@@ -99,6 +106,7 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
     private companion object {
         val HOME_ORDER = stringPreferencesKey("home_order")
         val HOME_HIDDEN = stringSetPreferencesKey("home_hidden")
+        val MIN_HEART_RATE = intPreferencesKey("min_heart_rate")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val PALETTE = stringPreferencesKey("color_palette")
         val LANGUAGE_TAG = stringPreferencesKey("language_tag")

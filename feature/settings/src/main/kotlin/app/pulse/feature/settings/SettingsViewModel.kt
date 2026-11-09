@@ -23,7 +23,7 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
-internal enum class SettingsDialog { Language, Units, ClearData }
+internal enum class SettingsDialog { Language, Units, MinHeartRate, ClearData }
 
 internal enum class DataNotice { Saved, Loaded, SaveFailed, LoadFailed }
 
@@ -70,6 +70,11 @@ internal class SettingsViewModel @Inject constructor(
     fun onUnitsSelected(key: String) {
         dialog.value = null
         launch { preferences.setUnitSystem(UnitSystem.entries.firstOrNull { it.name == key }) }
+    }
+
+    fun onMinHeartRateSelected(key: String) {
+        dialog.value = null
+        launch { preferences.setMinHeartRate(key.toIntOrNull()) }
     }
 
     fun onRefresh() = launch { repository.refresh() }

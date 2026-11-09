@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Key
@@ -62,6 +63,12 @@ fun SettingsRoute(onOpenConnection: () -> Unit, onOpenFeatures: () -> Unit, modi
         }
         item {
             SettingsGroup(stringResource(R.string.settings_group_data)) {
+                SettingsRow(
+                    icon = Icons.Outlined.Favorite,
+                    title = stringResource(R.string.settings_min_hr),
+                    supporting = state.preferences.minHeartRate?.let { stringResource(R.string.settings_min_hr_on, it) } ?: stringResource(R.string.settings_min_hr_hint),
+                    onClick = { viewModel.onOpenDialog(SettingsDialog.MinHeartRate) },
+                )
                 DataRows(state, viewModel)
                 SettingsRow(
                     icon = Icons.Outlined.Delete,

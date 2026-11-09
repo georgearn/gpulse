@@ -34,6 +34,8 @@ private data class Choice(val key: String, val label: String)
 
 private const val FOLLOW_ACCOUNT = "account"
 
+private val MIN_HEART_RATE_OPTIONS = listOf(40, 45, 50, 55, 60)
+
 @Composable
 internal fun SettingsDialogs(state: SettingsUiState, actions: SettingsViewModel) {
     val prefs = state.preferences
@@ -44,6 +46,13 @@ internal fun SettingsDialogs(state: SettingsUiState, actions: SettingsViewModel)
                 UnitSystem.entries.map { Choice(it.name, stringResource(unitsLabel(it))) },
             selectedKey = prefs.unitSystem?.name ?: FOLLOW_ACCOUNT,
             onSelect = actions::onUnitsSelected,
+            onDismiss = actions::onDismissDialog,
+        )
+        SettingsDialog.MinHeartRate -> ChoiceDialog(
+            title = stringResource(R.string.settings_min_hr),
+            choices = listOf(Choice("", stringResource(R.string.settings_min_hr_off))) + MIN_HEART_RATE_OPTIONS.map { Choice(it.toString(), stringResource(R.string.settings_min_hr_option, it)) },
+            selectedKey = prefs.minHeartRate?.toString() ?: "",
+            onSelect = actions::onMinHeartRateSelected,
             onDismiss = actions::onDismissDialog,
         )
         SettingsDialog.Language -> ChoiceDialog(

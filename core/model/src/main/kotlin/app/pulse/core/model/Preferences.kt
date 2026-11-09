@@ -28,6 +28,8 @@ data class UserPreferences(
     val homeOrder: List<String> = emptyList(),
     /** Blocks on Home the user switched off. */
     val homeHidden: Set<String> = emptySet(),
+    /** Heart rates below this are treated as false readings, for example from a watch lying on a sofa; null keeps everything. */
+    val minHeartRate: Int? = null,
 )
 
 /** The subjects of the Health tab: the activity totals that are always there, plus each optional health feature. */

@@ -24,6 +24,11 @@
     <string name="settings_palette_material_you">Material You</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_system">System default</string>
+    <string name="settings_min_hr">Ignore low heart rates</string>
+    <string name="settings_min_hr_hint">Off. Leave out readings that cannot be yours.</string>
+    <string name="settings_min_hr_on">Readings below %1$d bpm are left out</string>
+    <string name="settings_min_hr_off">Off</string>
+    <string name="settings_min_hr_option">Below %1$d bpm</string>
     <string name="settings_units">Units</string>
     <string name="settings_units_account">Same as the Garmin account</string>
     <string name="settings_units_metric">Metric</string>

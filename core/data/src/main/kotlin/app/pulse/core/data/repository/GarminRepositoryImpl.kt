@@ -37,7 +37,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -109,8 +111,17 @@ internal class GarminRepositoryImpl @Inject constructor(
                 publish()
                 mutableStatus.value = mutableStatus.value.copy(loaded = true, lastSuccessMillis = lastSuccess)
             }
+            // The user's floor for believable heart rates; changing it re-reads the days without a new download.
+            preferences.preferences.map { it.minHeartRate }.distinctUntilChanged().collect { floor ->
+                lock.withLock {
+                    minHeartRate = floor
+                    publish()
+                }
+            }
         }
     }
+
+    private var minHeartRate: Int? = null
 
     override suspend fun refresh(features: Set<HealthFeature>?) = lock.withLock {
         if (!keys.hasKey()) {
@@ -294,7 +305,7 @@ internal class GarminRepositoryImpl @Inject constructor(
     private fun save(set: RawSet) = cache.write(set.file, JsonObject(set.entries))
 
     private fun publish() {
-        mutableDays.value = dayRaw.entries.values.mapNotNull(::daySummaryOf).sortedBy { it.date }
+        mutableDays.value = dayRaw.entries.values.mapNotNull(::daySummaryOf).map { it.withoutHeartRatesBelow(minHeartRate) }.sortedBy { it.date }
         mutableActivities.value = activityRaw.entries.values.mapNotNull(::activityOf).sortedByDescending { it.startedAt }
         mutableSleep.value = sleepRaw.entries.values.mapNotNull { sleepNightOf(it) }.sortedBy { it.date }
         mutableHrv.value = hrvRaw.entries.values.flatMap { hrvNightsOf(it) }.sortedBy { it.date }
@@ -320,4 +331,11 @@ internal class GarminRepositoryImpl @Inject constructor(
         const val ZONES_FILE = "zones.json"
         const val PROFILE_FILE = "profile.json"
     }
+}
+
+/** The day with any resting, lowest or highest heart rate under [floor] dropped, as a false reading is not data. */
+private fun DaySummary.withoutHeartRatesBelow(floor: Int?): DaySummary {
+    if (floor == null) return this
+    fun keep(bpm: Int?) = bpm?.takeIf { it >= floor }
+    return copy(restingHeartRate = keep(restingHeartRate), minHeartRate = keep(minHeartRate), maxHeartRate = keep(maxHeartRate))
 }
