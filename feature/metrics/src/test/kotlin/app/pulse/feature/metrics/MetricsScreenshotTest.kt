@@ -12,6 +12,10 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.theme.PulseTheme
 import app.pulse.core.model.DaySummary
+import app.pulse.core.model.Activity
+import app.pulse.core.model.HeartRateZones
+import app.pulse.core.model.SportGroup
+import java.time.LocalDateTime
 import app.pulse.core.model.FitnessAge
 import app.pulse.core.model.FitnessAgeFactor
 import app.pulse.core.model.HealthTopic
@@ -53,6 +57,17 @@ class MetricsScreenshotTest {
         sleep = dates.takeLast(5).map { SleepNight(it, 0L, 0L, 25_000, 5_000, 12_000, 6_000, 2_000, 3, 52, 94, 14, 18, 480) },
         weight = dates.takeLast(4).mapIndexed { i, date -> WeightEntry(date, i.toLong(), 91.0 + i * 0.1, 27.0, null, null, null, null) },
         fitnessAge = FitnessAge(null, 31.9, 32, 25.6, 31.9, listOf(FitnessAgeFactor("bmi", 27.0, 21.0, 28.8), FitnessAgeFactor("rhr", 68.0, 65.0, 31.7), FitnessAgeFactor("vigorousMinutesAvg", 19.0, 75.0, 30.0))),
+        zones = HeartRateZones(listOf(108, 118, 138, 158, 177), 197, 108, 170),
+        activities = listOf(
+            Activity(
+                id = 1, name = "Run", typeKey = "running", sport = SportGroup.Running, startedAt = LocalDateTime.now().minusDays(1), durationSeconds = 2400.0, movingSeconds = null,
+                distanceMeters = 6000.0, averageSpeed = 3.0, maxSpeed = null, averageHeartRate = 156, maxHeartRate = 182, calories = 400, steps = null, elevationGain = null,
+                elevationLoss = null, averageCadence = null, maxCadence = null, averagePower = null, maxPower = null, normalizedPower = null, strideLengthCm = null,
+                groundContactMs = null, verticalOscillationCm = null, verticalRatio = null, aerobicEffect = null, anaerobicEffect = null, trainingEffectLabel = null,
+                trainingLoad = null, bodyBatteryChange = null, lapCount = null, locationName = null, isPersonalRecord = false, isManual = false,
+                heartRateZoneSeconds = listOf(120.0, 600.0, 900.0, 600.0, 180.0), bestSplits = emptyList(), strokes = null,
+            ),
+        ),
         selected = dates.last(),
     )
 
@@ -63,6 +78,8 @@ class MetricsScreenshotTest {
     }
 
     @Test fun activity() = render("activity", HealthTopic.Activity) { ActivityDetail(it) {} }
+
+    @Test fun heart() = render("heart", HealthTopic.Heart) { HeartDetail(it) {} }
 
     @Test fun stress() = render("stress", HealthTopic.Stress) { StressDetail(it) {} }
 

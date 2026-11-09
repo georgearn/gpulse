@@ -55,13 +55,112 @@ internal fun ActivityDetail(state: DetailUiState, onSelect: (LocalDate) -> Unit)
 
 @Composable
 internal fun HeartDetail(state: DetailUiState, onSelect: (LocalDate) -> Unit) {
-    DayLine(state, state.days.map { it?.restingHeartRate?.toFloat() }) { "${it.roundToInt()} bpm" }
+    val resting = state.days.map { it?.restingHeartRate?.toFloat() }
+    if (resting.all { it == null } && state.days.all { it?.maxHeartRate == null }) {
+        NoData()
+        return
+    }
+    SectionLabel(stringResource(R.string.heart_resting))
+    DayLine(state, resting, invert = true) { "${it.roundToInt()} bpm" }
     val day = state.dayOf(state.selected)
-    if (day?.restingHeartRate != null) {
+    val zones = state.zones
+    if (day?.minHeartRate != null && day.maxHeartRate != null) {
+        PulseCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.heart_day_range), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(verticalAlignment = androidx.compose.ui.Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("${day.minHeartRate} - ${day.maxHeartRate}", style = MaterialTheme.typography.headlineSmall)
+                    Text("bpm", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 3.dp))
+                }
+                if (zones?.maxHeartRate != null && zones.floors.size >= ZONE_COUNT) ZoneRangeBar(zones, day.minHeartRate!!, day.maxHeartRate!!)
+                val others = state.days.filter { it != null && it.date != day.date }.mapNotNull { it?.restingHeartRate }
+                val rest = day.restingHeartRate
+                if (rest != null && others.isNotEmpty()) {
+                    val diff = rest - others.average().roundToInt()
+                    FigureRow(stringResource(R.string.heart_resting_vs), when {
+                        diff == 0 -> stringResource(R.string.stress_same)
+                        diff > 0 -> stringResource(R.string.heart_higher, diff)
+                        else -> stringResource(R.string.heart_lower, -diff)
+                    })
+                }
+            }
+        }
+    }
+    val workoutsWithHeart = state.activities.filter { it.averageHeartRate != null }
+    val zoneSeconds = (0 until ZONE_COUNT).map { zone -> state.activities.sumOf { it.heartRateZoneSeconds.getOrNull(zone) ?: 0.0 } }
+    if (zoneSeconds.sum() > 0) {
+        SectionLabel(stringResource(R.string.heart_training))
+        PulseCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                val total = zoneSeconds.sum()
+                zoneSeconds.forEachIndexed { index, seconds ->
+                    val floor = zones?.floors?.getOrNull(index)
+                    val ceiling = zones?.floors?.getOrNull(index + 1)?.minus(1) ?: zones?.maxHeartRate
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Column(Modifier.width(84.dp)) {
+                            Text(stringResource(R.string.heart_zone, index + 1), style = MaterialTheme.typography.bodyMedium)
+                            if (floor != null && ceiling != null) Text("$floor-$ceiling", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Box(Modifier.weight(1f).height(10.dp).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))) {
+                            Box(Modifier.fillMaxWidth((seconds / total).toFloat().coerceIn(0f, 1f)).fillMaxHeight().background(zoneColor(index)))
+                        }
+                        Text(formatDuration(seconds.roundToInt()), style = MaterialTheme.typography.titleSmall, modifier = Modifier.width(64.dp), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                    }
+                }
+                val average = workoutsWithHeart.mapNotNull { it.averageHeartRate }.average().takeIf { !it.isNaN() }?.roundToInt()
+                FigureRow(stringResource(R.string.heart_workout_average), average?.let { "$it bpm" })
+                FigureRow(stringResource(R.string.heart_workout_max), state.activities.mapNotNull { it.maxHeartRate }.maxOrNull()?.let { "$it bpm" })
+            }
+        }
+    }
+    if (zones != null && (zones.maxHeartRate != null || zones.floors.isNotEmpty())) {
+        SectionLabel(stringResource(R.string.heart_zones_title))
         PulseCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
-                FigureRow(stringResource(R.string.heart_day_range), if (day.minHeartRate != null && day.maxHeartRate != null) "${day.minHeartRate} - ${day.maxHeartRate} bpm" else null)
+                zones.floors.take(ZONE_COUNT).forEachIndexed { index, floor ->
+                    val ceiling = zones.floors.getOrNull(index + 1)?.minus(1) ?: zones.maxHeartRate
+                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(Modifier.size(10.dp).background(zoneColor(index)))
+                        Text(stringResource(R.string.heart_zone, index + 1), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        Text(if (ceiling != null) "$floor - $ceiling bpm" else "$floor+ bpm", style = MaterialTheme.typography.titleSmall)
+                    }
+                }
+                FigureRow(stringResource(R.string.heart_max), zones.maxHeartRate?.let { "$it bpm" })
+                FigureRow(stringResource(R.string.heart_threshold), zones.lactateThreshold?.let { "$it bpm" })
             }
+        }
+    }
+}
+
+private const val ZONE_COUNT = 5
+
+/** Zone colours from easy to hardest, the same cool-to-hot order Garmin uses. */
+private fun zoneColor(index: Int) = when (index) {
+    0 -> androidx.compose.ui.graphics.Color(0xFF9AA5B1)
+    1 -> androidx.compose.ui.graphics.Color(0xFF4F8DF7)
+    2 -> androidx.compose.ui.graphics.Color(0xFF3FB06B)
+    3 -> androidx.compose.ui.graphics.Color(0xFFF08A24)
+    else -> androidx.compose.ui.graphics.Color(0xFFE5483D)
+}
+
+/** The five heart rate zones as bands from the lowest zone floor to the maximum, with the day's lowest-to-highest span marked on top. */
+@Composable
+private fun ZoneRangeBar(zones: app.pulse.core.model.HeartRateZones, low: Int, high: Int) {
+    val max = zones.maxHeartRate ?: return
+    val start = zones.floors.first().coerceAtMost(low)
+    val span = (max - start).coerceAtLeast(1).toFloat()
+    val track = MaterialTheme.colorScheme.onSurface
+    Box(Modifier.fillMaxWidth().height(14.dp)) {
+        Row(Modifier.fillMaxSize()) {
+            (0 until ZONE_COUNT).forEach { index ->
+                val from = zones.floors[index].coerceAtLeast(start)
+                val to = zones.floors.getOrNull(index + 1) ?: max
+                Box(Modifier.weight(((to - from).coerceAtLeast(1)).toFloat()).fillMaxHeight().background(zoneColor(index).copy(alpha = 0.4f)))
+            }
+        }
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+            fun x(value: Int) = size.width * ((value - start) / span).coerceIn(0f, 1f)
+            drawRect(track, androidx.compose.ui.geometry.Offset(x(low), size.height * 0.35f), androidx.compose.ui.geometry.Size((x(high) - x(low)).coerceAtLeast(3.dp.toPx()), size.height * 0.3f))
         }
     }
 }

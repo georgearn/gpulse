@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.pulse.core.data.repository.GarminRepository
 import app.pulse.core.data.repository.UserPreferencesRepository
+import app.pulse.core.model.Activity
 import app.pulse.core.model.DaySummary
+import app.pulse.core.model.HeartRateZones
 import app.pulse.core.model.FitnessAge
 import app.pulse.core.model.HealthTopic
 import app.pulse.core.model.HrvNight
@@ -74,6 +76,9 @@ internal data class DetailUiState(
     val weight: List<WeightEntry> = emptyList(),
     val nutrition: List<NutritionDay> = emptyList(),
     val fitnessAge: FitnessAge? = null,
+    val zones: HeartRateZones? = null,
+    /** The workouts inside the range, newest first. */
+    val activities: List<Activity> = emptyList(),
     val selected: LocalDate = LocalDate.now(),
 )
 
@@ -93,12 +98,15 @@ internal class HealthDetailViewModel @Inject constructor(
         val weight: List<WeightEntry>,
         val nutrition: List<NutritionDay>,
         val fitnessAge: FitnessAge?,
+        val zones: HeartRateZones?,
+        val activities: List<Activity>,
     )
 
     private val data = combine(
         repository.days, repository.sleep, repository.hrv,
         combine(repository.weight, repository.nutrition, repository.fitnessAge) { weight, food, fitness -> Triple(weight, food, fitness) },
-    ) { days, sleep, hrv, rest -> Data(days, sleep, hrv, rest.first, rest.second, rest.third) }
+        combine(repository.zones, repository.activities) { zones, activities -> zones to activities },
+    ) { days, sleep, hrv, rest, heart -> Data(days, sleep, hrv, rest.first, rest.second, rest.third, heart.first, heart.second) }
 
     val state: StateFlow<DetailUiState> = combine(range, selected, data) { range, selected, data ->
         val today = LocalDate.now()
@@ -109,7 +117,9 @@ internal class HealthDetailViewModel @Inject constructor(
             topic = topic, range = range, dates = dates, days = dates.map { byDate[it] },
             sleep = data.sleep.filter { !it.date.isBefore(first) }, hrv = data.hrv.filter { !it.date.isBefore(first) },
             weight = data.weight.filter { !it.date.isBefore(first) }, nutrition = data.nutrition.filter { !it.date.isBefore(first) },
-            fitnessAge = data.fitnessAge, selected = selected,
+            fitnessAge = data.fitnessAge, zones = data.zones,
+            activities = data.activities.filter { !it.startedAt.toLocalDate().isBefore(first) },
+            selected = selected,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DetailUiState(topic = topic))
 
