@@ -10,12 +10,12 @@ android {
 
     defaultConfig {
         applicationId = "app.pulse.companion"
-        // CI numbers every build: the run number is the version code, so each APK installs over the last, and the name
-        // is the tag's version for a release tag, else the base version with the run number.
-        val baseVersion = "0.2.0"
+        // CI numbers every build: the run number is the version code, so each APK installs over the last. The name is the
+        // tag's version on a release tag, else the current release number below.
+        val baseVersion = "1.1"
         val run = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
         versionCode = run ?: 1
-        versionName = System.getenv("APP_VERSION")?.takeIf { it.isNotBlank() } ?: if (run != null) "$baseVersion.$run" else baseVersion
+        versionName = System.getenv("APP_VERSION")?.takeIf { it.isNotBlank() } ?: baseVersion
     }
 
     buildTypes {
