@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.pulse.core.designsystem.component.BarChart
-import app.pulse.core.designsystem.component.LineChart
+import app.pulse.core.designsystem.component.TrendChart
 import app.pulse.core.designsystem.component.PulseCard
 import app.pulse.core.designsystem.component.PulseSegmentedTabs
 import app.pulse.core.designsystem.component.ScreenHeader
@@ -27,6 +27,9 @@ import app.pulse.core.model.HealthTopic
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+
+/** What a tap on a chart does: choose that day. Provided once by the detail screen so every chart below it can use it. */
+internal val LocalSelectDay = androidx.compose.runtime.staticCompositionLocalOf<(LocalDate) -> Unit> { {} }
 
 @Composable
 fun HealthDetailRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -44,6 +47,7 @@ fun HealthDetailRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 onSelect = { viewModel.onRange(HealthRange.entries[it]) },
             )
         }
+        androidx.compose.runtime.CompositionLocalProvider(LocalSelectDay provides viewModel::onSelect) {
         when (state.topic) {
             HealthTopic.Activity -> ActivityDetail(state, viewModel::onSelect)
             HealthTopic.Heart -> HeartDetail(state, viewModel::onSelect)
@@ -56,6 +60,7 @@ fun HealthDetailRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
             HealthTopic.Nutrition -> NutritionDetail(state, viewModel::onSelect)
             HealthTopic.FitnessAge -> FitnessAgeDetail(state)
             HealthTopic.BodyBattery -> BodyBatteryDetail(state)
+        }
         }
     }
 }
@@ -101,6 +106,8 @@ internal fun DayBars(
                 selectedIndex = state.dates.indexOf(state.selected).takeIf { it >= 0 } ?: state.dates.lastIndex,
                 onSelect = { onSelect(state.dates[it]) },
                 color = MaterialTheme.colorScheme.primary,
+                xLabels = axisDates(state.dates),
+                yFormat = format,
             )
             DateCaption(state, values, format)
             RangeStats(values, format)
@@ -109,14 +116,21 @@ internal fun DayBars(
 }
 
 @Composable
-internal fun DayLine(state: DetailUiState, values: List<Float?>, invert: Boolean = false, format: @Composable (Float) -> String) {
+internal fun DayLine(state: DetailUiState, values: List<Float?>, format: @Composable (Float) -> String) {
     if (values.count { it != null } == 0) {
         NoData()
         return
     }
     PulseCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            LineChart(values = values, invert = invert, height = 140.dp)
+            val onSelect = LocalSelectDay.current
+            TrendChart(
+                values = values,
+                xLabels = axisDates(state.dates),
+                yFormat = format,
+                selectedIndex = state.dates.indexOf(state.selected).takeIf { it >= 0 } ?: state.dates.lastIndex,
+                onSelect = { onSelect(state.dates[it]) },
+            )
             DateCaption(state, values, format)
             RangeStats(values, format)
         }
@@ -132,7 +146,7 @@ private fun DateCaption(state: DetailUiState, values: List<Float?>, format: @Com
         val value = values.getOrNull(index)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(state.dates[index].format(long), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-            Text(value?.let { format(it) } ?: "–", style = MaterialTheme.typography.titleSmall)
+            Text(value?.let { format(it) } ?: stringResource(R.string.no_reading), style = MaterialTheme.typography.titleSmall)
         }
     }
 }
@@ -154,4 +168,11 @@ internal fun FigureRow(label: String, value: String?) {
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.titleSmall)
     }
+}
+
+/** Day and month only, in the app's language, for the dates under a chart; the year adds nothing within a quarter. */
+private fun axisDates(dates: List<LocalDate>): List<String> {
+    val locale = java.util.Locale.getDefault()
+    val formatter = DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "MMMd"), locale)
+    return dates.map { it.format(formatter) }
 }

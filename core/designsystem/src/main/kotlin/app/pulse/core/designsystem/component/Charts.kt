@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -100,33 +103,142 @@ fun BarChart(
     color: Color = MaterialTheme.colorScheme.primary,
     mutedColor: Color = MaterialTheme.colorScheme.outlineVariant,
     height: Dp = 140.dp,
+    xLabels: List<String>? = null,
+    yFormat: (@Composable (Float) -> String)? = null,
 ) {
     val goalColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val measurer = rememberTextMeasurer()
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val topValue = max(values.filterNotNull().maxOrNull() ?: 0f, goal ?: 0f).coerceAtLeast(1f)
+    val topLayout: TextLayoutResult? = yFormat?.let { measurer.measure(it(topValue), labelStyle) }
+    val zeroLayout: TextLayoutResult? = yFormat?.let { measurer.measure(it(0f), labelStyle) }
+    val xIndices = if (xLabels == null || values.size <= 1) emptyList() else listOf(0, values.lastIndex / 2, values.lastIndex).distinct()
+    val xLayouts = xIndices.map { measurer.measure(xLabels!!.getOrElse(it) { "" }, labelStyle) }
+    val gridColor = MaterialTheme.colorScheme.outlineVariant
     val tapModifier = if (onSelect == null) {
         Modifier
     } else {
         Modifier.pointerInput(values.size) {
-            detectTapGestures { offset -> onSelect((offset.x / size.width * values.size).toInt().coerceIn(0, values.lastIndex)) }
+            detectTapGestures { offset ->
+                val left = if (topLayout != null) maxOf(topLayout.size.width, zeroLayout!!.size.width) + LABEL_GAP.toPx() else 0f
+                onSelect(((offset.x - left) / (size.width - left) * values.size).toInt().coerceIn(0, values.lastIndex))
+            }
         }
     }
-    Canvas(modifier.fillMaxWidth().height(height).then(tapModifier)) {
+    val bottomMargin = if (xLayouts.isEmpty()) 0.dp else X_LABEL_HEIGHT
+    Canvas(modifier.fillMaxWidth().height(height + bottomMargin).then(tapModifier)) {
         if (values.isEmpty()) return@Canvas
-        val top = max(values.filterNotNull().maxOrNull() ?: 0f, goal ?: 0f).coerceAtLeast(1f)
-        val slot = size.width / values.size
+        val top = topValue
+        val left = if (topLayout != null) maxOf(topLayout.size.width, zeroLayout!!.size.width) + LABEL_GAP.toPx() else 0f
+        val plotHeight = size.height - bottomMargin.toPx()
+        if (topLayout != null) {
+            drawLine(gridColor, Offset(left, 0f), Offset(size.width, 0f), strokeWidth = 1.dp.toPx())
+            drawText(topLayout, topLeft = Offset(0f, 0f))
+            drawLine(gridColor, Offset(left, plotHeight), Offset(size.width, plotHeight), strokeWidth = 1.dp.toPx())
+            drawText(zeroLayout!!, topLeft = Offset(0f, plotHeight - zeroLayout.size.height))
+        }
+        val slot = (size.width - left) / values.size
         val barWidth = (slot * 0.6f).coerceAtMost(28.dp.toPx())
         val radius = CornerRadius(0f)
         values.forEachIndexed { index, value ->
-            val left = slot * index + (slot - barWidth) / 2
+            val barLeft = left + slot * index + (slot - barWidth) / 2
             if (value == null) {
-                drawRoundRect(mutedColor, Offset(left, size.height - 2.dp.toPx()), Size(barWidth, 2.dp.toPx()), radius)
+                drawRoundRect(mutedColor, Offset(barLeft, plotHeight - 2.dp.toPx()), Size(barWidth, 2.dp.toPx()), radius)
                 return@forEachIndexed
             }
-            val barHeight = (size.height * value / top).coerceAtLeast(2.dp.toPx())
-            drawRoundRect(if (index == selectedIndex) color else mutedColor, Offset(left, size.height - barHeight), Size(barWidth, barHeight), radius)
+            val barHeight = (plotHeight * value / top).coerceAtLeast(2.dp.toPx())
+            drawRoundRect(if (index == selectedIndex) color else mutedColor, Offset(barLeft, plotHeight - barHeight), Size(barWidth, barHeight), radius)
+        }
+        xIndices.forEachIndexed { i, index ->
+            val layout = xLayouts[i]
+            val x = (left + slot * index + slot / 2 - layout.size.width / 2f).coerceIn(left, size.width - layout.size.width)
+            drawText(layout, topLeft = Offset(x, plotHeight + 4.dp.toPx()))
         }
         if (goal != null) {
-            val y = size.height * (1f - goal / top)
-            drawLine(goalColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f)))
+            val y = plotHeight * (1f - goal / top)
+            drawLine(goalColor, Offset(left, y), Offset(size.width, y), strokeWidth = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f)))
         }
     }
+}
+
+private val LABEL_GAP = 8.dp
+private val X_LABEL_HEIGHT = 20.dp
+private val Y_PAD = 10.dp
+
+/**
+ * A readable trend: values on a labelled scale (highest, middle and lowest line on the left), a dot for every reading,
+ * dashed links across days without one, dates under the first, middle and last day, and a tap to select a day.
+ * Higher values are always higher on the chart.
+ */
+@Composable
+fun TrendChart(
+    values: List<Float?>,
+    xLabels: List<String>,
+    yFormat: @Composable (Float) -> String,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.primary,
+    height: Dp = 180.dp,
+    selectedIndex: Int? = null,
+    onSelect: ((Int) -> Unit)? = null,
+) {
+    val present = values.filterNotNull()
+    if (present.isEmpty()) return
+    var lo = present.min()
+    var hi = present.max()
+    if (hi - lo < 0.0001f) {
+        lo -= 1f
+        hi += 1f
+    }
+    val ticks = listOf(hi, (hi + lo) / 2f, lo)
+    val measurer = rememberTextMeasurer()
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val yTexts = ticks.map { yFormat(it) }
+    val yLayouts = yTexts.map { measurer.measure(it, labelStyle) }
+    val xIndices = if (values.size <= 1) listOf(0) else listOf(0, values.lastIndex / 2, values.lastIndex).distinct()
+    val xLayouts = xIndices.map { measurer.measure(xLabels.getOrElse(it) { "" }, labelStyle) }
+    val grid = MaterialTheme.colorScheme.outlineVariant
+    val tapModifier = if (onSelect == null) Modifier else Modifier.pointerInput(values.size) {
+        detectTapGestures { offset -> onSelect(trendIndexAt(offset.x, size.width.toFloat(), values.size, yLayouts.maxOf { it.size.width } + LABEL_GAP.toPx())) }
+    }
+    Canvas(modifier.fillMaxWidth().height(height).then(tapModifier)) {
+        val left = yLayouts.maxOf { it.size.width } + LABEL_GAP.toPx()
+        val plotWidth = size.width - left
+        val top = Y_PAD.toPx()
+        val bottom = size.height - X_LABEL_HEIGHT.toPx() - Y_PAD.toPx()
+        fun xOf(index: Int) = if (values.size == 1) left + plotWidth / 2 else left + plotWidth * index / (values.size - 1)
+        fun yOf(value: Float) = top + (bottom - top) * (1f - (value - lo) / (hi - lo))
+        ticks.forEachIndexed { i, tick ->
+            val y = yOf(tick)
+            drawLine(grid, Offset(left, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
+            val layout = yLayouts[i]
+            drawText(layout, topLeft = Offset(0f, y - layout.size.height / 2f))
+        }
+        xIndices.forEachIndexed { i, index ->
+            val layout = xLayouts[i]
+            val x = (xOf(index) - layout.size.width / 2f).coerceIn(left, size.width - layout.size.width)
+            drawText(layout, topLeft = Offset(x, size.height - X_LABEL_HEIGHT.toPx() + 4.dp.toPx()))
+        }
+        var previous = -1
+        values.forEachIndexed { index, value ->
+            if (value == null) return@forEachIndexed
+            if (previous >= 0) {
+                val effect = if (index - previous > 1) PathEffect.dashPathEffect(floatArrayOf(10f, 10f)) else null
+                drawLine(color, Offset(xOf(previous), yOf(values[previous]!!)), Offset(xOf(index), yOf(value)), strokeWidth = 2.5.dp.toPx(), pathEffect = effect)
+            }
+            previous = index
+        }
+        val marked = selectedIndex?.takeIf { it in values.indices }
+        if (marked != null) drawLine(color.copy(alpha = 0.4f), Offset(xOf(marked), top), Offset(xOf(marked), bottom), strokeWidth = 1.dp.toPx())
+        values.forEachIndexed { index, value ->
+            if (value == null) return@forEachIndexed
+            val half = (if (index == marked) 5 else 3).dp.toPx()
+            drawRect(color, Offset(xOf(index) - half, yOf(value) - half), Size(half * 2, half * 2))
+        }
+    }
+}
+
+private fun trendIndexAt(x: Float, width: Float, count: Int, left: Float): Int {
+    if (count <= 1) return 0
+    val share = ((x - left) / (width - left)).coerceIn(0f, 1f)
+    return (share * (count - 1) + 0.5f).toInt().coerceIn(0, count - 1)
 }

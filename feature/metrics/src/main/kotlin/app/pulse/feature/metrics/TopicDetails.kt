@@ -65,7 +65,7 @@ internal fun HeartDetail(state: DetailUiState, onSelect: (LocalDate) -> Unit) {
         return
     }
     SectionLabel(stringResource(R.string.heart_resting))
-    DayLine(state, resting, invert = true) { "${it.roundToInt()} bpm" }
+    DayLine(state, resting) { "${it.roundToInt()} bpm" }
     val day = state.dayOf(state.selected)
     val zones = state.zones
     if (day?.minHeartRate != null && day.maxHeartRate != null) {
