@@ -114,10 +114,13 @@ internal fun HeartDetail(state: DetailUiState, onSelect: (LocalDate) -> Unit) {
                 val average = workoutsWithHeart.mapNotNull { it.averageHeartRate }.average().takeIf { !it.isNaN() }?.roundToInt()
                 FigureRow(stringResource(R.string.heart_workout_average), average?.let { "$it bpm" })
                 FigureRow(stringResource(R.string.heart_workout_max), state.activities.mapNotNull { it.maxHeartRate }.maxOrNull()?.let { "$it bpm" })
+                FigureRow(stringResource(R.string.heart_max), zones?.maxHeartRate?.let { "$it bpm" })
+                FigureRow(stringResource(R.string.heart_threshold), zones?.lactateThreshold?.let { "$it bpm" })
             }
         }
     }
-    if (zones != null && (zones.maxHeartRate != null || zones.floors.isNotEmpty())) {
+    // With workout time shown, the ranges are already under each zone above; the table is only for when there is none.
+    if (zoneSeconds.sum() <= 0 && zones != null && (zones.maxHeartRate != null || zones.floors.isNotEmpty())) {
         SectionLabel(stringResource(R.string.heart_zones_title))
         PulseCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
