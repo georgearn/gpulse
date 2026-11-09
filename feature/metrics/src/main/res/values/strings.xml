@@ -104,4 +104,18 @@
     <string name="fitness_factor_target">Target %1$s</string>
     <string name="fitness_factor_stale">Not updated recently</string>
     <string name="years_value">%1$s years</string>
+    <string name="act_floors_down">Floors descended</string>
+    <string name="act_moderate">Moderate intensity</string>
+    <string name="act_vigorous">Vigorous intensity</string>
+    <string name="act_worn">Watch worn</string>
+    <string name="breathing_range">Breaths per minute, lowest to highest</string>
+    <string name="breathing_range_value">%1$d - %2$d</string>
+    <string name="breathing_spo2_lowest">Lowest SpO2</string>
+    <string name="battery_chart">Highest charge each day</string>
+    <string name="battery_latest">now</string>
+    <string name="battery_highest">Highest</string>
+    <string name="battery_lowest">Lowest</string>
+    <string name="battery_charged">Charged</string>
+    <string name="battery_drained">Drained</string>
+    <string name="act_minutes">%1$d min</string>
 </resources>

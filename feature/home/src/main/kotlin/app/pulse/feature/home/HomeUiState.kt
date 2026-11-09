@@ -38,6 +38,7 @@ internal enum class HeroChart(val feature: HealthFeature?, val line: Boolean = f
     Breathing(HealthFeature.Breathing, line = true),
     Weight(HealthFeature.Weight, line = true),
     Hydration(HealthFeature.Hydration),
+    BodyBattery(HealthFeature.BodyBattery, line = true),
 }
 
 /** One chart of the hero card: a value per day for the last two weeks, null where Garmin has none. */

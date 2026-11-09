@@ -51,6 +51,7 @@ class MetricsScreenshotTest {
             if (index == 3) null else DaySummary(
                 date = date, steps = 6_000 + index * 1_100, stepGoal = 10_000, distanceMeters = 5_000.0 + index * 700, floorsUp = 6 + index, caloriesTotal = 2_800,
                 caloriesActive = 500, caloriesResting = 2_300, restingHeartRate = 64 + index % 3, minHeartRate = 52, maxHeartRate = 120, stressAverage = 25 + index * 3,
+                bodyBatteryHigh = 80 - index * 3, bodyBatteryLow = 22 + index, bodyBatteryLatest = 40 + index * 4, bodyBatteryCharged = 55, bodyBatteryDrained = 48, floorsDown = 5, respirationMin = 10, respirationMax = 19, wornSeconds = 80_000,
                 stressMax = 80, stressRestShare = 0.3, stressLowShare = 0.4, stressMediumShare = 0.2, stressHighShare = 0.1, moderateMinutes = 10, vigorousMinutes = 4,
             )
         },
@@ -80,6 +81,8 @@ class MetricsScreenshotTest {
     @Test fun activity() = render("activity", HealthTopic.Activity) { ActivityDetail(it) {} }
 
     @Test fun heart() = render("heart", HealthTopic.Heart) { HeartDetail(it) {} }
+
+    @Test fun battery() = render("battery", HealthTopic.BodyBattery) { BodyBatteryDetail(it) }
 
     @Test fun stress() = render("stress", HealthTopic.Stress) { StressDetail(it) {} }
 

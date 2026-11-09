@@ -62,15 +62,15 @@ internal class HomeViewModel @Inject constructor(
                 HeroChart.Heart -> day?.restingHeartRate?.toFloat()
                 HeroChart.Stress -> day?.stressAverage?.toFloat()
                 HeroChart.Breathing -> day?.respirationAverage?.toFloat()
+                HeroChart.BodyBattery -> day?.bodyBatteryHigh?.toFloat()
                 HeroChart.Hydration -> day?.hydrationMl?.takeIf { it > 0 }?.toFloat()
                 HeroChart.Sleep -> nights[date]?.totalSeconds?.toFloat()
                 // A weight holds until the next weighing, so the line runs through the days between them.
                 HeroChart.Weight -> (weightByDate[date] ?: carried).also { carried = it }
             }
         }
-        // The tiles below already chart every health feature, so the hero covers only the daily activity totals.
         val charts = HeroChart.entries
-            .filter { it.feature == null }
+            .filter { it.feature == null || it.feature in prefs.healthFeatures }
             .map { HeroChartData(it, dates, series(it)) }
             .filter { it.values.any { value -> value != null } }
         HomeUiState(

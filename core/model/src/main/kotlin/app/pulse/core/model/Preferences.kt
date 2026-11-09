@@ -10,7 +10,7 @@ enum class ColorPalette { GConnect, Pulse, MaterialYou }
 enum class UnitSystem { Metric, Imperial }
 
 /** The kinds of health data the app can show, besides the steps and activity totals that are always on. */
-enum class HealthFeature { Sleep, Heart, Stress, Breathing, Hrv, Weight, Hydration, Nutrition, FitnessAge }
+enum class HealthFeature { Sleep, Heart, Stress, Breathing, Hrv, Weight, Hydration, Nutrition, FitnessAge, BodyBattery }
 
 data class UserPreferences(
     val themeMode: ThemeMode = ThemeMode.System,
@@ -42,4 +42,5 @@ enum class HealthTopic(val feature: HealthFeature?) {
     Hydration(HealthFeature.Hydration),
     Nutrition(HealthFeature.Nutrition),
     FitnessAge(HealthFeature.FitnessAge),
+    BodyBattery(HealthFeature.BodyBattery),
 }

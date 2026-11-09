@@ -47,7 +47,11 @@ internal fun ActivityDetail(state: DetailUiState, onSelect: (LocalDate) -> Unit)
                 FigureRow(stringResource(R.string.act_calories_total), day.caloriesTotal?.let(::formatNumber))
                 FigureRow(stringResource(R.string.act_calories_active), day.caloriesActive?.let(::formatNumber))
                 FigureRow(stringResource(R.string.act_calories_resting), day.caloriesResting?.let(::formatNumber))
+                FigureRow(stringResource(R.string.act_floors_down), day.floorsDown?.toString())
                 FigureRow(stringResource(R.string.act_intensity), day.intensityMinutes?.toString())
+                FigureRow(stringResource(R.string.act_moderate), day.moderateMinutes?.let { stringResource(R.string.act_minutes, it) })
+                FigureRow(stringResource(R.string.act_vigorous), day.vigorousMinutes?.let { stringResource(R.string.act_minutes, it) })
+                FigureRow(stringResource(R.string.act_worn), day.wornSeconds?.takeIf { it > 0 }?.let { formatDuration(it) })
             }
         }
     }
@@ -310,6 +314,15 @@ internal fun BreathingDetail(state: DetailUiState, onSelect: (LocalDate) -> Unit
         SectionLabel(stringResource(R.string.breathing_spo2))
         DayLine(state, spo2) { "${it.roundToInt()}%" }
     }
+    val day = state.dayOf(state.selected)
+    if (day != null && (day.respirationMin != null || day.spo2Min != null)) {
+        PulseCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp)) {
+                FigureRow(stringResource(R.string.breathing_range), if (day.respirationMin != null && day.respirationMax != null) stringResource(R.string.breathing_range_value, day.respirationMin!!, day.respirationMax!!) else null)
+                FigureRow(stringResource(R.string.breathing_spo2_lowest), day.spo2Min?.let { "$it%" })
+            }
+        }
+    }
 }
 
 @Composable
@@ -557,6 +570,44 @@ private fun FactorSteps(value: Double, target: Double, fitnessAge: Double, poten
                 if (weightKg != null) Text(formatWeight(weightKg * goal / value), style = MaterialTheme.typography.labelMedium)
                 Text(stringResource(R.string.fitness_step_gain, formatDecimal(total * share, 1)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        }
+    }
+}
+
+@Composable
+internal fun BodyBatteryDetail(state: DetailUiState) {
+    val highs = state.days.map { it?.bodyBatteryHigh?.toFloat() }
+    if (highs.all { it == null }) {
+        NoData()
+        return
+    }
+    SectionLabel(stringResource(R.string.battery_chart))
+    DayLine(state, highs) { it.roundToInt().toString() }
+    val day = state.dayOf(state.selected)
+    val high = day?.bodyBatteryHigh ?: return
+    val low = day.bodyBatteryLow
+    val color = MaterialTheme.metricColors.battery
+    PulseCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = androidx.compose.ui.Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text((day.bodyBatteryLatest ?: high).toString(), style = MaterialTheme.typography.displaySmall)
+                Text(stringResource(if (day.bodyBatteryLatest != null) R.string.battery_latest else R.string.battery_highest), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 6.dp))
+            }
+            Box(Modifier.fillMaxWidth().height(14.dp).background(color.copy(alpha = 0.18f))) {
+                androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                    val from = size.width * ((low ?: high) / 100f)
+                    val to = size.width * (high / 100f)
+                    drawRect(color, androidx.compose.ui.geometry.Offset(from, 0f), androidx.compose.ui.geometry.Size((to - from).coerceAtLeast(3.dp.toPx()), size.height))
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("0", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("100", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            FigureRow(stringResource(R.string.battery_highest), high.toString())
+            FigureRow(stringResource(R.string.battery_lowest), low?.toString())
+            FigureRow(stringResource(R.string.battery_charged), day.bodyBatteryCharged?.let { "+$it" })
+            FigureRow(stringResource(R.string.battery_drained), day.bodyBatteryDrained?.let { "-$it" })
         }
     }
 }

@@ -108,6 +108,11 @@ internal fun tilesOf(state: HomeUiState): List<HomeTile> = HealthFeature.entries
                 else TileChip(stringResource(R.string.chip_years_older, formatDecimal(abs(gap), 1)), ChipTone.Warn)
             }
         })
+        HealthFeature.BodyBattery -> HomeTile(HealthTopic.BodyBattery, feature, {
+            (state.today?.bodyBatteryLatest ?: state.today?.bodyBatteryHigh)?.toString()
+        }, {
+            state.today?.let { day -> day.bodyBatteryLow?.let { low -> day.bodyBatteryHigh?.let { high -> "$low - $high" } } }
+        }, series = trendOf(state, HeroChart.BodyBattery))
         HealthFeature.Nutrition -> HomeTile(HealthTopic.Nutrition, feature, {
             state.nutritionCalories?.takeIf { it > 0 }?.let { stringResource(R.string.home_nutrition_value, it) }
         }, { null })

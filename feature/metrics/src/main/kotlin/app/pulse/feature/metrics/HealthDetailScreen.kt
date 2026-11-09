@@ -55,6 +55,7 @@ fun HealthDetailRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
             HealthTopic.Weight -> WeightDetail(state)
             HealthTopic.Nutrition -> NutritionDetail(state, viewModel::onSelect)
             HealthTopic.FitnessAge -> FitnessAgeDetail(state)
+            HealthTopic.BodyBattery -> BodyBatteryDetail(state)
         }
     }
 }

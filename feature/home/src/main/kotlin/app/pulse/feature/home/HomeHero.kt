@@ -92,7 +92,9 @@ internal fun HeroCard(state: HomeUiState, onOpenActivity: () -> Unit) {
                     }
                 }
             }
-            if (state.charts.isNotEmpty()) HeroCharts(state)
+            // The tiles below already chart every health feature, so the hero covers only the daily activity totals.
+            val heroCharts = state.charts.filter { it.chart.feature == null }
+            if (heroCharts.isNotEmpty()) HeroCharts(heroCharts, state.today?.stepGoal)
         }
     }
 }
@@ -117,17 +119,17 @@ private fun HeroStat(icon: ImageVector, tint: Color, label: String, value: Strin
 }
 
 @Composable
-private fun HeroCharts(state: HomeUiState) {
+private fun HeroCharts(charts: List<HeroChartData>, stepGoal: Int?) {
     var chosen by rememberSaveable { mutableStateOf(HeroChart.Steps.name) }
-    val data = state.charts.firstOrNull { it.chart.name == chosen } ?: state.charts.first()
+    val data = charts.firstOrNull { it.chart.name == chosen } ?: charts.first()
     var selected by remember(data.chart) { mutableIntStateOf(data.values.indexOfLast { it != null }.coerceAtLeast(0)) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            state.charts.forEach { item ->
+            charts.forEach { item ->
                 FilterChip(selected = item.chart == data.chart, onClick = { chosen = item.chart.name }, label = { Text(chartLabel(item.chart)) })
             }
         }
-        val goal = if (data.chart == HeroChart.Steps) state.today?.stepGoal?.toFloat() else null
+        val goal = if (data.chart == HeroChart.Steps) stepGoal?.toFloat() else null
         if (data.chart.line) {
             LineChart(data.values, height = 110.dp, selectedIndex = selected, onSelect = { selected = it })
         } else {
@@ -158,6 +160,7 @@ private fun chartValue(chart: HeroChart, value: Float): String = when (chart) {
     HeroChart.Stress -> value.toInt().toString()
     HeroChart.Breathing -> stringResource(R.string.home_breathing_value, value.toInt())
     HeroChart.Hydration -> stringResource(R.string.home_hydration_ml, value.toInt())
+    HeroChart.BodyBattery -> value.toInt().toString()
     HeroChart.Sleep -> formatDuration(value.toInt())
     HeroChart.Weight -> formatWeight(value.toDouble())
 }

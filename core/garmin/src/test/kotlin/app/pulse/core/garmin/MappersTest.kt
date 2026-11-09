@@ -147,4 +147,19 @@ class MappersTest {
         assertNull(day.respirationAverage)
         assertNull(day.spo2Average)
     }
+
+    @Test
+    fun `body battery floors and worn time are read from the day`() {
+        val day = daySummaryOf(
+            Json.parseToJsonElement(
+                """{"calendarDate":"2026-10-31","bodyBattery":{"chargedValue":2,"drainedValue":0,"latestValue":68,"maxValue":68,"minValue":66},"movement":{"floorsDescended":{"value":4}},"wellnessChronology":{"totalDurationInMillis":46680000}}""",
+            ).jsonObject,
+        )!!
+        assertEquals(68, day.bodyBatteryHigh)
+        assertEquals(66, day.bodyBatteryLow)
+        assertEquals(68, day.bodyBatteryLatest)
+        assertEquals(2, day.bodyBatteryCharged)
+        assertEquals(4, day.floorsDown)
+        assertEquals(46_680, day.wornSeconds)
+    }
 }

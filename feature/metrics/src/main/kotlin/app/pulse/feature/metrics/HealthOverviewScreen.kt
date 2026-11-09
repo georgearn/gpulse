@@ -75,6 +75,7 @@ private fun OverviewRow(topic: HealthTopic, state: OverviewUiState, onClick: () 
         HealthTopic.Weight -> state.weight.takeLast(SPARK_DAYS).map { it.kg.toFloat() }
         HealthTopic.Nutrition -> state.nutrition.takeLast(SPARK_DAYS).map { it.calories.toFloat() }
         HealthTopic.FitnessAge -> emptyList()
+        HealthTopic.BodyBattery -> recent.map { it.bodyBatteryHigh?.toFloat() }
     }
     val latest = latestText(topic, state)
     PulseCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
@@ -104,6 +105,7 @@ private fun latestText(topic: HealthTopic, state: OverviewUiState): String? {
         HealthTopic.Hrv -> state.hrv.lastOrNull()?.lastNightAverage?.let { stringResource(R.string.hrv_value, it) }
         HealthTopic.Weight -> state.weight.lastOrNull()?.let { formatWeight(it.kg) }
         HealthTopic.Nutrition -> state.nutrition.lastOrNull()?.let { stringResource(R.string.nutrition_item_calories, it.calories) }
+        HealthTopic.BodyBattery -> state.days.lastOrNull { it.bodyBatteryHigh != null }?.let { day -> (day.bodyBatteryLatest ?: day.bodyBatteryHigh)?.let { "$it / 100" } }
         HealthTopic.FitnessAge -> state.fitnessAge?.let { stringResource(R.string.years_value, formatDecimal(it.fitnessAge, 1)) }
     }
 }

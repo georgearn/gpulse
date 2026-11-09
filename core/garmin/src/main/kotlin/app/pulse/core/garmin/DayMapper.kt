@@ -17,6 +17,8 @@ fun daySummaryOf(day: JsonObject): DaySummary? {
     val breathing = day.sub("respiration")
     val oxygen = day.sub("pulseOx")
     val water = day.sub("hydration")
+    val battery = day.sub("bodyBattery")
+    val chronology = day.sub("wellnessChronology")
     return DaySummary(
         date = date,
         steps = steps?.whole("value"),
@@ -51,6 +53,13 @@ fun daySummaryOf(day: JsonObject): DaySummary? {
         spo2Min = oxygen?.reading("minValue"),
         hydrationMl = water?.whole("consumedInMl"),
         hydrationGoalMl = water?.whole("goalInMl"),
+        floorsDown = movement?.sub("floorsDescended")?.whole("value"),
+        bodyBatteryHigh = battery?.reading("maxValue"),
+        bodyBatteryLow = battery?.reading("minValue"),
+        bodyBatteryLatest = battery?.reading("latestValue"),
+        bodyBatteryCharged = battery?.reading("chargedValue"),
+        bodyBatteryDrained = battery?.reading("drainedValue"),
+        wornSeconds = chronology?.long("totalDurationInMillis")?.let { (it / 1000).toInt() },
     )
 }
 

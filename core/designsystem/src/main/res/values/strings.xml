@@ -16,6 +16,7 @@
     <string name="feature_hydration">Hydration</string>
     <string name="feature_nutrition">Nutrition</string>
     <string name="feature_fitness_age">Fitness age</string>
+    <string name="feature_body_battery">Body battery</string>
     <string name="format_hours_minutes">%1$dh %2$02dm</string>
     <string name="format_minutes">%1$d min</string>
     <string name="format_distance_km">%1$s km</string>

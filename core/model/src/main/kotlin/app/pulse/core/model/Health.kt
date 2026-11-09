@@ -39,6 +39,15 @@ data class DaySummary(
     val spo2Min: Int? = null,
     val hydrationMl: Int? = null,
     val hydrationGoalMl: Int? = null,
+    val floorsDown: Int? = null,
+    /** Body battery: the day's highest and lowest charge, the latest reading, and what was gained and spent. */
+    val bodyBatteryHigh: Int? = null,
+    val bodyBatteryLow: Int? = null,
+    val bodyBatteryLatest: Int? = null,
+    val bodyBatteryCharged: Int? = null,
+    val bodyBatteryDrained: Int? = null,
+    /** How long the watch recorded the day, in seconds. */
+    val wornSeconds: Int? = null,
 ) {
     /** Garmin counts vigorous minutes twice towards the weekly goal. */
     val intensityMinutes: Int? get() = if (moderateMinutes == null && vigorousMinutes == null) null else (moderateMinutes ?: 0) + 2 * (vigorousMinutes ?: 0)

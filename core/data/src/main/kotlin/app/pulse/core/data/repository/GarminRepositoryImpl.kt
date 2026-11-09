@@ -261,6 +261,7 @@ internal class GarminRepositoryImpl @Inject constructor(
         if (days.value.any { (it.hydrationMl ?: 0) > 0 }) withData += HealthFeature.Hydration
         if (nutrition.value.any { it.items.isNotEmpty() }) withData += HealthFeature.Nutrition
         if (fitnessAge.value != null) withData += HealthFeature.FitnessAge
+        if (days.value.any { it.bodyBatteryHigh != null }) withData += HealthFeature.BodyBattery
         return FeatureAvailability(withData, activities.value.groupingBy { it.sport }.eachCount())
     }
 

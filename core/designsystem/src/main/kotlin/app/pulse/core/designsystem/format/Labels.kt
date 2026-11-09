@@ -2,6 +2,7 @@ package app.pulse.core.designsystem.format
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.DirectionsBike
 import androidx.compose.material.icons.outlined.DirectionsRun
@@ -71,6 +72,7 @@ val HealthFeature.labelRes: Int
         HealthFeature.Hydration -> R.string.feature_hydration
         HealthFeature.Nutrition -> R.string.feature_nutrition
         HealthFeature.FitnessAge -> R.string.feature_fitness_age
+        HealthFeature.BodyBattery -> R.string.feature_body_battery
     }
 
 val HealthFeature.icon: ImageVector
@@ -84,6 +86,7 @@ val HealthFeature.icon: ImageVector
         HealthFeature.Hydration -> Icons.Outlined.WaterDrop
         HealthFeature.Nutrition -> Icons.Outlined.Restaurant
         HealthFeature.FitnessAge -> Icons.Outlined.Cake
+        HealthFeature.BodyBattery -> Icons.Outlined.BatteryChargingFull
     }
 
 /** The colour a health feature wears on tiles and rows, from the active palette's data colours. */
@@ -101,6 +104,7 @@ val HealthFeature.tint: Color
             HealthFeature.Hydration -> hydration
             HealthFeature.Nutrition -> nutrition
             HealthFeature.FitnessAge -> fitnessAge
+            HealthFeature.BodyBattery -> battery
         }
     }
 
