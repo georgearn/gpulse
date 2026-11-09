@@ -148,6 +148,16 @@ internal class GarminRepositoryImpl @Inject constructor(
 
         step {
             api.dailySummaries(from, today).forEach { day -> day.text("calendarDate")?.let { dayRaw.entries[it] = day } }
+            if (dayRaw.entries[today.toString()] == null) {
+                // Today is missing. Ask for one day further in case the end of the range is exclusive; if Garmin refuses a
+                // future date the earlier answer stands.
+                try {
+                    api.dailySummaries(today, today.plusDays(1)).forEach { day -> day.text("calendarDate")?.let { dayRaw.entries[it] = day } }
+                } catch (refused: ApiKeyRejectedException) {
+                    throw refused
+                } catch (ignored: GarminApiException) {
+                }
+            }
             save(dayRaw)
         }
         step { fetchActivities(firstRun) }

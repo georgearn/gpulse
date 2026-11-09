@@ -75,7 +75,8 @@ internal class HomeViewModel @Inject constructor(
             .filter { it.values.any { value -> value != null } }
         HomeUiState(
             loaded = status.loaded,
-            today = byDate[today] ?: health.days.lastOrNull(),
+            // Only today's own totals; a missing day shows as empty rather than yesterday's figures under today's name.
+            today = byDate[today],
             lastSeven = (6 downTo 0).map { byDate[today.minusDays(it.toLong())] },
             intensityWeek = weekDays.mapNotNull { it.intensityMinutes }.takeIf { it.isNotEmpty() }?.sum(),
             intensityGoal = health.days.lastOrNull { it.intensityGoal != null }?.intensityGoal,
