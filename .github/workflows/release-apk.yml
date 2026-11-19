@@ -25,7 +25,7 @@ jobs:
           set +o pipefail
           SDKMANAGER=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort | tail -1)
           yes | "$SDKMANAGER" --licenses > /dev/null
-          yes | "$SDKMANAGER" --channel=3 "platforms;android-37.0" "build-tools;37.0.0"
+          yes | "$SDKMANAGER" --channel=3 "platforms;android-37.1" "build-tools;37.0.0"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
