@@ -5,19 +5,20 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import app.pulse.core.designsystem.component.SettingsGroup
 import app.pulse.core.designsystem.component.SettingsSwitchRow
@@ -49,14 +50,15 @@ internal fun KeyEntryForm(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        OutlinedTextField(
-            value = key,
-            onValueChange = onKeyChange,
+        // State-based field: Compose's current text API, with the key hidden and a built-in reveal toggle. The form still
+        // takes and reports a plain string, so the screens that use it are unchanged.
+        val keyState = rememberTextFieldState(key)
+        LaunchedEffect(keyState) { snapshotFlow { keyState.text.toString() }.collect(onKeyChange) }
+        LaunchedEffect(key) { if (keyState.text.toString() != key) keyState.setTextAndPlaceCursorAtEnd(key) }
+        OutlinedSecureTextField(
+            state = keyState,
             label = { Text(stringResource(R.string.setup_key_label)) },
             leadingIcon = { androidx.compose.material3.Icon(Icons.Outlined.Key, contentDescription = null) },
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            singleLine = true,
             enabled = enabled,
             isError = problem != null,
             supportingText = problem?.let { { Text(stringResource(it.messageRes())) } },
