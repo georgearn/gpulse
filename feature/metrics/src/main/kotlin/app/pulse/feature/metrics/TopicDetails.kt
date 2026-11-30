@@ -480,7 +480,12 @@ internal fun FitnessAgeDetail(state: DetailUiState) {
     val change = fitnessAgeChange(state.fitnessHistory)
     if (change != null) FitnessAgeChanges(change)
     if (state.fitnessHistory.size >= 2) FitnessAgeTimeline(state.fitnessHistory)
-    val known = age.factors.mapNotNull { factor -> fitnessFactorName(factor.key)?.let { factor to it } }.filter { it.first.value != null }
+    val vigorousDays = age.factors.firstOrNull { it.key == "vigorousDaysAvg" }
+    val vigorousMinutes = age.factors.firstOrNull { it.key == "vigorousMinutesAvg" }
+    // Days and minutes share one fitness age at target, so they are one card, not two with the same gain.
+    val merged = vigorousDays != null && vigorousMinutes != null
+    val known = age.factors.filter { !(merged && it.key == "vigorousDaysAvg") }
+        .mapNotNull { factor -> fitnessFactorName(factor.key)?.let { factor to it } }.filter { it.first.value != null }
     if (known.isEmpty()) return
     SectionLabel(stringResource(R.string.fitness_age_factors))
     known.sortedBy { it.first.priority ?: Int.MAX_VALUE }.forEach { (factor, name) ->
@@ -491,7 +496,7 @@ internal fun FitnessAgeDetail(state: DetailUiState) {
         PulseCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Text(stringResource(name), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(if (merged && factor.key == "vigorousMinutesAvg") R.string.fitness_factor_vigorous else name), style = MaterialTheme.typography.titleSmall)
                     Text(
                         when {
                             onTarget -> stringResource(R.string.fitness_factor_on_target)
@@ -509,6 +514,19 @@ internal fun FitnessAgeDetail(state: DetailUiState) {
                 if (target != null && target > 0 && factor.key != "rhr" && factor.key != "bmi") {
                     Box(Modifier.fillMaxWidth().height(8.dp).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))) {
                         Box(Modifier.fillMaxWidth((value / target).toFloat().coerceIn(0.02f, 1f)).fillMaxHeight().background(color))
+                    }
+                }
+                if (merged && factor.key == "vigorousMinutesAvg" && vigorousDays?.value != null) {
+                    val days = vigorousDays.value!!
+                    val daysTarget = vigorousDays.target
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(stringResource(R.string.fitness_vigorous_days_now, formatDecimal(days, 1)), style = MaterialTheme.typography.bodyMedium)
+                        daysTarget?.let { Text(stringResource(R.string.fitness_factor_target, formatDecimal(it, 1)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    }
+                    if (daysTarget != null && daysTarget > 0) {
+                        Box(Modifier.fillMaxWidth().height(8.dp).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))) {
+                            Box(Modifier.fillMaxWidth((days / daysTarget).toFloat().coerceIn(0.02f, 1f)).fillMaxHeight().background(color))
+                        }
                     }
                 }
                 if (!onTarget && target != null && factor.potentialAge != null && factor.key == "bmi") {
@@ -614,7 +632,7 @@ internal fun BodyBatteryDetail(state: DetailUiState) {
 private fun FitnessAgeChanges(change: FitnessAgeChange) {
     val good = MaterialTheme.metricColors.fitnessAge
     val bad = MaterialTheme.metricColors.stress
-    val since = change.from.date?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(appLocale())).orEmpty()
+    val since = change.from.date?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(appLocale()))
     val delta = change.delta
     SectionLabel(stringResource(R.string.fitness_change_title))
     PulseCard(Modifier.fillMaxWidth()) {
@@ -626,7 +644,7 @@ private fun FitnessAgeChanges(change: FitnessAgeChange) {
                     style = MaterialTheme.typography.displaySmall,
                     color = if (!noticeable) MaterialTheme.colorScheme.onSurface else if (delta < 0) good else bad,
                 )
-                Text(stringResource(R.string.fitness_change_years_since, since), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 6.dp))
+                Text(if (since != null) stringResource(R.string.fitness_change_years_since, since) else stringResource(R.string.fitness_change_years_previous), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 6.dp))
             }
             Text(
                 "${formatDecimal(change.from.fitnessAge, 1)} → ${formatDecimal(change.to.fitnessAge, 1)}",
@@ -635,9 +653,11 @@ private fun FitnessAgeChanges(change: FitnessAgeChange) {
             val largest = maxOf(change.drivers.maxOfOrNull { kotlin.math.abs(it.effect) } ?: 0.0, kotlin.math.abs(change.other), 0.1)
             change.drivers.forEach { driver -> DriverRow(driver, largest, good, bad) }
             if (kotlin.math.abs(change.other) >= OTHER_SHOWN_YEARS) {
-                DriverRow(FitnessDriver(OTHER_KEY, null, null, change.other), largest, good, bad)
+                DriverRow(FitnessDriver(OTHER_KEY, emptyList(), change.other), largest, good, bad)
             }
-            if (change.drivers.isEmpty() && kotlin.math.abs(change.other) < OTHER_SHOWN_YEARS) {
+            if (!change.explainable) {
+                Text(stringResource(R.string.fitness_change_unexplained), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else if (change.drivers.isEmpty() && kotlin.math.abs(change.other) < OTHER_SHOWN_YEARS) {
                 Text(stringResource(R.string.fitness_change_nothing), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -652,7 +672,7 @@ private fun DriverRow(driver: FitnessDriver, largest: Double, good: androidx.com
     val better = driver.effect < 0
     val tint = if (better) good else bad
     val share = (kotlin.math.abs(driver.effect) / largest).toFloat().coerceIn(0.04f, 1f)
-    val name = fitnessFactorName(driver.key)?.let { stringResource(it) } ?: stringResource(R.string.fitness_factor_other)
+    val name = driverName(driver.key)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(name, style = MaterialTheme.typography.titleSmall)
@@ -671,17 +691,21 @@ private fun DriverRow(driver: FitnessDriver, largest: Double, good: androidx.com
                 if (!better) Box(Modifier.fillMaxWidth(share).fillMaxHeight().background(tint))
             }
         }
-        val from = driver.from
-        val to = driver.to
-        if (from != null && to != null && from != to) {
-            val unit = fitnessFactorUnit(driver.key)
+        driver.changes.filter { it.from != null && it.to != null && it.from != it.to }.forEach { change ->
             Text(
-                "${formatFactor(driver.key, from)} → ${formatFactor(driver.key, to)}$unit",
+                "${formatFactor(change.key, change.from!!)} → ${formatFactor(change.key, change.to!!)}${fitnessFactorUnit(change.key)}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
+}
+
+@Composable
+private fun driverName(key: String): String = when (key) {
+    VIGOROUS -> stringResource(R.string.fitness_factor_vigorous)
+    OTHER_KEY -> stringResource(R.string.fitness_factor_other)
+    else -> fitnessFactorName(key)?.let { stringResource(it) } ?: stringResource(R.string.fitness_factor_other)
 }
 
 /** BMI to one decimal always; minutes, days and heart rate as the whole numbers or tenths Garmin gives. */

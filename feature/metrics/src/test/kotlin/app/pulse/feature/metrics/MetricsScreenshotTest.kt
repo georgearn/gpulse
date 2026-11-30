@@ -57,12 +57,18 @@ class MetricsScreenshotTest {
         },
         sleep = dates.takeLast(5).map { SleepNight(it, 0L, 0L, 25_000, 5_000, 12_000, 6_000, 2_000, 3, 52, 94, 14, 18, 480) },
         weight = dates.takeLast(4).mapIndexed { i, date -> WeightEntry(date, i.toLong(), 91.0 + i * 0.1, 27.0, null, null, null, null) },
-        fitnessAge = FitnessAge(null, 31.9, 32, 25.6, 31.9, listOf(FitnessAgeFactor("bmi", 27.0, 21.0, 28.8), FitnessAgeFactor("rhr", 68.0, 65.0, 31.7), FitnessAgeFactor("vigorousMinutesAvg", 19.0, 75.0, 30.0))),
+        fitnessAge = FitnessAge(
+            LocalDate.now().minusDays(1), 31.94, 32, 25.66, 31.32,
+            listOf(
+                FitnessAgeFactor("bmi", 27.0, 21.0, 28.85, 1), FitnessAgeFactor("rhr", 68.0, 65.0, 31.70, 4),
+                FitnessAgeFactor("vigorousDaysAvg", 0.8, 3.0, 30.00, 3), FitnessAgeFactor("vigorousMinutesAvg", 26.3, 75.0, 30.00, 2),
+            ),
+        ),
         zones = HeartRateZones(listOf(108, 118, 138, 158, 177), 197, 108, 170),
         fitnessHistory = listOf(
-            FitnessAge(LocalDate.now().minusDays(21), 33.0, 32, 25.6, null, listOf(FitnessAgeFactor("bmi", 27.4, 21.0, 29.5), FitnessAgeFactor("rhr", 72.0, 65.0, 31.8), FitnessAgeFactor("vigorousMinutesAvg", 12.0, 75.0, 30.4))),
-            FitnessAge(LocalDate.now().minusDays(14), 32.4, 32, 25.6, null, listOf(FitnessAgeFactor("bmi", 27.2, 21.0, 29.0), FitnessAgeFactor("rhr", 70.0, 65.0, 31.6), FitnessAgeFactor("vigorousMinutesAvg", 31.0, 75.0, 31.0))),
-            FitnessAge(LocalDate.now().minusDays(7), 31.9, 32, 25.6, null, listOf(FitnessAgeFactor("bmi", 27.0, 21.0, 28.8), FitnessAgeFactor("rhr", 68.0, 65.0, 31.7), FitnessAgeFactor("vigorousMinutesAvg", 19.0, 75.0, 30.0))),
+            FitnessAge(LocalDate.now().minusDays(15), 31.0, 32, 25.66, null, listOf(FitnessAgeFactor("bmi", 27.2, 21.0, 28.4), FitnessAgeFactor("rhr", 70.0, 65.0, 30.7), FitnessAgeFactor("vigorousDaysAvg", 1.4, 3.0, 29.2), FitnessAgeFactor("vigorousMinutesAvg", 41.0, 75.0, 29.2))),
+            FitnessAge(LocalDate.now().minusDays(8), 31.32, 32, 25.66, 31.0, listOf(FitnessAgeFactor("bmi", 27.1, 21.0, 28.5), FitnessAgeFactor("rhr", 69.0, 65.0, 31.0), FitnessAgeFactor("vigorousDaysAvg", 1.2, 3.0, 29.7), FitnessAgeFactor("vigorousMinutesAvg", 33.0, 75.0, 29.7))),
+            FitnessAge(LocalDate.now().minusDays(1), 31.94, 32, 25.66, 31.32, listOf(FitnessAgeFactor("bmi", 27.0, 21.0, 28.85), FitnessAgeFactor("rhr", 68.0, 65.0, 31.70), FitnessAgeFactor("vigorousDaysAvg", 0.8, 3.0, 30.00), FitnessAgeFactor("vigorousMinutesAvg", 26.3, 75.0, 30.00))),
         ),
         activities = listOf(
             Activity(
@@ -96,4 +102,6 @@ class MetricsScreenshotTest {
     @Test fun weight() = render("weight", HealthTopic.Weight) { WeightDetail(it) }
 
     @Test fun fitnessAge() = render("fitness-age", HealthTopic.FitnessAge) { FitnessAgeDetail(it) }
+
+    @Test fun fitnessAgeSingleReading() = render("fitness-age-single", HealthTopic.FitnessAge) { FitnessAgeDetail(it.copy(fitnessHistory = it.fitnessHistory.takeLast(1))) }
 }

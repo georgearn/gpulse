@@ -129,4 +129,8 @@
     <string name="unit_bpm">bpm</string>
     <string name="unit_days_week">days a week</string>
     <string name="unit_minutes_week">min a week</string>
+    <string name="fitness_factor_vigorous">Vigorous activity</string>
+    <string name="fitness_vigorous_days_now">Days a week, now %1$s</string>
+    <string name="fitness_change_years_previous">years since the previous update</string>
+    <string name="fitness_change_unexplained">Garmin has not given the earlier readings needed to say what moved it.</string>
 </resources>
