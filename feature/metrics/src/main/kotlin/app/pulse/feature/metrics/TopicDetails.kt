@@ -530,7 +530,7 @@ internal fun FitnessAgeDetail(state: DetailUiState) {
                     }
                 }
                 if (!onTarget && target != null && factor.potentialAge != null && factor.key == "bmi") {
-                    FactorSteps(value, target, age.fitnessAge, factor.potentialAge!!, state.weight.lastOrNull()?.kg)
+                    FactorSteps(value, target, age.fitnessAge, factor.potentialAge!!, state.latestWeightKg)
                 }
                 if (factor.stale) Text(stringResource(R.string.fitness_factor_stale), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

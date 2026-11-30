@@ -80,6 +80,7 @@ class MetricsScreenshotTest {
                 heartRateZoneSeconds = listOf(120.0, 600.0, 900.0, 600.0, 180.0), bestSplits = emptyList(), strokes = null,
             ),
         ),
+        latestWeightKg = 91.4,
         selected = dates.last(),
     )
 

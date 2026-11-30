@@ -78,6 +78,8 @@ internal data class DetailUiState(
     val fitnessAge: FitnessAge? = null,
     val zones: HeartRateZones? = null,
     val fitnessHistory: List<FitnessAge> = emptyList(),
+    /** The latest weigh-in whatever its date, for what a BMI means in kilograms. */
+    val latestWeightKg: Double? = null,
     /** The workouts inside the range, newest first. */
     val activities: List<Activity> = emptyList(),
     val selected: LocalDate = LocalDate.now(),
@@ -119,7 +121,7 @@ internal class HealthDetailViewModel @Inject constructor(
             topic = topic, range = range, dates = dates, days = dates.map { byDate[it] },
             sleep = data.sleep.filter { !it.date.isBefore(first) }, hrv = data.hrv.filter { !it.date.isBefore(first) },
             weight = data.weight.filter { !it.date.isBefore(first) }, nutrition = data.nutrition.filter { !it.date.isBefore(first) },
-            fitnessAge = data.fitnessAge, zones = data.zones, fitnessHistory = data.fitnessHistory,
+            fitnessAge = data.fitnessAge, zones = data.zones, fitnessHistory = data.fitnessHistory, latestWeightKg = data.weight.lastOrNull()?.kg,
             activities = data.activities.filter { !it.startedAt.toLocalDate().isBefore(first) },
             selected = selected,
         )
