@@ -74,6 +74,7 @@ internal class GarminRepositoryImpl @Inject constructor(
     private val hrvRaw = RawSet("hrv.json")
     private val weightRaw = RawSet("weight.json")
     private val foodRaw = RawSet("food.json")
+    private val fitnessHistoryRaw = RawSet("fitness-age-history.json")
     private var fitnessAgeRaw: JsonElement? = null
     private var zonesRaw: JsonElement? = null
     private var profileRaw: JsonElement? = null
@@ -85,6 +86,7 @@ internal class GarminRepositoryImpl @Inject constructor(
     private val mutableWeight = MutableStateFlow<List<WeightEntry>>(emptyList())
     private val mutableNutrition = MutableStateFlow<List<NutritionDay>>(emptyList())
     private val mutableFitnessAge = MutableStateFlow<FitnessAge?>(null)
+    private val mutableFitnessHistory = MutableStateFlow<List<FitnessAge>>(emptyList())
     private val mutableZones = MutableStateFlow<HeartRateZones?>(null)
     private val mutableProfile = MutableStateFlow<GarminProfile?>(null)
     private val mutableStatus = MutableStateFlow(RefreshStatus())
@@ -96,6 +98,7 @@ internal class GarminRepositoryImpl @Inject constructor(
     override val weight: StateFlow<List<WeightEntry>> = mutableWeight.asStateFlow()
     override val nutrition: StateFlow<List<NutritionDay>> = mutableNutrition.asStateFlow()
     override val fitnessAge: StateFlow<FitnessAge?> = mutableFitnessAge.asStateFlow()
+    override val fitnessAgeHistory: StateFlow<List<FitnessAge>> = mutableFitnessHistory.asStateFlow()
     override val zones: StateFlow<HeartRateZones?> = mutableZones.asStateFlow()
     override val profile: StateFlow<GarminProfile?> = mutableProfile.asStateFlow()
     override val status: StateFlow<RefreshStatus> = mutableStatus.asStateFlow()
@@ -103,7 +106,7 @@ internal class GarminRepositoryImpl @Inject constructor(
     init {
         scope.launch {
             lock.withLock {
-                listOf(dayRaw, activityRaw, sleepRaw, hrvRaw, weightRaw, foodRaw).forEach(::loadSet)
+                listOf(dayRaw, activityRaw, sleepRaw, hrvRaw, weightRaw, foodRaw, fitnessHistoryRaw).forEach(::loadSet)
                 fitnessAgeRaw = cache.read(FITNESS_AGE_FILE)
                 zonesRaw = cache.read(ZONES_FILE)
                 profileRaw = cache.read(PROFILE_FILE)
@@ -210,6 +213,22 @@ internal class GarminRepositoryImpl @Inject constructor(
         }
         if (HealthFeature.FitnessAge in enabled) {
             step { api.fitnessAge(today)?.let { fitnessAgeRaw = it; cache.write(FITNESS_AGE_FILE, it) } }
+            // Earlier readings, fetched once and kept: they are what lets the app say what moved the fitness age.
+            step {
+                for (offset in FITNESS_HISTORY_OFFSETS) {
+                    val day = today.minusDays(offset).toString()
+                    if (fitnessHistoryRaw.entries.containsKey(day)) continue
+                    val past = try {
+                        api.fitnessAge(today.minusDays(offset)) as? JsonObject
+                    } catch (rejected: ApiKeyRejectedException) {
+                        throw rejected
+                    } catch (ignored: GarminApiException) {
+                        null
+                    }
+                    if (past != null && fitnessAgeOf(past) != null) fitnessHistoryRaw.entries[day] = past
+                }
+                save(fitnessHistoryRaw)
+            }
         }
     }
 
@@ -278,7 +297,7 @@ internal class GarminRepositoryImpl @Inject constructor(
 
     override suspend fun clear() = lock.withLock {
         cache.clear()
-        listOf(dayRaw, activityRaw, sleepRaw, hrvRaw, weightRaw, foodRaw).forEach { it.entries.clear() }
+        listOf(dayRaw, activityRaw, sleepRaw, hrvRaw, weightRaw, foodRaw, fitnessHistoryRaw).forEach { it.entries.clear() }
         fitnessAgeRaw = null
         zonesRaw = null
         profileRaw = null
@@ -290,7 +309,7 @@ internal class GarminRepositoryImpl @Inject constructor(
 
     override suspend fun importData(input: java.io.InputStream): Boolean = lock.withLock {
         if (!cache.importFrom(input)) return@withLock false
-        listOf(dayRaw, activityRaw, sleepRaw, hrvRaw, weightRaw, foodRaw).forEach { it.entries.clear(); loadSet(it) }
+        listOf(dayRaw, activityRaw, sleepRaw, hrvRaw, weightRaw, foodRaw, fitnessHistoryRaw).forEach { it.entries.clear(); loadSet(it) }
         fitnessAgeRaw = cache.read(FITNESS_AGE_FILE)
         zonesRaw = cache.read(ZONES_FILE)
         profileRaw = cache.read(PROFILE_FILE)
@@ -312,12 +331,18 @@ internal class GarminRepositoryImpl @Inject constructor(
         mutableWeight.value = weightEntriesFromMetrics(weightRaw.entries.values.toList())
         mutableNutrition.value = foodRaw.entries.map { (day, log) -> nutritionDayOf(LocalDate.parse(day), log) }.sortedBy { it.date }
         mutableFitnessAge.value = fitnessAgeOf(fitnessAgeRaw)
+        mutableFitnessHistory.value = (fitnessHistoryRaw.entries.values + listOfNotNull(fitnessAgeRaw as? JsonObject))
+            .mapNotNull { fitnessAgeOf(it) }
+            .filter { it.date != null }
+            .distinctBy { it.date }
+            .sortedBy { it.date }
         mutableZones.value = heartRateZonesOf(zonesRaw)
         mutableProfile.value = profileOf(profileRaw)
     }
 
     private companion object {
         const val BACKFILL_DAYS = 120L
+        val FITNESS_HISTORY_OFFSETS = listOf(7L, 14L, 21L, 28L, 42L, 56L, 84L)
         const val OVERLAP_DAYS = 3L
         const val WEIGHT_BACKFILL_DAYS = 365L
         const val WEIGHT_RECENT_DAYS = 14L

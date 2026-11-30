@@ -171,7 +171,7 @@ internal fun FigureRow(label: String, value: String?) {
 }
 
 /** Day and month only, in the app's language, for the dates under a chart; the year adds nothing within a quarter. */
-private fun axisDates(dates: List<LocalDate>): List<String> {
+internal fun axisDates(dates: List<LocalDate>): List<String> {
     val locale = java.util.Locale.getDefault()
     val formatter = DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "MMMd"), locale)
     return dates.map { it.format(formatter) }

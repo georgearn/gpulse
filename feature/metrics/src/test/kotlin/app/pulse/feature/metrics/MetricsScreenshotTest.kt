@@ -59,6 +59,11 @@ class MetricsScreenshotTest {
         weight = dates.takeLast(4).mapIndexed { i, date -> WeightEntry(date, i.toLong(), 91.0 + i * 0.1, 27.0, null, null, null, null) },
         fitnessAge = FitnessAge(null, 31.9, 32, 25.6, 31.9, listOf(FitnessAgeFactor("bmi", 27.0, 21.0, 28.8), FitnessAgeFactor("rhr", 68.0, 65.0, 31.7), FitnessAgeFactor("vigorousMinutesAvg", 19.0, 75.0, 30.0))),
         zones = HeartRateZones(listOf(108, 118, 138, 158, 177), 197, 108, 170),
+        fitnessHistory = listOf(
+            FitnessAge(LocalDate.now().minusDays(21), 33.0, 32, 25.6, null, listOf(FitnessAgeFactor("bmi", 27.4, 21.0, 29.5), FitnessAgeFactor("rhr", 72.0, 65.0, 31.8), FitnessAgeFactor("vigorousMinutesAvg", 12.0, 75.0, 30.4))),
+            FitnessAge(LocalDate.now().minusDays(14), 32.4, 32, 25.6, null, listOf(FitnessAgeFactor("bmi", 27.2, 21.0, 29.0), FitnessAgeFactor("rhr", 70.0, 65.0, 31.6), FitnessAgeFactor("vigorousMinutesAvg", 31.0, 75.0, 31.0))),
+            FitnessAge(LocalDate.now().minusDays(7), 31.9, 32, 25.6, null, listOf(FitnessAgeFactor("bmi", 27.0, 21.0, 28.8), FitnessAgeFactor("rhr", 68.0, 65.0, 31.7), FitnessAgeFactor("vigorousMinutesAvg", 19.0, 75.0, 30.0))),
+        ),
         activities = listOf(
             Activity(
                 id = 1, name = "Run", typeKey = "running", sport = SportGroup.Running, startedAt = LocalDateTime.now().minusDays(1), durationSeconds = 2400.0, movingSeconds = null,

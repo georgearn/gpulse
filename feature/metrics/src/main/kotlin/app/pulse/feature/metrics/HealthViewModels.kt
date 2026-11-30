@@ -77,6 +77,7 @@ internal data class DetailUiState(
     val nutrition: List<NutritionDay> = emptyList(),
     val fitnessAge: FitnessAge? = null,
     val zones: HeartRateZones? = null,
+    val fitnessHistory: List<FitnessAge> = emptyList(),
     /** The workouts inside the range, newest first. */
     val activities: List<Activity> = emptyList(),
     val selected: LocalDate = LocalDate.now(),
@@ -100,13 +101,14 @@ internal class HealthDetailViewModel @Inject constructor(
         val fitnessAge: FitnessAge?,
         val zones: HeartRateZones?,
         val activities: List<Activity>,
+        val fitnessHistory: List<FitnessAge>,
     )
 
     private val data = combine(
         repository.days, repository.sleep, repository.hrv,
         combine(repository.weight, repository.nutrition, repository.fitnessAge) { weight, food, fitness -> Triple(weight, food, fitness) },
-        combine(repository.zones, repository.activities) { zones, activities -> zones to activities },
-    ) { days, sleep, hrv, rest, heart -> Data(days, sleep, hrv, rest.first, rest.second, rest.third, heart.first, heart.second) }
+        combine(repository.zones, repository.activities, repository.fitnessAgeHistory) { zones, activities, history -> Triple(zones, activities, history) },
+    ) { days, sleep, hrv, rest, heart -> Data(days, sleep, hrv, rest.first, rest.second, rest.third, heart.first, heart.second, heart.third) }
 
     val state: StateFlow<DetailUiState> = combine(range, selected, data) { range, selected, data ->
         val today = LocalDate.now()
@@ -117,7 +119,7 @@ internal class HealthDetailViewModel @Inject constructor(
             topic = topic, range = range, dates = dates, days = dates.map { byDate[it] },
             sleep = data.sleep.filter { !it.date.isBefore(first) }, hrv = data.hrv.filter { !it.date.isBefore(first) },
             weight = data.weight.filter { !it.date.isBefore(first) }, nutrition = data.nutrition.filter { !it.date.isBefore(first) },
-            fitnessAge = data.fitnessAge, zones = data.zones,
+            fitnessAge = data.fitnessAge, zones = data.zones, fitnessHistory = data.fitnessHistory,
             activities = data.activities.filter { !it.startedAt.toLocalDate().isBefore(first) },
             selected = selected,
         )

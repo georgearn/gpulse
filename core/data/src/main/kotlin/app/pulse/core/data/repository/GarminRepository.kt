@@ -52,6 +52,9 @@ interface GarminRepository {
     val weight: StateFlow<List<WeightEntry>>
     val nutrition: StateFlow<List<NutritionDay>>
     val fitnessAge: StateFlow<FitnessAge?>
+
+    /** Fitness age as Garmin reported it on earlier days, oldest first, the latest included; one entry per distinct update. */
+    val fitnessAgeHistory: StateFlow<List<FitnessAge>>
     val zones: StateFlow<HeartRateZones?>
     val profile: StateFlow<GarminProfile?>
     val status: StateFlow<RefreshStatus>

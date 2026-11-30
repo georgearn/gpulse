@@ -463,7 +463,6 @@ internal fun FitnessAgeDetail(state: DetailUiState) {
                 actual?.let { Triple(R.string.fitness_age_actual, it, MaterialTheme.colorScheme.outline) },
                 Triple(R.string.fitness_age_short, age.fitnessAge, color),
                 age.achievableAge?.let { Triple(R.string.fitness_age_achievable, it, MaterialTheme.colorScheme.tertiary) },
-                age.previousAge?.let { Triple(R.string.fitness_age_previous, it, MaterialTheme.colorScheme.surfaceVariant) },
             )
             val low = (rows.minOf { it.second } - 5).coerceAtLeast(0.0)
             val high = rows.maxOf { it.second } + 2
@@ -476,16 +475,11 @@ internal fun FitnessAgeDetail(state: DetailUiState) {
                     Text(formatDecimal(value, 1), style = MaterialTheme.typography.titleSmall, modifier = Modifier.width(44.dp), textAlign = androidx.compose.ui.text.style.TextAlign.End)
                 }
             }
-            val change = age.previousAge?.let { age.fitnessAge - it }
-            if (change != null && kotlin.math.abs(change) >= 0.05) {
-                Text(
-                    if (change < 0) stringResource(R.string.fitness_age_improved, formatDecimal(-change, 1)) else stringResource(R.string.fitness_age_worsened, formatDecimal(change, 1)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
     }
+    val change = fitnessAgeChange(state.fitnessHistory)
+    if (change != null) FitnessAgeChanges(change)
+    if (state.fitnessHistory.size >= 2) FitnessAgeTimeline(state.fitnessHistory)
     val known = age.factors.mapNotNull { factor -> fitnessFactorName(factor.key)?.let { factor to it } }.filter { it.first.value != null }
     if (known.isEmpty()) return
     SectionLabel(stringResource(R.string.fitness_age_factors))
@@ -611,6 +605,111 @@ internal fun BodyBatteryDetail(state: DetailUiState) {
             FigureRow(stringResource(R.string.battery_lowest), low?.toString())
             FigureRow(stringResource(R.string.battery_charged), day.bodyBatteryCharged?.let { "+$it" })
             FigureRow(stringResource(R.string.battery_drained), day.bodyBatteryDrained?.let { "-$it" })
+        }
+    }
+}
+
+/** The headline move and, per factor, a bar that runs left when it made the fitness age younger and right when older. */
+@Composable
+private fun FitnessAgeChanges(change: FitnessAgeChange) {
+    val good = MaterialTheme.metricColors.fitnessAge
+    val bad = MaterialTheme.metricColors.stress
+    val since = change.from.date?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(appLocale())).orEmpty()
+    val delta = change.delta
+    SectionLabel(stringResource(R.string.fitness_change_title))
+    PulseCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = androidx.compose.ui.Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                val noticeable = kotlin.math.abs(delta) >= 0.05
+                Text(
+                    (if (delta > 0) "+" else if (delta < 0) "−" else "") + formatDecimal(kotlin.math.abs(delta), 1),
+                    style = MaterialTheme.typography.displaySmall,
+                    color = if (!noticeable) MaterialTheme.colorScheme.onSurface else if (delta < 0) good else bad,
+                )
+                Text(stringResource(R.string.fitness_change_years_since, since), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 6.dp))
+            }
+            Text(
+                "${formatDecimal(change.from.fitnessAge, 1)} → ${formatDecimal(change.to.fitnessAge, 1)}",
+                style = MaterialTheme.typography.titleSmall,
+            )
+            val largest = maxOf(change.drivers.maxOfOrNull { kotlin.math.abs(it.effect) } ?: 0.0, kotlin.math.abs(change.other), 0.1)
+            change.drivers.forEach { driver -> DriverRow(driver, largest, good, bad) }
+            if (kotlin.math.abs(change.other) >= OTHER_SHOWN_YEARS) {
+                DriverRow(FitnessDriver(OTHER_KEY, null, null, change.other), largest, good, bad)
+            }
+            if (change.drivers.isEmpty() && kotlin.math.abs(change.other) < OTHER_SHOWN_YEARS) {
+                Text(stringResource(R.string.fitness_change_nothing), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+private const val OTHER_KEY = "other"
+private const val OTHER_SHOWN_YEARS = 0.15
+
+@Composable
+private fun DriverRow(driver: FitnessDriver, largest: Double, good: androidx.compose.ui.graphics.Color, bad: androidx.compose.ui.graphics.Color) {
+    val better = driver.effect < 0
+    val tint = if (better) good else bad
+    val share = (kotlin.math.abs(driver.effect) / largest).toFloat().coerceIn(0.04f, 1f)
+    val name = fitnessFactorName(driver.key)?.let { stringResource(it) } ?: stringResource(R.string.fitness_factor_other)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(name, style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(if (better) R.string.fitness_change_improved else R.string.fitness_change_worsened, formatDecimal(kotlin.math.abs(driver.effect), 1)),
+                style = MaterialTheme.typography.labelMedium,
+                color = tint,
+            )
+        }
+        Row(Modifier.fillMaxWidth().height(10.dp)) {
+            Box(Modifier.weight(1f).fillMaxHeight().background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)), contentAlignment = androidx.compose.ui.Alignment.CenterEnd) {
+                if (better) Box(Modifier.fillMaxWidth(share).fillMaxHeight().background(tint))
+            }
+            Box(Modifier.width(2.dp).fillMaxHeight().background(MaterialTheme.colorScheme.onSurfaceVariant))
+            Box(Modifier.weight(1f).fillMaxHeight().background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))) {
+                if (!better) Box(Modifier.fillMaxWidth(share).fillMaxHeight().background(tint))
+            }
+        }
+        val from = driver.from
+        val to = driver.to
+        if (from != null && to != null && from != to) {
+            val unit = fitnessFactorUnit(driver.key)
+            Text(
+                "${formatFactor(driver.key, from)} → ${formatFactor(driver.key, to)}$unit",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** BMI to one decimal always; minutes, days and heart rate as the whole numbers or tenths Garmin gives. */
+@Composable
+private fun formatFactor(key: String, value: Double): String = formatDecimal(value, if (key != "bmi" && value % 1.0 == 0.0) 0 else 1)
+
+@Composable
+private fun fitnessFactorUnit(key: String): String = when (key) {
+    "rhr" -> " " + stringResource(R.string.unit_bpm)
+    "vigorousDaysAvg" -> " " + stringResource(R.string.unit_days_week)
+    "vigorousMinutesAvg" -> " " + stringResource(R.string.unit_minutes_week)
+    else -> ""
+}
+
+/** The fitness age at each reading Garmin gave, so a slow drift or a sudden step can be seen at a glance. */
+@Composable
+private fun FitnessAgeTimeline(history: List<app.pulse.core.model.FitnessAge>) {
+    val readings = history.filter { it.date != null }.sortedBy { it.date }
+    SectionLabel(stringResource(R.string.fitness_timeline_title))
+    PulseCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            app.pulse.core.designsystem.component.TrendChart(
+                values = readings.map { it.fitnessAge.toFloat() },
+                xLabels = axisDates(readings.map { it.date!! }),
+                yFormat = { formatDecimal(it.toDouble(), 1) },
+                color = MaterialTheme.metricColors.fitnessAge,
+                selectedIndex = readings.lastIndex,
+            )
         }
     }
 }

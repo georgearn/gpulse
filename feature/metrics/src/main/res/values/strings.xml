@@ -119,4 +119,14 @@
     <string name="battery_drained">Drained</string>
     <string name="act_minutes">%1$d min</string>
     <string name="no_reading">No reading</string>
+    <string name="fitness_change_title">Why it changed</string>
+    <string name="fitness_change_years_since">years since %1$s</string>
+    <string name="fitness_change_nothing">Nothing moved it noticeably.</string>
+    <string name="fitness_change_improved">younger by %1$s</string>
+    <string name="fitness_change_worsened">older by %1$s</string>
+    <string name="fitness_factor_other">Age and rounding</string>
+    <string name="fitness_timeline_title">Over time</string>
+    <string name="unit_bpm">bpm</string>
+    <string name="unit_days_week">days a week</string>
+    <string name="unit_minutes_week">min a week</string>
 </resources>
